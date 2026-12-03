@@ -1,0 +1,974 @@
+{
+ "meta": {
+  "title": "국내 유통 안경렌즈 브랜드별 숨김마킹(레이저 음각) 조사",
+  "purpose": "다른 안경원에서 맞춰 온 안경의 누진다초점·기능성 렌즈를 숨김마킹만으로 브랜드·제품군·굴절률까지 판별하기 위한 실무 자료",
+  "compiled_at": "2026-12-02 (Asia/Seoul)",
+  "scope": "국내 유통 주요 브랜드 22개 + 다비치안경 PB/전용 라인",
+  "evidence_levels": {
+   "official": "제조사·유통사 또는 그 체인의 공식 발표/공식 문서",
+   "manufacturer_doc": "제조사가 배포한 카탈로그·가격표·기술자료(원문 PDF 등)",
+   "reference_db": "ABDO(영국 안경사협회)·The Vision Council 등 업계 표준 식별 자료",
+   "community": "안경사 커뮤니티(아이옵트 담벼락/누진마크 게시판)의 실측·답변. 제조사 공식자료가 아니므로 동일 코드의 복수 제품 가능성을 배제하지 말 것",
+   "none": "공개 자료에서 확인 불가"
+  },
+  "hard_rules_used": [
+   "추측 금지: 검색·페이지 조회로 확인된 사실만 기록",
+   "커뮤니티 답변은 'community'로 표기하고, 공식 자료와 같은 무게로 쓰지 않음",
+   "마킹은 가공(에징) 과정에서 잘려나갈 수 있음 — 마킹이 없다고 비정품으로 단정 금지"
+  ],
+  "critical_caveats": [
+   "같은 브랜드 안에서도 코드가 겹친다(예: Nikon N3는 Presio Power·Balance·Move에 모두 사용). 코쪽 코드만으로 단정하지 말고 귀쪽 ADD·누진대·제품 특유 마크를 함께 본다.",
+   "대소문자가 제품을 가른다(예: ZEISS p267=Plus 2 Short&Sport 1.67 / PS67=Precision Superb 1.67).",
+   "국내 유통 제품과 해외(영국·미국) 카탈로그의 코드가 다를 수 있다. ABDO/Vision Council 표는 해외 모델 기준이며, 국내 모델은 국내 카탈로그 우선.",
+   "PB(자체브랜드) 렌즈는 같은 이름이라도 제조사가 여러 곳이다(예: 다비치 MIDAS M = 에실로/호야/소모/케미/대명/한미). 마킹도 제조사 규칙을 따른다."
+  ]
+ },
+ "reading_basics": {
+  "summary": "누진렌즈는 좌우 한 쌍의 영구 각인(보통 동그라미 2개, 간격 34mm)을 기준으로 읽는다. 코쪽(nasal) 각인 = 제품 디자인+굴절률, 귀쪽(temporal) 각인 = 가입도(ADD). 단초점은 브랜드 홀마크만 있는 경우가 많다.",
+  "source_ids": [
+   "S4",
+   "S6",
+   "S14"
+  ],
+  "how_to_see": "형광등/LED 아래 45도로 기울여 반사시키고 어두운 배경을 뒤에 둔다. 조명 각도를 미세하게 바꿔야 보인다.",
+  "positions": {
+   "nasal": "코쪽 — 제품명/디자인 코드 + 굴절률 코드",
+   "temporal": "귀쪽 — ADD(가입도), 일부 브랜드는 코팅·타입 문자"
+  },
+  "distance_between_marks_mm": 34
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "title": "소비자 신뢰도 높이는 안경렌즈 시그니처 '로고 마킹'",
+   "publisher": "한국안경신문",
+   "date": "2019-11-08",
+   "url": "http://www.opticnews.co.kr/news/articleView.html?idxno=32720",
+   "type": "업계지 기사(제조사 취재)"
+  },
+  {
+   "id": "S2",
+   "title": "자이스 안경 렌즈 정품 마크 및 숨김 음각 마크 확인 방법",
+   "publisher": "COCO Media",
+   "date": "2022-11-07",
+   "url": "https://cocosoft.kr/511",
+   "type": "소비자 안내 블로그(사진 포함)"
+  },
+  {
+   "id": "S3",
+   "title": "자이스 소비자가격표(BlueGuard/AntiVirus 포함) 2020.03 V1 — '렌즈 숨김 마크 및 누진대 상세 정보'",
+   "publisher": "ZEISS Korea 가격표(업로드본)",
+   "date": "2020-03",
+   "url": "https://pdfcoffee.com/--28129-pdf-free.html",
+   "type": "manufacturer_doc"
+  },
+  {
+   "id": "S4",
+   "title": "Hidden Markings on Progressive Power Lenses (2018)",
+   "publisher": "ABDO (Association of British Dispensing Opticians)",
+   "url": "https://www.abdo.org.uk/wp-content/uploads/2020/03/2018-Hidden-Markings.pdf",
+   "type": "reference_db"
+  },
+  {
+   "id": "S5",
+   "title": "Zeiss Invisible Markings (ABDO split table)",
+   "publisher": "ABDO",
+   "url": "https://www.abdo.org.uk/wp-content/uploads/2020/03/Zeiss-Split.pdf",
+   "type": "reference_db"
+  },
+  {
+   "id": "S6",
+   "title": "Progressive Lens Identifier — 제조사별 코드/기호 구분 설명",
+   "publisher": "OptoGrid",
+   "date": "2026-08-05",
+   "url": "https://www.optogrid.com/tools/progressive-lens-identifier/",
+   "type": "reference_db(ABDO 표 전재)"
+  },
+  {
+   "id": "S7",
+   "title": "슈나이더 렌즈정보 / 자주하는 질문(정품 확인)",
+   "publisher": "Schneider Kreuznach Korea (소모비전케어)",
+   "url": "http://www.schneideroptical.co.kr/Lenzinfo.somo",
+   "type": "official",
+   "note": "렌즈별 히든마크 표는 회원 로그인 후 PDF 다운로드만 가능(비회원 다운로드 시 로그인 페이지로 이동 확인)"
+  },
+  {
+   "id": "S8",
+   "title": "아이옵트 담벼락 / 누진마크 게시판 스레드",
+   "publisher": "eyeopt.co.kr",
+   "url": "https://www.eyeopt.co.kr/xe/pal2",
+   "type": "community",
+   "note": "개별 스레드 URL은 각 항목에 별도 기재"
+  },
+  {
+   "id": "S9",
+   "title": "다비치안경 '마이다스엠' M마크 관련 보도(전자신문·한국경제TV·한국안경신문·이데일리·경상일보·조세일보)",
+   "publisher": "복수 언론",
+   "url": "https://www.etnews.com/20240329000180",
+   "type": "official(체인 발표 기반 보도)"
+  },
+  {
+   "id": "S10",
+   "title": "다비치마켓 상품정보(제조사 표기)",
+   "publisher": "다비치마켓",
+   "url": "https://davichmarket.com/",
+   "type": "official",
+   "note": "예: MIDAS M 블랙에디션=한미스위스광학, MIDAS M DM 시리즈=대명광학"
+  },
+  {
+   "id": "S11",
+   "title": "Les gravures des verres progressifs SEIKO (제품별 각인표 PDF)",
+   "publisher": "verresprogressifs.com",
+   "url": "http://www.verresprogressifs.com/wp-content/uploads/2016/03/gravuresSEIKO.pdf",
+   "type": "manufacturer_doc"
+  },
+  {
+   "id": "S12",
+   "title": "Seiko Superior / Supernal / Succeed·Supercede 브로셔(각인·레이아웃)",
+   "publisher": "Seiko Optical (iCARE Labs 배포)",
+   "url": "https://www.2020mag.com/docs/SeikoSuperior_Brochure.pdf",
+   "type": "manufacturer_doc"
+  },
+  {
+   "id": "S13",
+   "title": "Shamir PAL Invisible Markings",
+   "publisher": "Shamir Optical (iCARE Labs 배포)",
+   "url": "https://info.icarelabs.com/hubfs/Shamir%20PAL%20Markings.pdf",
+   "type": "manufacturer_doc"
+  },
+  {
+   "id": "S14",
+   "title": "The Progressive Identifier (2007)",
+   "publisher": "The Vision Council / OLA",
+   "url": "https://www.empireoptical.org/downloadable%20files/reference/lens_info/Progressive%20Identifier%202007.pdf",
+   "type": "reference_db"
+  },
+  {
+   "id": "S15",
+   "title": "INDO Optical France lens engravings (Clic-Optic)",
+   "publisher": "Clic-Optic",
+   "url": "https://app.clic-optic.com/en/gravures/marque/indo-optical-france",
+   "type": "reference_db"
+  },
+  {
+   "id": "S16",
+   "title": "다비치×호야 블루라이트 차단렌즈, 각인마킹으로 신뢰와 품질 보증",
+   "publisher": "한국안경신문",
+   "date": "2023-03-06",
+   "url": "http://www.opticnews.co.kr/news/articleView.html?idxno=36738",
+   "type": "official(체인 발표 기반 보도)"
+  },
+  {
+   "id": "S17",
+   "title": "평택 보임안경 — 토카이 PM 1.50 마킹 TCN",
+   "publisher": "네이버 블로그",
+   "date": "2016-03-09",
+   "url": "https://m.blog.naver.com/kiminaki3604/220650374967",
+   "type": "community(안경원 실측)"
+  },
+  {
+   "id": "S18",
+   "title": "아사히라이트 국내 총판(알코) 및 제품 라인업",
+   "publisher": "asahi-lite.co.kr / 다비치마켓",
+   "url": "https://asahi-lite.co.kr/",
+   "type": "official",
+   "note": "수입자: 주식회사 알코(ALKO)"
+  },
+  {
+   "id": "S19",
+   "title": "더 뉴 휴렌(HUREN) 론칭 — NV-3/5/7/9, 슈퍼노바1·2, 피로감소, 오피스프로",
+   "publisher": "안경원라이프 / fn아이포커스",
+   "date": "2026-09-03",
+   "url": "https://www.opticallife.co.kr/news/articleView.html?idxno=2126",
+   "type": "업계지 기사"
+  },
+  {
+   "id": "S20",
+   "title": "KODAK Lenses Korea 제품 라인업",
+   "publisher": "kodaklenses.co.kr",
+   "url": "https://kodaklenses.co.kr/ko/kodak-introplus-and-intromax-lenses",
+   "type": "official",
+   "note": "국내 유통: 케미렌즈(케미그라스) 독점"
+  },
+  {
+   "id": "S21",
+   "title": "한미스위스광학(주) 공식",
+   "publisher": "hslens.co.kr",
+   "url": "http://www.hslens.co.kr/",
+   "type": "official"
+  },
+  {
+   "id": "S22",
+   "title": "Clic-Optic HOYA / SEIKO 각인 카탈로그",
+   "publisher": "Clic-Optic",
+   "url": "https://app.clic-optic.com/en/gravures/marque/hoya",
+   "type": "reference_db"
+  }
+ ],
+ "brands": {
+  "ZEISS": {
+   "brand_kr": "자이스",
+   "distributor_kr": "한국자이스(ZEISS Vision Korea)",
+   "hallmark": {
+    "general": "알파벳 Z를 형상화한 'Z마크'가 레이저 각인. 특정 각도에서만 보임",
+    "smartlife": "스마트라이프 시리즈는 '방패(shield)' 모양 마크",
+    "position": "귀쪽(템플) 상단부, 양쪽 렌즈 모두",
+    "source_ids": [
+     "S1",
+     "S2"
+    ]
+   },
+   "hidden_code": {
+    "position": "코쪽(코받침 옆) — Z마크 아래 영문+숫자 품번. 안쪽에서 밖으로 봐야 보임",
+    "rule": "제품 약자 + 굴절률 2자리 (예: 스마트라이프 프로 단초점 인디비주얼 1.74 = VPI74). 대소문자 구분이 제품을 가름",
+    "source_ids": [
+     "S2",
+     "S3",
+     "S5",
+     "S6"
+    ]
+   },
+   "index_digits": {
+    "74": "1.74",
+    "67": "1.67",
+    "60": "1.60",
+    "53": "1.53",
+    "50": "1.50",
+    "80": "1.80(광물)",
+    "90": "1.90(광물)"
+   },
+   "product_codes_nasal": {
+    "Progressive Individual 2 (& Sport)": "I274 / I267 / I260 / I250 (1.53=I253)",
+    "Progressive Precision Superb": "PS74 / PS67 / PS60 / PS50 (1.53=PS53)",
+    "Progressive Precision Plus": "PL74 / PL67 / PL60 / PL50",
+    "Progressive Precision Pure": "PU74 / PU67 / PU60 / PU50",
+    "Progressive Superb Sport": "S67 / S60 / S53 / S50",
+    "Progressive Plus 2 Short & Sport": "p267 / p260 / p253 / p250 (소문자 p)",
+    "DriveSafe Individual (누진)": "DSI74 / DSI67 / DSI60 / DSI50",
+    "DriveSafe (누진)": "DS74 / DS67 / DS60 / DS50",
+    "DriveSafe Individual (단초점)": "VDI74 / VDI67 / VDI60 / VDI50",
+    "DriveSafe (단초점)": "VD74 / VD67 / VD60 / VD50",
+    "Light 3Dv": "L3v74 / L3v67 / L3v60 / L3v50",
+    "Light 3D": "L3D74 / L3D67 / L3D60 / L3D50",
+    "Light D": "LD67 / LD60 / LD50",
+    "Classic (누진)": "C67 또는 c67 / C60 또는 c60 / C50 또는 c50",
+    "Choice (누진)": "가격표 원문 표기 'CH67/CH67 17 13', 'CH60/CH60 17 13', 'CH50/CH50 17 13' (끝의 17·13 뜻은 공개자료로 미확인)",
+    "EnergizeMe Progressive": "PEM74 / PEM67 / PEM60 / PEM50",
+    "EnergizeMe Digital": "DEM74 / DEM67 / DEM60 / DEM50",
+    "EnergizeMe SV": "SEM74 / SEM67 / SEM60 / SEM50",
+    "Digital Individual": "DI74 / DI67 / DI60 / DI50",
+    "Digital": "D74 / D67 / D60 / D50",
+    "Officelens Individual": "OI74 / OI67 / OI60 / OI50",
+    "Officelens Superb": "OS74 / OS67 / OS60 / OS50",
+    "Officelens Plus": "OP74 / OP67 / OP60 / OP50",
+    "Officelens Plus Short": "op74 / op67 / op60 / op50 (소문자)",
+    "SmartLife SV": "SL74 / SL67 / SL60 / SL50",
+    "SmartLife Digital": "DSL74 / DSL67 / DSL60 / DSL50",
+    "SmartLife Digital Individual": "DLI74 / DLI67 / DLI60 / DLI50",
+    "SmartLife Progressive Plus": "SPL74 / SPL67 / SPL60 / SPL50",
+    "SmartLife Progressive Superb": "SSB74 / SSB67 / SSB60 / SSB50",
+    "SmartLife Progressive Individual": "SIN74 / SIN67 / SIN60 / SIN50",
+    "Single Vision Individual": "VI74 / VI67 / VI60 / VI50",
+    "Single Vision Superb": "VS74 / VS67 / VS60 / VS50",
+    "Single Vision Aspheric": "AS74 / AS67 / AS60 / AS50",
+    "Single Vision Spherical": "SP67 / SP60 / SP53 / SP50",
+    "Bifocal CT25 / CT28": "C550 / C850",
+    "Trifocal S728": "S850"
+   },
+   "verified_scope": "국내 가격표(2020)에 실린 누진·기능성·단초점 코드 전량 + ABDO 2018 표",
+   "evidence_level": "manufacturer_doc + reference_db",
+   "source_ids": [
+    "S3",
+    "S5"
+   ]
+  },
+  "Nikon": {
+   "brand_kr": "니콘",
+   "distributor_kr": "에실로코리아",
+   "hallmark": "니콘 고유 로고/각인 + 코쪽 알파뉴메릭 코드. 귀쪽에 ADD",
+   "coding_rule": "코쪽 = 'n' + 굴절률 숫자 + 누진대 숫자 (예: n3 2 = 1.60 / 12mm). 귀쪽 = ADD",
+   "index_digits": {
+    "1": "1.50",
+    "3": "1.60",
+    "4": "1.67",
+    "5": "1.74"
+   },
+   "corridor_digits": {
+    "0": "10mm",
+    "2": "12mm",
+    "3": "13mm",
+    "4": "14mm"
+   },
+   "product_codes_nasal": {
+    "Presio Power": "N1/N3/N4/N5 + 2·3·4 (12·13·14mm)",
+    "Seemax Power": "N3/N4/N5 + 2·3·4 (12·13·14mm). 귀쪽(ADD 쪽)에 CP 표기",
+    "Presio Balance": "n + 굴절률 + 누진대 (n10/n12/n14 = 1.50 10·12·14mm, n30/n32/n34 = 1.60, n40/n42/n44 = 1.67, n50/n52/n54 = 1.74)",
+    "DigiLife": "n10/n12/n14 (1.50), n30/n32/n34 (1.60), n40/n42/n44 (1.67), n50/n52/n54 (1.74)"
+   },
+   "community_observations": [
+    {
+     "mark": "n3 2",
+     "identified": "Presio Move 1.60 / 12mm",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1685737",
+     "date": "2020-08-25"
+    },
+    {
+     "mark": "n3 4",
+     "identified": "Presio Balance 1.60 / 14mm",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2092315",
+     "date": "2022-02-20"
+    },
+    {
+     "mark": "N3 + 귀쪽 SW",
+     "identified": "Soltes Wide Neo (실내용)",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1754129",
+     "date": "2020-12-15"
+    },
+    {
+     "mark": "n3 + 귀쪽 BP",
+     "identified": "BLUV PLUS (고굴절 기능성 단초점)이라는 안경사 답변",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2784716",
+     "date": "2023-07-02"
+    }
+   ],
+   "caution": "n3 계열은 Presio Power·Balance·Move에 모두 쓰여 코쪽 코드만으로 제품 특정 불가. 귀쪽 CP 유무·ADD·누진대를 함께 볼 것",
+   "evidence_level": "reference_db + community",
+   "source_ids": [
+    "S4",
+    "S8"
+   ]
+  },
+  "Varilux_Essilor": {
+   "brand_kr": "바리락스 / 에실로",
+   "distributor_kr": "에실로코리아",
+   "hallmark": "바리락스 제품은 그림형(브랜드 로고/기호) 각인 — 텍스트로 입력해 검색하는 방식이 아님. 에실로·호야·샤미르·로덴스톡·세이코는 기호형이라 코드 검색 불가",
+   "korean_specific": "바리락스 컴포트 3.0 시리즈: 렌즈 상단에 좌/우를 뜻하는 R/L 마킹, 'Pure BLUE UV' 기술 적용 표기",
+   "policy": "에실로코리아는 바리락스에 정품인증서를 발급하는 방식으로 정품 확인(레이저 코드 대신 인증서 병행)",
+   "unverified": "제품별 코쪽 기호(피지오/컴포트/XR 등)의 정확한 도안·위치는 공개 텍스트 자료로 확인 불가. 제조사 도안표 필요",
+   "evidence_level": "official(부분) + reference_db(기호형 확인)",
+   "source_ids": [
+    "S1",
+    "S4",
+    "S6"
+   ]
+  },
+  "Schneider": {
+   "brand_kr": "슈나이더 크로이츠나흐",
+   "distributor_kr": "소모비전케어",
+   "official_statement": "슈나이더 렌즈에는 고유의 음각 마크가 있고, 마크 로고는 렌즈 종류마다 다르며, 형광등 불빛에 기울여 반사를 이용해 확인. 작은 프레임은 가공 중 마크가 잘릴 수 있음. 보증카드 병행",
+   "per_lens_table": "렌즈별 굴절률·히든마크·누진대·가입도·인셋 표가 홈페이지에 있으나 PDF 다운로드는 회원 로그인 필요(비회원 접근 시 로그인 페이지로 이동)",
+   "lineup_kr": "S-90 라인스 / 라인스+ / 스타라이트+ / 스타라이트 라이프스타일+ / 플래티넘+ / 골드+ / 프로+ / 휴+ / 오피스 80+·150+·350+ / 드라이브 / POV 시리즈 / 슈프림·인피닛·럭셔리·룩프리·라인스",
+   "status": "마크 존재·확인법만 공식 확인, 개별 코드는 미확인(비공개)",
+   "evidence_level": "official(부분)",
+   "source_ids": [
+    "S7"
+   ]
+  },
+  "SOMO_DrSOMO": {
+   "brand_kr": "소모 / 닥터소모",
+   "company": "소모비전(소모비전케어)",
+   "hallmark": "공개 자료에서 확인된 공식 마크 도안 없음",
+   "community_observations": [
+    {
+     "mark": "50 odo",
+     "identified": "닥터소모 1.50 모던아이 / 10mm",
+     "url": "https://www.eyeopt.co.kr/xe/noname/890092",
+     "date": "2017-03-13"
+    },
+    {
+     "mark": "CCS",
+     "identified": "닥터소모 Dream iv(근용위주). Dream iw는 원용위주 — 답변자 추정",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2981486",
+     "date": "2024-01-20"
+    },
+    {
+     "mark": "60M50",
+     "identified": "미확인(질문만 있고 정답 없음)",
+     "url": "https://www.eyeopt.co.kr/xe/noname/3009769",
+     "date": "2024-02-21"
+    }
+   ],
+   "note": "소모비전은 로덴스톡·슈나이더도 유통. 로덴스톡은 R마크, 슈나이더는 별도 히든마크",
+   "status": "부분 확인(커뮤니티만)",
+   "evidence_level": "community",
+   "source_ids": [
+    "S8"
+   ]
+  },
+  "PENTAX_Daemyung": {
+   "brand_kr": "펜탁스 / 대명광학",
+   "company": "대명광학(주)",
+   "hallmark": "'P' (펜탁스 이니셜)를 엑시머 레이저로 각인. 여벌렌즈용 마킹 로고와 RX(주문)용 마킹 로고가 따로 있음",
+   "community_observations": [
+    {
+     "mark": "비스듬히 누운 P (누진)",
+     "identified": "펜탁스 누진",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2378295",
+     "date": "2022-10-26"
+    },
+    {
+     "mark": "동그라미(채점 표시) 모양 / 물방울",
+     "identified": "펜탁스 단초점 계열이라는 답변",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2378295",
+     "date": "2022-10-26"
+    },
+    {
+     "mark": "비스듬한 p + 코쪽 MEG",
+     "identified": "펜탁스",
+     "url": "https://www.eyeopt.co.kr/xe/noname/3247120",
+     "date": "2024-09-24"
+    }
+   ],
+   "uk_reference": "ABDO 표에는 펜탁스 UK 모델(Image, CF5/CF6/CFS/CFT/CFF/CFP, IMPP, Vector는 '2 above', CF7/CFP/NG5/NG6/NCF8/NCFX/NPPP/SNRY/SNGS/SNAC/GSTD/GS60/SNGG/GS70/SXGR/GS80는 '4 above')로 기재 — 국내 모델과 코드 일치 여부 미확인",
+   "status": "P 홀마크 확인, 개별 코드는 부분 확인",
+   "evidence_level": "official(홀마크) + community + reference_db(UK)",
+   "source_ids": [
+    "S1",
+    "S4",
+    "S8"
+   ]
+  },
+  "AsahiLite": {
+   "brand_kr": "아사히라이트",
+   "distributor_kr": "주식회사 알코(ALKO)",
+   "hallmark": "공개 자료에서 숨김마크 확인 불가",
+   "lineup_kr": "UV3G(1.56/1.60/1.67/1.74), UV5G+, 방탄(BANGTAN) UV3G, 포토지션스 TT7·RS9, SMART all M.P.D, 알파 누진 시리즈, DAS 1.74",
+   "note": "다비치마켓에서 '수퍼라이트 양면비구면' 등으로 유통",
+   "status": "미확인",
+   "evidence_level": "none",
+   "source_ids": [
+    "S18"
+   ]
+  },
+  "Tonyform": {
+   "brand_kr": "토니폼",
+   "identified_as": "안경매니져 B2B몰 > 부산지오 > RX 주문누진렌즈 > '토니폼 누진' 카테고리에 24개 품목이 등록된 누진 라인",
+   "url": "http://www.ombiz.co.kr/mall/m_mall_list.php?ps_ctid=11040700",
+   "hallmark": "공개 자료 없음",
+   "status": "브랜드/유통 경로만 확인, 마킹 미확인",
+   "evidence_level": "none"
+  },
+  "DAGAS": {
+   "brand_kr": "다가스",
+   "company": "대명광학(주)",
+   "hallmark": "공개 공식 자료 없음",
+   "community_observations": [
+    {
+     "mark": "DS1",
+     "identified": "대명 D-SOFT / 11mm",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1942800",
+     "date": "2021-08-03"
+    },
+    {
+     "mark": "DD",
+     "identified": "다가스 디지털 모바일 (답변자 추정, 다른 답변은 드림누진)",
+     "url": "https://www.eyeopt.co.kr/xe/noname/2978741",
+     "date": "2024-01-17"
+    },
+    {
+     "mark": "ADD 옆 H",
+     "identified": "대명(다가스) 1.60 표기라는 안경사 언급 — 같은 스레드에서 'v74u=니덱'으로 반박되어 확정 불가",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1890156",
+     "date": "2021-06-07"
+    }
+   ],
+   "lineup_kr": "HD 10/20/30/40, DX 3/5/7/9/10/Essential, STARTER, 디지털 모바일, 컴포트 슈퍼, 스마트 V2, 디지털 키즈, 드라이브, 리얼폼 S.V",
+   "status": "부분 확인(커뮤니티만)",
+   "evidence_level": "community",
+   "source_ids": [
+    "S8"
+   ]
+  },
+  "Huren": {
+   "brand_kr": "휴렌",
+   "company": "휴렌(구), 현행 '더 뉴 휴렌'은 안경도매몰(akdome) 론칭",
+   "community_observations": [
+    {
+     "mark": "AA (코쪽)",
+     "identified": "휴렌 IF(외면누진) / 13mm / 1.50",
+     "url": "https://www.eyeopt.co.kr/xe/noname/820451",
+     "date": "2016-11-29"
+    },
+    {
+     "mark": "WDF3 / 13mm / 1.61",
+     "identified": "휴렌 WIDE 계열 13mm. ADD 옆 영문 H=고굴절, N=1.57",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1520700",
+     "date": "2019-12-01"
+    },
+    {
+     "mark": "F / M / N",
+     "identified": "WIDE 제품의 설계 옵션 — F 원거리중심, M 중간거리중심, N 근거리중심",
+     "url": "https://www.eyeopt.co.kr/xe/noname/1520700",
+     "date": "2019-12-01"
+    }
+   ],
+   "lineup_note": "2026년 '더 뉴 휴렌' NV-3/5/7/9, 슈퍼노바1·2, 피로감소, 오피스프로 8종 론칭 — 신제품 마킹은 미확인",
+   "status": "부분 확인(커뮤니티만)",
+   "evidence_level": "community",
+   "source_ids": [
+    "S8",
+    "S19"
+   ]
+  },
+  "Kodak": {
+   "brand_kr": "코닥렌즈",
+   "distributor_kr": "케미렌즈(케미그라스) — 2026년 국내 독점 유통 시작",
+   "hallmark_kr": "국내 신제품(IntroPlus, IntroMax, Easy, City 4종, PowerUp, SoftWear, TotalCleAR)의 음각 코드 공개 자료 없음",
+   "legacy_us_codes": {
+    "Kodak Easy": "KZ / KZ1(1.56) / KZ6(1.6) / KZ7(1.67) / KZ4(1.74)",
+    "Kodak Precise Digital": "K+ / K+1 / K+6 / K+7 / K+4",
+    "Kodak Concise Digital": "KCD / KCD1 / KCD6 / KCD7 / KCD4 (1.53=KN)",
+    "Kodak Software": "s / s6 / s7",
+    "Signet Armorlite Signia": "SA / SA+ / SAP 계열 + 굴절률 숫자",
+    "Kodak Precise(구형)": "K+ (1.50), K+I(1.56), K+p(1.59), K+◇(1.6), K+T(1.67·도치)",
+    "Kodak Concise(구형)": "Kc / Kcl / Kcp / Kc◇ / C7"
+   },
+   "caution": "위 코드는 미국 Signet Armorlite 시절 제품 기준(ABDO 2018). 2026년 국내 론칭 제품에 그대로 적용되는지 확인되지 않음",
+   "status": "국내 마킹 미확인 / 구형 미국 코드만 확인",
+   "evidence_level": "reference_db",
+   "source_ids": [
+    "S4",
+    "S20"
+   ]
+  },
+  "Chemi": {
+   "brand_kr": "케미렌즈(케미그라스)",
+   "hallmark": "포그마킹: 입김을 불면 'CHEMI' 마크가 나타남(Perfect UV 등). 렌즈에 손상을 주지 않는 방식",
+   "coding_rule": {
+    "temporal": "귀쪽 물점 — 굴절률 문자: 1.50=C, 1.56=M, 1.60=H, 1.67=S, 1.74=U",
+    "nasal": "코쪽 물점 — 제품명 약자 + 누진대 숫자"
+   },
+   "product_codes_nasal": {
+    "MF-CD (매직폼 디지털)": "CD9(9mm) / CD1(11mm) / CD3(13mm)"
+   },
+   "note": "누진대 숫자는 끝자리로 표기(9→9, 11→1, 13→3). 다른 제품군(MF-ST, MF-XT, MF-CP 등)의 약자는 공개자료로 미확인",
+   "status": "공식 확인(주요 제품)",
+   "evidence_level": "official",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  "HOYA": {
+   "brand_kr": "호야",
+   "distributor_kr": "한국호야렌즈",
+   "hallmark": "H 마크('(-)' 모양)가 대부분 렌즈에 각인. 단 일부 품목 제외, 최근에는 (-)를 찍지 않는 경우도 있다고 회사 확인(안경사 게시글)",
+   "coding_rule": "코쪽 = 제품 약자 + 누진대 숫자 + 굴절률 숫자 + 타입 문자",
+   "index_digits": {
+    "1": "1.50",
+    "3": "1.60",
+    "5": "1.67",
+    "7": "1.74"
+   },
+   "example": "MSV27 = MyStyle V+ / 누진대 12mm / 1.74 (MSV=제품약자, 2=12mm, 7=1.74)",
+   "corridor_digits": {
+    "2": "12mm"
+   },
+   "confirmed_scope": "위 규칙과 MSV27 예시만 공식 기사로 확인. 1.56·1.53 등 나머지 숫자 대응과 제품별 약자 전체 표는 미확인",
+   "status": "공식 확인(규칙)",
+   "evidence_level": "official",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  "TOKAI": {
+   "brand_kr": "토카이",
+   "distributor_kr": "동해렌즈(주)",
+   "community_observations": [
+    {
+     "mark": "TCN",
+     "identified": "토카이 PM 1.50",
+     "url": "https://m.blog.naver.com/kiminaki3604/220650374967",
+     "date": "2016-03-09"
+    }
+   ],
+   "lineup_kr": "뉴로셀렉트 3/5/5X/7X/9X, 클레어 아르테, 이지원, 세레노 IS, HR/HR-W, PM, REST, 루티나",
+   "status": "1건만 확인",
+   "evidence_level": "community",
+   "source_ids": [
+    "S17"
+   ]
+  },
+  "Rodenstock": {
+   "brand_kr": "로덴스톡",
+   "distributor_kr": "소모비전케어",
+   "hallmark": "'R' 각인 — 오른쪽 렌즈 상단(귀쪽)에서 확인 가능. 모든 로덴스톡 렌즈에 있음",
+   "legacy_codes": {
+    "Selectal": "□(사각) + ADD, Selectal Top Σ/ΣP/Σ6/Σ3",
+    "Sentoris": "□ + ADD(P/6)",
+    "Ysis": "□ + 5 / 6 / 74"
+   },
+   "lineup_kr": "프리사인3, 임프레션2, 멀티그레시브 마이라이프2·마이뷰2, 퓨어라이프 프리2, 에스아이2, 임프레션/멀티그레시브 모노 플러스2, 에르고2",
+   "status": "R 홀마크 확인 / 국내 제품 코드 미확인",
+   "evidence_level": "official(홀마크) + reference_db(구형 코드)",
+   "source_ids": [
+    "S1",
+    "S4"
+   ]
+  },
+  "SEIKO": {
+   "brand_kr": "세이코",
+   "distributor_kr": "국내 유통사 확인 필요(수입 유통). 세이코는 별도 품질보증서를 발행하지 않고 '종류별로 모양이 다른 품질보증 각인'을 렌즈에 표시",
+   "coding_rule": "코쪽 = 디자인+굴절률(재질) 코드, 귀쪽 = ADD+누진대 숫자. 폴리카보네이트(1.59)는 코드 앞에 9, 트라이벡스(1.53)는 3을 붙임",
+   "product_codes_nasal": {
+    "SUPERIOR": "SU25 (1.59=9 SU25, 1.53=3 SU25)",
+    "SUPERIOR Xcel": "SA25 / SB25 / SC25 (디자인+디센트링)",
+    "EMBLEM": "EM25",
+    "EMBLEM XtraWide": "EX25",
+    "SYNERGY": "S0 / S2 / S4 (디자인+누진대)",
+    "SYNERGY Xtra": "SX0 / SX2 / SX4",
+    "SYNERGY X": "D0 / D2 / D4",
+    "VISION X": "VX0 / VX2 / VX4",
+    "CURVED X": "CX25 (+ BC4/BC6/BC8)",
+    "CURVED(단초점)": "CV4 / CV6 / CV8 (디자인+베이스커브)",
+    "Indoor": "RM25",
+    "COMPUTER Xtra": "PC",
+    "INDI-SV": "INA / INB / INC",
+    "EV": "EVA / EVB"
+   },
+   "temporal_marking": {
+    "SUPERIOR·EMBLEM·CURVED X·Indoor": "원문 표기 '202 (Addition + Couloir)' — ADD와 누진대를 합친 숫자. Indoor는 203",
+    "SYNERGY 계열": "20 = ADD",
+    "COMPUTER Xtra": "105 = 디그레션+누진대"
+   },
+   "layout_note": "Succeed/Supercede 계열은 누진대를 10/12/11/13/15 형태 숫자로 각인(브로셔)",
+   "status": "제조사 각인표 확인 — 국내 유통 모델과의 일치 여부는 확인 필요",
+   "evidence_level": "manufacturer_doc",
+   "source_ids": [
+    "S11",
+    "S12"
+   ]
+  },
+  "Shamir": {
+   "brand_kr": "샤미르",
+   "distributor_kr": "국내 정식 유통 여부 미확인",
+   "product_codes_nasal": {
+    "Autograph Intelligence": "ai11 / ai13 / ai15 / ai18",
+    "Autograph III": "a3 + 누진대 접두(11 a3 / 13 a3 / 15 a3 / 18 a3)",
+    "Autograph II+": "A2+1 / A2+3 / A2+5 / A2+8",
+    "Autograph II": "e11 / e13 / e15 / e18",
+    "InTouch": "I15 / I18",
+    "Spectrum+": "SP+14 / SP+16 / SP+18",
+    "Element": "ES(16mm) / E(19mm)",
+    "FirstPAL": "FP(15mm)",
+    "Genesis HD": "GHD(16mm)",
+    "WorkSpace": "FFW",
+    "Autograph II Office": "FFO"
+   },
+   "material_codes": {
+    "Hard Resin 1.50": "15",
+    "Trivex 1.53": "TX",
+    "1.56": "56",
+    "Polycarbonate 1.59": "PC",
+    "1.60": "16",
+    "1.67": "67",
+    "1.74": "74"
+   },
+   "status": "제조사 표 확인 / 국내 유통 제품 해당 여부 미확인",
+   "evidence_level": "manufacturer_doc",
+   "source_ids": [
+    "S13"
+   ]
+  },
+  "INDO": {
+   "brand_kr": "인도",
+   "distributor_kr": "미확인",
+   "product_codes_nasal": {
+    "Admira": "a / a 16",
+    "AMPLY": "A / P(Proximity)",
+    "EyeMADE": "Eye / Eye 16 / Eye 167",
+    "LifeMADE Inicia": "li / li 16 / li 167",
+    "LifeMADE Inicia XS": "liXS / liXS 16 / liXS 167",
+    "LifeMADE Work": "lw / lw 16",
+    "MICRA": "(각인 없음 표기)",
+    "Lecta Superfin": "L",
+    "EyeMax_RVD": "Emr74 (1.74) / 귀쪽 250"
+   },
+   "status": "해외 식별표 확인 / 국내 유통 여부 미확인",
+   "evidence_level": "reference_db",
+   "source_ids": [
+    "S14",
+    "S15"
+   ]
+  },
+  "HanmiSwiss": {
+   "brand_kr": "한미스위스광학",
+   "hallmark": "공개 마킹 자료 없음",
+   "davich_link": "다비치 MIDAS M 블랙에디션(1·3·5·7·9), CM 제로, 마이핏9, 마이컴포트, C3 프리폼의 제조사",
+   "status": "미확인",
+   "evidence_level": "none",
+   "source_ids": [
+    "S10",
+    "S21"
+   ]
+  },
+  "VisionTech_SeeWorld": {
+   "brand_kr": "비젼테크 / 씨월드광학",
+   "identified_as": "비젼테크: 경기 안양, 안경 및 안경렌즈 제조업(2006년 개업). 씨월드광학: 충북 옥천, 2000년 설립, 으뜸50안경에 렌즈 공급, 1.74 AS KYEG 등 식약처 품목허가 기록 존재. 중국 See World Optical 제조 모델 다수",
+   "hallmark": "공개 자료 없음",
+   "status": "회사 실체만 확인, 마킹 미확인",
+   "evidence_level": "none"
+  }
+ },
+ "davich_pb": {
+  "summary": "다비치안경 PB·전용 누진은 'MIDAS M(마이다스엠)' 계열로 묶여 있고, 제조 파트너가 여러 곳이라 마킹이 하나가 아니다. 공통점은 렌즈 테두리에 레이저로 새긴 'M마크'이며, 다비치가 이를 정품 인증 표시로 안내한다.",
+  "common_mark": {
+   "mark": "M마크 (테두리 레이저 각인)",
+   "meaning": "다비치 PB/전용 렌즈 정품 표시",
+   "evidence": "다비치안경 공식 발표 기반 보도 다수(2020~2025)",
+   "source_ids": [
+    "S9"
+   ]
+  },
+  "partner_mapping": {
+   "에실로": [
+    "오디세이 핏(ODYSSEY FIT)",
+    "ZERO FIT(다비치 전용, 에실로와 공동 기획)"
+   ],
+   "호야": [
+    "마이다스3(MIDAS3) 시리즈",
+    "다비치 PB 내면프리폼 누진",
+    "호야 블루라이트 차단렌즈(다비치 협업)"
+   ],
+   "소모비전": [
+    "마이다스 디제이(MIDAS DJ)"
+   ],
+   "케미렌즈": [
+    "마이다스(MIDAS) 시리즈"
+   ],
+   "대명광학": [
+    "MIDAS M DM 시리즈(DM0 등)"
+   ],
+   "한미스위스광학": [
+    "MIDAS M 블랙에디션 1·3·5·7·9",
+    "CM 제로",
+    "마이핏9"
+   ],
+   "source_ids": [
+    "S9",
+    "S10"
+   ]
+  },
+  "observed_markings": [
+   {
+    "mark": "코쪽 VI11 + 귀쪽 ADD 위 M",
+    "identified": "다비치 PB 호야 내면프리폼 / 1.50 / 11mm",
+    "evidence": "안경사 답변(2022-03-31)",
+    "url": "https://www.eyeopt.co.kr/xe/pal2/2534457",
+    "evidence_level": "community"
+   },
+   {
+    "mark": "코쪽 H11 + 귀쪽 호야마크·ADD·다비치 M마크",
+    "identified": "다비치 호야 마이다스 M / 11mm. H는 고굴절(1.60 계열)로 추정되나 확정 아님. 등급은 HD/FD급이라는 답변",
+    "evidence": "안경사 실측 게시글(2022-10-30)",
+    "url": "https://www.eyeopt.co.kr/xe/pal2/2534485",
+    "evidence_level": "community"
+   },
+   {
+    "mark": "코드 끝자리 5",
+    "identified": "다비치 에실로 PB '오디세이 2Fit'에서 끝자리 5 = 1.50 굴절률",
+    "evidence": "안경사 답변(2020-12-25)",
+    "url": "https://www.eyeopt.co.kr/xe/pal2/2534364",
+    "evidence_level": "community"
+   },
+   {
+    "mark": "60M50",
+    "identified": "미확인(질문만 존재)",
+    "url": "https://www.eyeopt.co.kr/xe/noname/3009769",
+    "evidence_level": "community"
+   }
+  ],
+  "hoya_bluelight": {
+   "fact": "다비치안경 '호야 블루라이트 차단렌즈'는 굴절률마다 별도 각인을 넣어 품질을 보증하고, 렌즈 봉투를 봉합해 공급",
+   "source_ids": [
+    "S16"
+   ]
+  },
+  "practical_rule": "다비치에서 맞춘 렌즈는 ①테두리 M마크 ②귀쪽 ADD 옆 제조사 마크(호야 (-), 에실로 로고 등) ③코쪽 코드(제품약자+누진대+굴절률)를 함께 본다. M마크만으로는 제조사·등급을 알 수 없다.",
+  "caution": "MIDAS M은 브랜드명일 뿐 제조사가 하나가 아니므로, 같은 '마이다스M'이라도 코쪽 코드 체계가 다르다"
+ },
+ "premise_checks": [
+  {
+   "premise": "니콘 BLUV PLUS = 'BP'",
+   "result": "부분 일치·주의",
+   "detail": "니콘 렌즈에서 코쪽 n3 + 귀쪽 BP 조합을 'BLUV PLUS 고굴절 기능성 단초점'으로 식별한 안경사 답변이 있다(2023). 다만 'BP'는 자이스의 블루라이트 차단 코팅명(BlueProtect)이기도 하므로, 제조사 문맥 없이 BP만 보고 니콘으로 단정하면 안 된다.",
+   "evidence_level": "community",
+   "url": "https://www.eyeopt.co.kr/xe/noname/2784716"
+  },
+  {
+   "premise": "바리락스 피지오 = 'P'",
+   "result": "미확인",
+   "detail": "바리락스는 기호형 각인이라 텍스트 코드로 검색되지 않는다(ABDO/업계 정리). 피지오의 코쪽 기호가 'P'라는 공개 자료를 찾지 못함. 제조사 도안표로만 확인 가능."
+  },
+  {
+   "premise": "토니폼(Tonyform)이 국내 유통 브랜드",
+   "result": "부분 확인",
+   "detail": "안경매니져 B2B몰에 '토니폼 누진' 24개 품목이 등록되어 있어 유통은 확인되나, 제조사·마킹·제품 정보는 공개 자료 없음"
+  }
+ ],
+ "quick_lookup": [
+  {
+   "code": "I274 / I267 / I260 / I250",
+   "brand": "ZEISS",
+   "product": "Individual 2",
+   "index": "1.74/1.67/1.60/1.50"
+  },
+  {
+   "code": "PS74 / PS67 / PS60",
+   "brand": "ZEISS",
+   "product": "Precision Superb",
+   "index": "1.74/1.67/1.60"
+  },
+  {
+   "code": "PL74 / PU74",
+   "brand": "ZEISS",
+   "product": "Precision Plus / Pure",
+   "index": "1.74"
+  },
+  {
+   "code": "DSI74 / DS74",
+   "brand": "ZEISS",
+   "product": "DriveSafe Individual / DriveSafe",
+   "index": "1.74"
+  },
+  {
+   "code": "L3v74 / L3D74 / LD67",
+   "brand": "ZEISS",
+   "product": "Light 3Dv / 3D / D",
+   "index": "1.74 / 1.67"
+  },
+  {
+   "code": "PEM74 / DEM74 / SEM74",
+   "brand": "ZEISS",
+   "product": "EnergizeMe 누진/디지털/단초점",
+   "index": "1.74"
+  },
+  {
+   "code": "SL74 / SPL74 / SSB74 / SIN74",
+   "brand": "ZEISS",
+   "product": "SmartLife SV/Plus/Superb/Individual",
+   "index": "1.74"
+  },
+  {
+   "code": "n3 2 / N3 2",
+   "brand": "Nikon",
+   "product": "Presio 계열 (Power/Balance/Move 구분 필요)",
+   "index": "1.60 / 12mm"
+  },
+  {
+   "code": "n3 4",
+   "brand": "Nikon",
+   "product": "Presio Balance(또는 Power)",
+   "index": "1.60 / 14mm"
+  },
+  {
+   "code": "n5 4",
+   "brand": "Nikon",
+   "product": "Presio 계열",
+   "index": "1.74 / 14mm"
+  },
+  {
+   "code": "MSV27",
+   "brand": "HOYA",
+   "product": "MyStyle V+",
+   "index": "1.74 / 12mm"
+  },
+  {
+   "code": "VI11 + M",
+   "brand": "다비치 PB(호야)",
+   "product": "내면프리폼 누진",
+   "index": "1.50 / 11mm"
+  },
+  {
+   "code": "H11 + M",
+   "brand": "다비치 PB(호야)",
+   "product": "마이다스 M",
+   "index": "1.60 계열 / 11mm"
+  },
+  {
+   "code": "CD9 / CD1 / CD3",
+   "brand": "케미",
+   "product": "MF-CD 매직폼 디지털",
+   "index": "누진대 9/11/13mm (굴절률은 귀쪽 C/M/H/S/U)"
+  },
+  {
+   "code": "SU25 / EM25 / EX25",
+   "brand": "SEIKO",
+   "product": "Superior / Emblem / Emblem XtraWide",
+   "index": "제품+굴절률(재질) 코드"
+  },
+  {
+   "code": "S0 / S2 / S4",
+   "brand": "SEIKO",
+   "product": "Synergy",
+   "index": "누진대 코드"
+  },
+  {
+   "code": "ai11 / ai13 / ai15 / ai18",
+   "brand": "Shamir",
+   "product": "Autograph Intelligence",
+   "index": "누진대"
+  },
+  {
+   "code": "a3 (11/13/15/18 접두)",
+   "brand": "Shamir",
+   "product": "Autograph III",
+   "index": "누진대"
+  },
+  {
+   "code": "TCN",
+   "brand": "TOKAI",
+   "product": "PM",
+   "index": "1.50"
+  },
+  {
+   "code": "DS1",
+   "brand": "대명(다가스)",
+   "product": "D-SOFT",
+   "index": "11mm"
+  },
+  {
+   "code": "AA",
+   "brand": "휴렌",
+   "product": "IF (외면누진)",
+   "index": "1.50 / 13mm"
+  },
+  {
+   "code": "WDF3",
+   "brand": "휴렌",
+   "product": "WIDE",
+   "index": "13mm (H/N 문자로 굴절률)"
+  },
+  {
+   "code": "50 odo",
+   "brand": "닥터소모",
+   "product": "모던아이",
+   "index": "1.50 / 10mm"
+  },
+  {
+   "code": "Emr74",
+   "brand": "INDO",
+   "product": "EyeMax_RVD",
+   "index": "1.74"
+  }
+ ],
+ "not_confirmed": [
+  "슈나이더 렌즈별 히든마크 코드표 (회원 전용)",
+  "바리락스/에실로 제품별 코쪽 기호 도안",
+  "소모 정품 누진 코드표(공식)",
+  "펜탁스 국내 모델별 코드표",
+  "아사히라이트 전 제품 마킹",
+  "토니폼 전 제품 마킹",
+  "코닥 2026 국내 신제품 마킹",
+  "다가스 HD/DX 계열 코드표",
+  "휴렌 더 뉴 휴렌(NV/슈퍼노바) 코드",
+  "한미스위스 자체 브랜드 마킹",
+  "비젼테크·씨월드광학 마킹",
+  "다비치 '60M50' 코드",
+  "대한안경사협회 누진마킹 검색기: 2022년 오픈했으나 현재 접속 불가(안경사 게시글 2026-06-11 '이제 운영을 안 하나봐요'). 애니아이 렌즈마킹 검색은 회원 로그인 필요"
+ ],
+ "recommended_next_steps": [
+  "가장 정확한 경로: 각 제조사 영업담당자에게 '음각마크 일람표' 요청 (호야·대명·소모·케미·에실로코리아는 안경원에 표 제공)",
+  "슈나이더/애니아이 등 회원 전용 자료는 사용자가 가맹 안경원 계정으로 로그인하면 확보 가능",
+  "매장에서 즉시 판별이 필요한 코드는 quick_lookup 표를 카운터용으로 출력해 두는 것을 권장"
+ ]
+}
