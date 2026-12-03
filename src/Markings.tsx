@@ -35,8 +35,8 @@ export default function Markings({ go }: { go: (p: string) => void }) {
           <div>
             <div className="eyebrow">Lens Identification</div>
             <h1 className="title-lg mt-1.5">숨김마킹 검색</h1>
-            <p className="body-sub mt-1.5 max-w-[620px]">
-              타 매장에서 맞춰 온 렌즈를 레이저 음각(숨김마킹)만으로 판별합니다. 국내 유통 20개 브랜드와 다비치 PB 매핑을 담았습니다.
+            <p className="body-sub mt-1.5 max-w-[680px]">
+              타 매장에서 맞춰 온 렌즈를 레이저 음각으로 판별합니다. 국내 유통 20개 브랜드와 다비치 PB 매핑을 담았습니다.
             </p>
           </div>
           <Tag tone="brass">상담용 내부 자료</Tag>
