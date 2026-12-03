@@ -113,7 +113,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
 
             {recs.length === 0 ? (
               <div className="flex flex-1 flex-col items-start justify-center gap-3 py-8">
-                <Icon name="glasses" size={30} className="text-[var(--sub-2)]" />
+                <Icon name="eye" size={30} className="text-[var(--sub-2)]" />
                 <div className="text-[14px] font-semibold">왼쪽에서 환경이나 고민을 골라 주세요</div>
                 <p className="text-[12.5px] leading-relaxed text-[var(--sub)]">
                   선택하면 그 자리에서 맞는 렌즈를 추천하고, 바로 해당 장면 시뮬레이션으로 연결합니다.

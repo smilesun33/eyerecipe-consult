@@ -66,7 +66,7 @@ const P: Record<string, React.ReactNode> = {
   left: <path d="M14.5 5.5L8 12l6.5 6.5" />,
   right: <path d="M9.5 5.5L16 12l-6.5 6.5" />,
   down: <path d="M5.5 9.5L12 16l6.5-6.5" />,
-  moon: <path d="M20 14.5A8.2 8.2 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />,
+  moon: <path d="M21 12.8 A 9 9 0 1 1 11.2 3 A 7.5 7.5 0 0 0 21 12.8 Z" fill="currentColor" stroke="none" />,
   clock: (
     <>
       <circle cx="12" cy="12" r="8.5" />

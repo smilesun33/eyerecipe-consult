@@ -145,22 +145,22 @@ function CompareCard({
 function Posture({ angle, setup, dist, office }: { angle: number; setup: Setup; dist: number; office: boolean }) {
   const tilt = angle * 0.9
   const rad = (tilt * Math.PI) / 180
-  const nx = 68
+  const nx = 72
   const ny = 80
-  const hx = 74
-  const hy = 60
-  const ex = nx + (hx + 8 - nx) * Math.cos(rad) - (hy - 2 - ny) * Math.sin(rad)
-  const ey = ny + (hx + 8 - nx) * Math.sin(rad) + (hy - 2 - ny) * Math.cos(rad)
+  const hx = 78
+  const hy = 58
+  const ex = nx + (hx + 10 - nx) * Math.cos(rad) - (hy - 2 - ny) * Math.sin(rad)
+  const ey = ny + (hx + 10 - nx) * Math.sin(rad) + (hy - 2 - ny) * Math.cos(rad)
   const px = 150 + (dist - 70) * 0.7
-  const target = setup === 'docs' ? { x: 146, y: 112 } : setup === 'stacked' ? { x: px + 24, y: 92 } : { x: px + 24, y: 88 }
+  const target = setup === 'docs' ? { x: 150, y: 110 } : setup === 'stacked' ? { x: px + 24, y: 92 } : { x: px + 24, y: 88 }
   const accent = office ? 'var(--accent)' : 'var(--brass)'
 
   return (
     <svg viewBox="0 0 240 150" className="mt-2 w-full" aria-label={`${office ? '오피스' : '다초점'} 착용 시 자세`}>
       {/* chair */}
-      <rect x="28" y="56" width="12" height="52" rx="5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-      <rect x="30" y="102" width="66" height="8" rx="4" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-      <path d="M40 110v30M86 110v30" stroke="var(--line-strong)" strokeWidth="1.4" />
+      <rect x="34" y="56" width="12" height="50" rx="5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <rect x="34" y="102" width="68" height="8" rx="4" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <path d="M40 110v28M94 110v28" stroke="var(--line-strong)" strokeWidth="1.6" />
       {/* desk */}
       <path d="M118 116h114" stroke="var(--line-strong)" strokeWidth="2" />
       <path d="M132 116v32M222 116v32" stroke="var(--line-strong)" strokeWidth="1.4" />
@@ -180,27 +180,26 @@ function Posture({ angle, setup, dist, office }: { angle: number; setup: Setup; 
       ) : (
         <>
           <rect x={px + 6} y="66" width="48" height="38" rx="2.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-          <rect x="124" y="106" width="46" height="8" rx="1.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" />
+          <rect x="126" y="106" width="46" height="8" rx="1.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" />
           <path d={`M${px + 26} 104v8h8v-8`} fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
         </>
       )}
 
       {/* torso */}
-      <path d="M62 104 L80 104 L76 80 L64 80 Z" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-      <path d="M50 106 q14 -6 28 0" fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <path d="M64 105 L82 105 L78 78 L66 78 Z" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <path d="M54 104 q12 -5 26 0" fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
 
       {/* head (rotates at the neck) */}
       <g transform={`rotate(${tilt} ${nx} ${ny})`}>
-        <path d={`M${nx - 2} ${ny} L${hx - 2} ${hy + 12}`} stroke="var(--line-strong)" strokeWidth="6" strokeLinecap="round" />
-        <circle cx={hx} cy={hy} r="13" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="1.3" />
-        <path d={`M${hx - 12} ${hy - 3} A 13 13 0 0 1 ${hx + 6} ${hy - 12} A 14 14 0 0 0 ${hx - 12} ${hy - 3} Z`} fill="var(--ink)" opacity="0.5" />
-        <circle cx={hx + 6} cy={hy - 1} r="1.7" fill="var(--ink)" />
-        <path d={`M${hx + 15} ${hy - 12} q 3 12 0 23`} fill="none" stroke="var(--brass)" strokeWidth="1.6" opacity="0.9" />
+        <path d={`M${nx - 1} ${ny} L${hx - 3} ${hy + 11}`} stroke="var(--line-strong)" strokeWidth="6.5" strokeLinecap="round" />
+        <circle cx={hx} cy={hy} r="12.5" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="1.3" />
+        <path d={`M${hx - 11} ${hy - 4} A 12.5 12.5 0 0 1 ${hx + 5} ${hy - 11} A 13 13 0 0 0 ${hx - 11} ${hy - 4} Z`} fill="var(--ink)" opacity="0.45" />
+        <circle cx={hx + 5} cy={hy - 1} r="1.7" fill="var(--ink)" />
       </g>
 
       {/* gaze */}
-      <line x1={ex} y1={ey} x2={target.x} y2={target.y} stroke={accent} strokeWidth="1.5" strokeDasharray="5 4" />
-      <circle cx={ex} cy={ey} r="2.4" fill={accent} />
+      <line x1={ex} y1={ey} x2={target.x} y2={target.y} stroke={accent} strokeWidth="1.4" strokeDasharray="5 4" />
+      <circle cx={ex} cy={ey} r="2.2" fill={accent} />
 
       {/* neck angle arc */}
       <path
@@ -209,7 +208,7 @@ function Posture({ angle, setup, dist, office }: { angle: number; setup: Setup; 
         stroke="var(--sub-2)"
         strokeWidth="1"
       />
-      <text x={nx - 6} y={ny - 27} fontSize="8.5" fill="var(--sub)" textAnchor="end">
+      <text x={hx + 12} y={hy - 18} fontSize="9" fontWeight="600" fill="var(--sub)" textAnchor="middle">
         {angle}°
       </text>
     </svg>
@@ -218,27 +217,48 @@ function Posture({ angle, setup, dist, office }: { angle: number; setup: Setup; 
 
 function DistanceGuide({ dist, setup }: { dist: number; setup: Setup }) {
   const x = (cm: number) => ((Math.log10(cm) - Math.log10(30)) / (Math.log10(400) - Math.log10(30))) * 100
+  const ticks = [30, 50, 70, 100, 200, 400]
+
+  const Track = ({ children }: { children: React.ReactNode }) => (
+    <div className="relative h-[9px] flex-1 overflow-hidden rounded-full bg-[var(--surface)] border border-[var(--line)]">
+      {children}
+      <span className="absolute top-0 h-full w-px bg-[var(--ink)]/70" style={{ left: `${x(dist)}%` }} />
+    </div>
+  )
+
   return (
     <div>
-      <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-[54px] w-full" aria-hidden="true">
-        <rect x={x(40)} y="3" width={x(120) - x(40)} height="9" rx="2" fill="var(--accent)" opacity="0.5" />
-        <rect x={x(120)} y="3" width={x(400) - x(120)} height="9" rx="2" fill="var(--accent)" opacity="0.2" />
-        <text x={x(40) + 1} y="10" fontSize="3.6" fill="var(--ink)">오피스 (40–120cm)</text>
-        <text x={x(120) + 1} y="18" fontSize="3.4" fill="var(--sub)">최대 2~4m 설계</text>
-
-        <rect x={x(30)} y="20" width={x(40) - x(30)} height="8" rx="2" fill="var(--brass)" opacity="0.35" />
-        <rect x={x(40)} y="20" width={100 - x(40)} height="8" rx="2" fill="var(--brass)" opacity="0.55" />
-        <text x={x(30) + 1} y="27" fontSize="3.4" fill="var(--ink)">다초점 (30cm–∞)</text>
-        <line x1={x(dist)} y1="0" x2={x(dist)} y2="30" stroke="var(--ink)" strokeWidth="0.5" />
-      </svg>
-      <div className="relative mt-0.5 h-4 text-[10px] text-[var(--sub-2)]">
-        {[30, 50, 70, 100, 200, 400].map((t) => (
-          <span key={t} className="absolute -translate-x-1/2 tabular" style={{ left: `${x(t)}%` }}>
-            {t >= 100 ? `${t / 100}m` : `${t}cm`}
-          </span>
-        ))}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="w-[52px] shrink-0 text-[10.5px] font-semibold text-[var(--accent)]">오피스</span>
+          <Track>
+            <span className="absolute top-0 h-full rounded-full bg-[var(--accent)] opacity-70" style={{ left: `${x(40)}%`, width: `${x(120) - x(40)}%` }} />
+            <span className="absolute top-0 h-full rounded-full bg-[var(--accent)] opacity-25" style={{ left: `${x(120)}%`, width: `${x(400) - x(120)}%` }} />
+          </Track>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-[52px] shrink-0 text-[10.5px] font-semibold text-[var(--brass)]">다초점</span>
+          <Track>
+            <span className="absolute top-0 h-full rounded-full bg-[var(--brass)] opacity-55" style={{ left: `${x(30)}%`, width: `${x(400) - x(30)}%` }} />
+          </Track>
+        </div>
       </div>
-      <div className="mt-1 text-[11px] text-[var(--sub)]">
+
+      <div className="mt-1 flex gap-2">
+        <span className="w-[52px] shrink-0" />
+        <div className="relative h-4 flex-1 text-[9.5px] text-[var(--sub-2)]">
+          {ticks.map((t) => (
+            <span key={t} className="absolute -translate-x-1/2 tabular" style={{ left: `${x(t)}%` }}>
+              {t >= 100 ? `${t / 100}m` : `${t}cm`}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-1.5 text-[11px] leading-relaxed text-[var(--sub)]">
+        오피스 렌즈는 40–120cm가 가장 편하고, 설계에 따라 2~4m까지 확장됩니다. 다초점은 30cm부터 먼 곳까지 한 장으로 봅니다.
+      </div>
+      <div className="mt-1 text-[11px] leading-relaxed text-[var(--sub-2)]">
         {setup === 'docs'
           ? '서류를 볼 때는 렌즈 아래쪽(근거리)을 쓰므로 고개를 더 숙이게 됩니다.'
           : '모니터를 멀리 둘수록, 오피스 렌즈의 중간거리 설계가 유리합니다.'}
