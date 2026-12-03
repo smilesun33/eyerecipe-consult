@@ -26,7 +26,7 @@ export const CENTER_T = 1.15 // mm
 /** Flatter front curves are how aspheric designs are built. */
 const FRONT_FACTOR: Record<Design, number> = { spherical: 1, aspheric: 0.85, double: 0.72 }
 /** Edge relief from free-form / atoric back surfaces. */
-const THIN_FACTOR: Record<Design, number> = { spherical: 1, aspheric: 0.93, double: 0.86 }
+const THIN_FACTOR: Record<Design, number> = { spherical: 1, aspheric: 0.96, double: 0.9 }
 
 export type Surfaces = { front: number; back: number }
 
