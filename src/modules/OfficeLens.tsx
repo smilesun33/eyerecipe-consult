@@ -143,50 +143,73 @@ function CompareCard({
 }
 
 function Posture({ angle, setup, dist, office }: { angle: number; setup: Setup; dist: number; office: boolean }) {
-  const px = 152 + (dist - 70) * 0.35
+  const tilt = angle * 0.9
+  const rad = (tilt * Math.PI) / 180
+  const nx = 68
+  const ny = 80
+  const hx = 74
+  const hy = 60
+  const ex = nx + (hx + 8 - nx) * Math.cos(rad) - (hy - 2 - ny) * Math.sin(rad)
+  const ey = ny + (hx + 8 - nx) * Math.sin(rad) + (hy - 2 - ny) * Math.cos(rad)
+  const px = 150 + (dist - 70) * 0.7
+  const target = setup === 'docs' ? { x: 146, y: 112 } : setup === 'stacked' ? { x: px + 24, y: 92 } : { x: px + 24, y: 88 }
+  const accent = office ? 'var(--accent)' : 'var(--brass)'
+
   return (
-    <svg viewBox="0 0 230 170" className="mt-3 w-full" aria-label={`${office ? '오피스' : '다초점'} 착용 시 자세`}>
+    <svg viewBox="0 0 240 150" className="mt-2 w-full" aria-label={`${office ? '오피스' : '다초점'} 착용 시 자세`}>
+      {/* chair */}
+      <rect x="28" y="56" width="12" height="52" rx="5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <rect x="30" y="102" width="66" height="8" rx="4" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <path d="M40 110v30M86 110v30" stroke="var(--line-strong)" strokeWidth="1.4" />
       {/* desk */}
-      <line x1="10" y1="148" x2="222" y2="148" stroke="var(--line-strong)" strokeWidth="1.4" />
-      {/* monitor(s) */}
+      <path d="M118 116h114" stroke="var(--line-strong)" strokeWidth="2" />
+      <path d="M132 116v32M222 116v32" stroke="var(--line-strong)" strokeWidth="1.4" />
+      {/* monitors */}
       {setup === 'stacked' ? (
         <>
-          <rect x={px} y="54" width="58" height="34" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-          <rect x={px} y="94" width="58" height="34" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-          <rect x={px + 24} y="128" width="10" height="20" fill="var(--line)" />
+          <rect x={px} y="50" width="52" height="30" rx="2.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+          <rect x={px} y="84" width="52" height="30" rx="2.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+          <path d={`M${px + 22} 114v8h8v-8`} fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
         </>
       ) : setup === 'dual' ? (
         <>
-          <rect x={px} y="74" width="52" height="40" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-          <rect x={px + 54} y="80" width="16" height="32" rx="2" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" opacity="0.8" />
-          <rect x={px + 20} y="114" width="10" height="34" fill="var(--line)" />
+          <rect x={px} y="66" width="48" height="38" rx="2.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+          <rect x={px + 50} y="72" width="14" height="32" rx="2" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" opacity="0.75" />
+          <path d={`M${px + 20} 104v10h8v-10`} fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
         </>
       ) : (
         <>
-          <rect x={px} y="74" width="52" height="40" rx="3" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
-          <rect x="118" y="136" width="44" height="12" rx="2" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" />
+          <rect x={px + 6} y="66" width="48" height="38" rx="2.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+          <rect x="124" y="106" width="46" height="8" rx="1.5" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1" />
+          <path d={`M${px + 26} 104v8h8v-8`} fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
         </>
       )}
 
-      {/* body */}
-      <g transform={`rotate(${-angle * 0.55} 62 128)`}>
-        <path d="M52 148 L56 112 C57 100 64 94 74 94" stroke="var(--sub-2)" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-        <circle cx="78" cy="76" r="15" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="1.5" />
+      {/* torso */}
+      <path d="M62 104 L80 104 L76 80 L64 80 Z" fill="var(--surface-2)" stroke="var(--line-strong)" strokeWidth="1.2" />
+      <path d="M50 106 q14 -6 28 0" fill="none" stroke="var(--line-strong)" strokeWidth="1.2" />
+
+      {/* head (rotates at the neck) */}
+      <g transform={`rotate(${tilt} ${nx} ${ny})`}>
+        <path d={`M${nx - 2} ${ny} L${hx - 2} ${hy + 12}`} stroke="var(--line-strong)" strokeWidth="6" strokeLinecap="round" />
+        <circle cx={hx} cy={hy} r="13" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="1.3" />
+        <path d={`M${hx - 12} ${hy - 3} A 13 13 0 0 1 ${hx + 6} ${hy - 12} A 14 14 0 0 0 ${hx - 12} ${hy - 3} Z`} fill="var(--ink)" opacity="0.5" />
+        <circle cx={hx + 6} cy={hy - 1} r="1.7" fill="var(--ink)" />
+        <path d={`M${hx + 15} ${hy - 12} q 3 12 0 23`} fill="none" stroke="var(--brass)" strokeWidth="1.6" opacity="0.9" />
       </g>
+
       {/* gaze */}
-      <line
-        x1="92"
-        y1={office ? 82 : 88}
-        x2={setup === 'docs' ? 140 : px + 26}
-        y2={setup === 'docs' ? 136 : setup === 'stacked' ? 112 : 96}
-        stroke={office ? 'var(--accent)' : 'var(--brass)'}
-        strokeWidth="1.6"
-        strokeDasharray="5 4"
+      <line x1={ex} y1={ey} x2={target.x} y2={target.y} stroke={accent} strokeWidth="1.5" strokeDasharray="5 4" />
+      <circle cx={ex} cy={ey} r="2.4" fill={accent} />
+
+      {/* neck angle arc */}
+      <path
+        d={`M ${nx} ${ny - 24} A 24 24 0 0 1 ${nx + 24 * Math.sin(rad)} ${ny - 24 * Math.cos(rad)}`}
+        fill="none"
+        stroke="var(--sub-2)"
+        strokeWidth="1"
       />
-      <circle cx="92" cy={office ? 82 : 88} r="2.4" fill={office ? 'var(--accent)' : 'var(--brass)'} />
-      {/* angle arc */}
-      <path d={`M62 128 A 18 18 0 0 0 ${62 + 16 * Math.sin((angle * Math.PI) / 180)} ${128 - 16 * Math.cos((angle * Math.PI) / 180)}`} stroke="var(--sub-2)" strokeWidth="1" fill="none" />
-      <text x="96" y="126" fontSize="9" fill="var(--sub)" textAnchor="end">
+      <text x={nx - 6} y={ny - 27} fontSize="8.5" fill="var(--sub)" textAnchor="end">
         {angle}°
       </text>
     </svg>

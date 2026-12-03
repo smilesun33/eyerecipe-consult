@@ -26,8 +26,8 @@ const BGS: { key: Bg; label: string; file?: string }[] = [
 ]
 
 /** distortion strength per design at full power (-8.00D) */
-const K: Record<Design, number> = { spherical: 0.36, aspheric: 0.13, double: 0.045 }
-const BLUR: Record<Design, number> = { spherical: 9, aspheric: 3.4, double: 1.1 }
+const K: Record<Design, number> = { spherical: 0.32, aspheric: 0.12, double: 0.045 }
+const BLUR: Record<Design, number> = { spherical: 15, aspheric: 6, double: 1.4 }
 const EDGE_COEF: Record<Design, number> = { spherical: 0.96, aspheric: 0.72, double: 0.57 }
 
 const profile = (d: Design, power: number) => {
@@ -39,7 +39,7 @@ const profile = (d: Design, power: number) => {
 function buildBase(bg: Bg, img: HTMLImageElement | null): HTMLCanvasElement | null {
   const { c, ctx } = makeCanvas(W, H)
   if (bg === 'grid') {
-    drawGrid(ctx, W, H, 62, '#efece4', '#c9c2b4')
+    drawGrid(ctx, W, H, 56, '#f4f1ea', '#cfc7b7')
   } else if (img) {
     drawCover(ctx, img, W, H, 'contrast(1.02) saturate(1.02)')
   } else {
@@ -66,7 +66,7 @@ function warp(base: HTMLCanvasElement, design: Design, power: number, softness: 
 
   const { c, ctx } = makeCanvas(W, H)
   ctx.drawImage(warped, 0, 0)
-  const soft = peripheralSoften(warped, BLUR[design] * (power / 8) + 0.6, 0.34)
+  const soft = peripheralSoften(warped, BLUR[design] * (power / 8) + 0.6, 0.38)
   ctx.drawImage(soft, 0, 0)
 
   // faint edge darkening: narrows the comfortable field
@@ -146,12 +146,12 @@ export default function AsphericLens({ meta, go }: { meta: ModuleMeta; go: (p: s
           className="media-stage mx-auto w-full"
           style={{
             aspectRatio: '4 / 3',
-            maxWidth: `min(100%, calc(min(56vh, 620px) * ${W / H}))`,
+            maxWidth: `min(100%, calc(min(46vh, 580px) * ${W / H}))`,
           }}
         >
           <canvas ref={singleRef} className="h-full w-full" style={{ display: 'block' }} />
           <span className="media-tag" style={{ left: 12 }}>
-            구면 렌즈 · {power.toFixed(2)}D
+            구면 렌즈 · −{power.toFixed(2)}D
           </span>
           <span className="media-tag" style={{ right: 12 }}>
             기준 상태
@@ -162,8 +162,8 @@ export default function AsphericLens({ meta, go }: { meta: ModuleMeta; go: (p: s
           aspect={W / H}
           before={<canvas ref={aRef} className="h-full w-full" style={{ display: 'block' }} />}
           after={<canvas ref={bRef} className="h-full w-full" style={{ display: 'block' }} />}
-          beforeLabel={`구면 ${power.toFixed(2)}D`}
-          afterLabel={`${DESIGNS.find((d) => d.key === other)!.label} ${power.toFixed(2)}D`}
+          beforeLabel={`구면 −${power.toFixed(2)}D`}
+          afterLabel={`${DESIGNS.find((d) => d.key === other)!.label} −${power.toFixed(2)}D`}
           focusHint="가장자리로 갈수록 달라지는 모양을 비교하세요"
           footnote="같은 도수·같은 장면에서 가장자리 왜곡과 시야 폭을 비교"
         />

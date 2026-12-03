@@ -7,7 +7,7 @@ type Tab = 'brands' | 'davich' | 'codes'
 export default function Markings({ go }: { go: (p: string) => void }) {
   const [q, setQ] = useState('')
   const [tab, setTab] = useState<Tab>('brands')
-  const [open, setOpen] = useState<string[]>(['ZEISS'])
+  const [open, setOpen] = useState<string[]>([])
   const res = useMemo(() => searchAll(q), [q])
   const searching = q.trim().length > 0
 
@@ -154,7 +154,7 @@ export default function Markings({ go }: { go: (p: string) => void }) {
             </div>
 
             {tab === 'brands' && (
-              <div className="mt-3 grid gap-2.5 lg:grid-cols-2">
+              <div className="mt-3 grid items-start gap-2.5 lg:grid-cols-2">
                 {BRANDS.map((b) => (
                   <BrandCard key={b.key} b={b} open={open.includes(b.key)} toggle={() => toggle(b.key)} />
                 ))}
@@ -280,7 +280,8 @@ function BrandCard({ b, open, toggle }: { b: BrandEntry; open: boolean; toggle: 
             <Tag tone={b.evidenceShort.includes('공식') ? 'accent' : 'default'}>{b.evidenceShort}</Tag>
           </span>
           <span className="mt-0.5 block truncate text-[11px] text-[var(--sub-2)]">
-            {b.distributor || b.en} · 코드 {b.codes.length}개
+            {b.distributor || b.en}
+            {b.codes.length > 0 ? ` · 코드 ${b.codes.length}개` : ''}
           </span>
         </span>
         <Icon name="down" size={16} className={(open ? 'rotate-180 ' : '') + 'shrink-0 text-[var(--sub-2)] transition-transform'} />
@@ -290,12 +291,14 @@ function BrandCard({ b, open, toggle }: { b: BrandEntry; open: boolean; toggle: 
           {b.sections.map((s, i) => (
             <div key={i} className="mb-3 last:mb-0">
               <div className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--sub-2)]">{s.label}</div>
-              {s.rows.map((r, j) => (
-                <div key={j} className="mt-1">
-                  {r.label && <span className="text-[11.5px] font-semibold">{r.label}</span>}
-                  <p className="whitespace-pre-line text-[11.5px] leading-relaxed text-[var(--sub)]">{r.text}</p>
-                </div>
-              ))}
+              <div className={s.rows.length > 12 ? 'max-h-[260px] overflow-y-auto pr-1' : ''}>
+                {s.rows.map((r, j) => (
+                  <div key={j} className="mt-1">
+                    {r.label && <span className="text-[11.5px] font-semibold">{r.label}</span>}
+                    <p className="whitespace-pre-line text-[11.5px] leading-relaxed text-[var(--sub)]">{r.text}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>

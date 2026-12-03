@@ -21,26 +21,38 @@ export function useTheme(): [Theme, () => void] {
 const imageCache = new Map<string, HTMLImageElement>()
 
 export function useImage(src: string | null): HTMLImageElement | null {
-  const [img, setImg] = useState<HTMLImageElement | null>(src ? imageCache.get(src) ?? null : null)
+  const [img, setImg] = useState<HTMLImageElement | null>(() => {
+    if (!src) return null
+    const cached = imageCache.get(src)
+    return cached && cached.naturalWidth > 0 ? cached : null
+  })
 
   useEffect(() => {
-    if (!src) return
-    const cached = imageCache.get(src)
-    if (cached && cached.complete) {
-      setImg(cached)
+    if (!src) {
+      setImg(null)
       return
     }
     let alive = true
-    const el = cached ?? new Image()
-    if (!cached) imageCache.set(src, el)
-    el.onload = () => {
-      if (alive) setImg(el)
+    let el = imageCache.get(src)
+    if (!el) {
+      el = new Image()
+      imageCache.set(src, el)
     }
+    const ready = () => {
+      if (alive && el && el.naturalWidth > 0) setImg(el)
+    }
+    // A brand-new Image() reports complete === true with no src, so check natural size.
+    if (el.complete && el.naturalWidth > 0) {
+      setImg(el)
+      return () => {
+        alive = false
+      }
+    }
+    el.onload = ready
     el.onerror = () => {
       if (alive) setImg(null)
     }
-    if (!el.complete) el.src = src
-    else setImg(el)
+    if (!el.getAttribute('src')) el.src = src
     return () => {
       alive = false
     }

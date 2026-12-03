@@ -234,6 +234,31 @@ export function renderLensScene(
   veil(ctx, W, H, veiling, veilingColor)
 }
 
+/** Mean local gradient — a simple read on how much edge detail survives the glare. */
+export function clarityIndex(c: HTMLCanvasElement): number {
+  const sw = 240
+  const sh = Math.max(2, Math.round((c.height / c.width) * sw))
+  const s = makeCanvas(sw, sh)
+  s.ctx.drawImage(c, 0, 0, sw, sh)
+  const d = s.ctx.getImageData(0, 0, sw, sh).data
+  const lum = new Float32Array(sw * sh)
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    lum[p] = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]
+  }
+  let sum = 0
+  let n = 0
+  for (let y = 1; y < sh - 1; y++) {
+    for (let x = 1; x < sw - 1; x++) {
+      const p = y * sw + x
+      const gx = lum[p + 1] - lum[p - 1]
+      const gy = lum[p + sw] - lum[p - sw]
+      sum += Math.sqrt(gx * gx + gy * gy)
+      n++
+    }
+  }
+  return n ? sum / n : 0
+}
+
 /** Standard deviation of luminance — a simple, honest read on how much contrast survives. */
 export function contrastIndex(c: HTMLCanvasElement): number {
   const { ctx } = makeCanvas(1, 1)
@@ -310,16 +335,18 @@ export function distort(
 }
 
 /** Draws a blurred copy of the canvas, faded out toward the centre (peripheral softness). */
-export function peripheralSoften(src: HTMLCanvasElement, radiusPx: number, inner: number) {
+export function peripheralSoften(src: HTMLCanvasElement, radiusPx: number, inner = 0.34) {
   const W = src.width
   const H = src.height
+  const R = Math.min(W, H)
   const blurLayer = makeCanvas(W, H)
   blurLayer.ctx.filter = `blur(${radiusPx}px)`
   blurLayer.ctx.drawImage(src, 0, 0)
   blurLayer.ctx.filter = 'none'
   const mask = makeCanvas(W, H)
-  const g = mask.ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * inner * 0.5, W / 2, H / 2, Math.min(W, H) * 0.62)
+  const g = mask.ctx.createRadialGradient(W / 2, H / 2, R * inner, W / 2, H / 2, R * 0.8)
   g.addColorStop(0, 'rgba(0,0,0,0)')
+  g.addColorStop(0.55, 'rgba(0,0,0,0.3)')
   g.addColorStop(1, 'rgba(0,0,0,1)')
   mask.ctx.fillStyle = g
   mask.ctx.fillRect(0, 0, W, H)
@@ -331,22 +358,30 @@ export function peripheralSoften(src: HTMLCanvasElement, radiusPx: number, inner
 export function drawGrid(ctx: Ctx, W: number, H: number, step = 48, bg = '#e8e3d8', line = '#b9b0a0') {
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, W, H)
-  ctx.strokeStyle = line
-  ctx.lineWidth = 1
-  for (let x = 0; x <= W; x += step) {
+  let i = 0
+  for (let x = 0; x <= W; x += step, i++) {
+    ctx.strokeStyle = i % 5 === 0 ? '#7d7464' : line
+    ctx.lineWidth = i % 5 === 0 ? 1.6 : 1
     ctx.beginPath()
     ctx.moveTo(x + 0.5, 0)
     ctx.lineTo(x + 0.5, H)
     ctx.stroke()
   }
-  for (let y = 0; y <= H; y += step) {
+  let j = 0
+  for (let y = 0; y <= H; y += step, j++) {
+    ctx.strokeStyle = j % 5 === 0 ? '#7d7464' : line
+    ctx.lineWidth = j % 5 === 0 ? 1.6 : 1
     ctx.beginPath()
     ctx.moveTo(0, y + 0.5)
     ctx.lineTo(W, y + 0.5)
     ctx.stroke()
   }
-  ctx.strokeStyle = '#8a8172'
+  // outer frame: a straight reference line that reveals edge distortion
+  ctx.strokeStyle = '#3a352c'
   ctx.lineWidth = 2
+  ctx.strokeRect(10, 10, W - 20, H - 20)
+  ctx.strokeStyle = '#b3261e'
+  ctx.lineWidth = 1.4
   ctx.beginPath()
   ctx.moveTo(W / 2, 0)
   ctx.lineTo(W / 2, H)

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { asset } from '../lib/asset'
 import { useImage } from '../lib/hooks'
-import { contrastIndex, renderLensScene, ScenePreset, LightSpot } from '../lib/imaging'
+import { clarityIndex, renderLensScene, ScenePreset, LightSpot } from '../lib/imaging'
 import { ModuleMeta } from '../lib/modules'
 import { ModuleFrame } from '../components/ModuleFrame'
 import { SplitStage } from '../components/SplitStage'
@@ -32,7 +32,7 @@ const REFLECTIONS = [
 function presets(level: number, wet: boolean): { general: ScenePreset; drive: ScenePreset } {
   const grow = (level - 1) * 0.022
   const generalLights: LightSpot[] = [
-    ...HEAD.map((p) => ({ ...p, r: 0.075 + grow * 1.6, s: 0.95, rays: 8, color: '255,246,226' })),
+    ...HEAD.map((p) => ({ ...p, r: 0.048 + grow * 1.1, s: 0.8, rays: 6, color: '255,246,226' })),
     ...GREEN.map((p) => ({ ...p, r: 0.032 + grow * 0.5, s: 0.65, rays: 4, color: '186,255,222' })),
     ...LAMPS.map((p) => ({ ...p, r: 0.03 + grow * 0.4, s: 0.55, rays: 4, color: '255,228,188' })),
   ]
@@ -41,7 +41,7 @@ function presets(level: number, wet: boolean): { general: ScenePreset; drive: Sc
   }
 
   const driveLights: LightSpot[] = [
-    ...HEAD.map((p) => ({ ...p, r: 0.021 + grow * 0.25, s: 0.75, rays: 3, color: '255,250,238' })),
+    ...HEAD.map((p) => ({ ...p, r: 0.017 + grow * 0.2, s: 0.6, rays: 3, color: '255,250,238' })),
     ...GREEN.map((p) => ({ ...p, r: 0.012 + grow * 0.1, s: 0.5, rays: 3, color: '196,255,228' })),
     ...LAMPS.map((p) => ({ ...p, r: 0.011 + grow * 0.08, s: 0.42, rays: 2, color: '255,234,198' })),
   ]
@@ -51,16 +51,16 @@ function presets(level: number, wet: boolean): { general: ScenePreset; drive: Sc
       contrast: 0.94,
       saturate: 0.94,
       brightness: 1.04,
-      bloomThreshold: 0.44,
-      bloomRadius: 26 + level * 6,
-      bloomStrength: 1,
-      veiling: 0.085 + (wet ? 0.03 : 0) + level * 0.012,
+      bloomThreshold: 0.56,
+      bloomRadius: 24 + level * 5,
+      bloomStrength: 0.85,
+      veiling: 0.07 + (wet ? 0.025 : 0) + level * 0.01,
       veilingColor: '198,214,232',
       lights: generalLights,
     },
     drive: {
-      contrast: 1.2,
-      saturate: 1.14,
+      contrast: 1.13,
+      saturate: 1.07,
       brightness: 0.97,
       bloomThreshold: 0.93,
       bloomRadius: 5,
@@ -100,7 +100,7 @@ export default function DriveLens({
     const bctx = b.getContext('2d')!
     renderLensScene(actx, img, W, H, p.general)
     renderLensScene(bctx, img, W, H, p.drive)
-    setCi({ a: contrastIndex(a), b: contrastIndex(b) })
+    setCi({ a: clarityIndex(a), b: clarityIndex(b) })
   }, [img, p])
 
   const gain = ci.a > 0 ? Math.round(((ci.b - ci.a) / ci.a) * 100) : 0
@@ -180,7 +180,7 @@ export default function DriveLens({
           </div>
 
           <div className="flex w-full items-center gap-6 border-t border-[var(--line)] pt-4 md:w-auto md:border-l md:border-t-0 md:pl-6 md:pt-0">
-            <Stat label="일반 렌즈 명암 대비" value={ci.a ? ci.a.toFixed(0) : '–'} />
+            <Stat label="일반 렌즈 선명도" value={ci.a ? ci.a.toFixed(0) : '–'} />
             <Icon name="arrow" size={16} className="text-[var(--sub-2)]" />
             <Stat label="드라이브 렌즈" value={ci.b ? ci.b.toFixed(0) : '–'} unit={gain ? `+${gain}%` : undefined} />
           </div>

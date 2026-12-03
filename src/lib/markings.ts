@@ -58,15 +58,17 @@ function fmt(v: unknown): string {
   if (Array.isArray(v)) return v.map(fmt).filter(Boolean).join('\n')
   if (typeof v === 'object') {
     const entries = Object.entries(v as Record<string, unknown>).filter(([k]) => !SKIP.has(k))
-    return entries
+    const rendered = entries
       .map(([k, x]) => {
         const label = LABELS[k]
         const body = fmt(x)
-        if (!body) return ''
-        return label ? `${label}: ${body}` : body
+        if (!body) return { label: '', body: '' }
+        return { label: label ?? '', body }
       })
-      .filter(Boolean)
-      .join('\n')
+      .filter((r) => r.body)
+    const short = rendered.every((r) => r.body.length <= 18 && !r.body.includes('\n'))
+    const sep = short ? ' · ' : '\n'
+    return rendered.map((r) => (r.label ? `${r.label}: ${r.body}` : r.body)).join(sep)
   }
   return String(v)
 }

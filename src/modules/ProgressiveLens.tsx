@@ -119,6 +119,9 @@ export default function ProgressiveLens({ meta, go }: { meta: ModuleMeta; go: (p
             <Tag tone="brass">ADD +{add.toFixed(2)}</Tag>
           </div>
           <ZoneDiagram add={add} zone={z.zone} />
+          <p className="mt-2 text-center text-[11px] leading-relaxed text-[var(--sub-2)]">
+            고개가 아니라 눈을 굴려 구역을 옮깁니다
+          </p>
           <div className="mt-auto grid grid-cols-2 gap-3 border-t border-[var(--line)] pt-3">
             <Stat label="중간거리 시야 폭" value={Math.round(band.midMax - band.midMin)} unit="cm" />
             <Stat label="가까운 곳" value={Math.round(band.nearMax)} unit="cm까지" />
@@ -197,6 +200,7 @@ function BandChart({ add, dist }: { add: number; dist: number }) {
   const x2 = pctFor(midMin)
   const x3 = pctFor(midMax)
   const x4 = 100
+  const xFar = pctFor(200)
   const mx = Math.max(0, Math.min(100, pctFor(dist)))
   const ticks = [30, 50, 70, 100, 200, 300, 500]
   return (
@@ -204,7 +208,8 @@ function BandChart({ add, dist }: { add: number; dist: number }) {
       <svg viewBox="0 0 100 18" preserveAspectRatio="none" className="h-[26px] w-full">
         <rect x={x0} y="4" width={Math.max(0, x1 - x0)} height="10" rx="2" fill="var(--brass)" opacity="0.45" />
         <rect x={x2} y="4" width={Math.max(0, x3 - x2)} height="10" rx="2" fill="var(--accent)" opacity="0.55" />
-        <rect x={x3} y="4" width={Math.max(0, x4 - x3)} height="10" rx="2" fill="var(--ink)" opacity="0.3" />
+        <rect x={x3} y="4" width={Math.max(0, xFar - x3)} height="10" rx="2" fill="var(--ink)" opacity="0.08" />
+        <rect x={xFar} y="4" width={Math.max(0, x4 - xFar)} height="10" rx="2" fill="var(--ink)" opacity="0.3" />
         <line x1={mx} y1="0" x2={mx} y2="18" stroke="var(--ink)" strokeWidth="0.7" />
         <circle cx={mx} cy="9" r="2.2" fill="var(--ink)" />
       </svg>

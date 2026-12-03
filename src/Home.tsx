@@ -39,7 +39,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
 
       {/* consultation */}
       <section className="mx-auto mt-8 w-full max-w-[1240px] px-4 md:mt-12 md:px-8">
-        <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid items-start gap-3 lg:grid-cols-[1.35fr_1fr]">
           <div className="card p-4 md:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>

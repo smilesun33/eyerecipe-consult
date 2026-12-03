@@ -121,7 +121,7 @@ export type Recommendation = {
 }
 
 export function recommend(envs: EnvKey[], concerns: ConcernKey[]): Recommendation[] {
-  const s: Record<string, number> = { drive: 0, guardian: 0, aspheric: 1.5, nir: 0, progressive: 0, office: 0, grades: 0, prism: 0 }
+  const s: Record<string, number> = { drive: 0, guardian: 0, aspheric: 0, nir: 0, progressive: 0, office: 0, grades: 0, prism: 0 }
   const why: Record<string, string[]> = { drive: [], guardian: [], aspheric: [], nir: [], progressive: [], office: [], grades: [], prism: [] }
 
   for (const e of envs) {
@@ -159,7 +159,6 @@ export function recommend(envs: EnvKey[], concerns: ConcernKey[]): Recommendatio
       why.drive.push('빛번짐 호소')
       s.guardian += 1.5
       why.guardian.push('눈부심 완화')
-      s.nir += 0.5
     }
     if (c === 'fatigue') {
       s.guardian += 3
@@ -198,7 +197,7 @@ export function recommend(envs: EnvKey[], concerns: ConcernKey[]): Recommendatio
   }
 
   return Object.keys(s)
-    .filter((k) => s[k] > 0)
+    .filter((k) => s[k] >= 1)
     .sort((a, b) => s[b] - s[a])
     .slice(0, 3)
     .map((k) => ({

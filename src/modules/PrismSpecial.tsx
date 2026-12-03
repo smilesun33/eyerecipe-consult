@@ -43,7 +43,7 @@ export default function PrismSpecial({ meta, go }: { meta: ModuleMeta; go: (p: s
   const [prism, setPrism] = useState(0)
   const [frame, setFrame] = useState<Frame>('gm')
 
-  const offset = Math.max(0, 6 - prism) * 8
+  const offset = Math.max(0, 6 - prism) * 15
 
   return (
     <ModuleFrame
@@ -85,16 +85,15 @@ export default function PrismSpecial({ meta, go }: { meta: ModuleMeta; go: (p: s
 
       {tab === 'prism' ? (
         <>
-          <div className="media-stage mx-auto w-full" style={{ aspectRatio: '16 / 9', maxWidth: 'min(100%, calc(min(56vh, 620px) * 1.7778))' }}>
-            <img src={asset('images/portrait.jpg')} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+          <div className="media-stage mx-auto w-full" style={{ aspectRatio: '16 / 9', maxWidth: 'min(100%, calc(min(46vh, 580px) * 1.7778))' }}>
+            <img src={asset('images/person-seated.jpg')} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
             <img
-              src={asset('images/portrait.jpg')}
+              src={asset('images/person-seated.jpg')}
               alt=""
               className="absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-200"
               style={{
                 transform: `translate(${offset}px, ${offset * 0.12}px)`,
-                opacity: offset > 2 ? 0.55 : 0,
-                mixBlendMode: 'screen',
+                opacity: offset > 2 ? 0.5 : 0,
               }}
               draggable={false}
             />

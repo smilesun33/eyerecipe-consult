@@ -45,21 +45,21 @@ export default function GuardianLens({ meta, go }: { meta: ModuleMeta; go: (p: s
 
   const p = useMemo(() => {
     const general: ScenePreset = {
-      contrast: 0.97,
+      contrast: 0.98,
       saturate: 1.02,
-      brightness: 1.02,
-      bloomThreshold: 0.5,
-      bloomRadius: 20 + bright * 5,
-      bloomStrength: 1,
+      brightness: 1.09,
+      bloomThreshold: 0.62,
+      bloomRadius: 16 + bright * 4,
+      bloomStrength: 0.9,
       bloomTint: '200,222,255',
       veiling: 0.045 + bright * 0.012,
       veilingColor: '202,220,246',
     }
     const guardian: ScenePreset = {
-      contrast: 1.07,
-      saturate: 0.98,
-      brightness: 1.01,
-      tintMul: [1.02, 1.0, 0.68],
+      contrast: 1.06,
+      saturate: 1.0,
+      brightness: 1.08,
+      tintMul: [1.05, 1.0, 0.8],
       bloomThreshold: 0.82,
       bloomRadius: 7,
       bloomStrength: 0.5,

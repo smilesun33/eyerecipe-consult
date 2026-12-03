@@ -29,13 +29,14 @@ export default function NirLens({ meta, go }: { meta: ModuleMeta; go: (p: string
       bloomRadius: 22 + lv * 4,
       bloomStrength: 0.9,
       bloomTint: '255,226,190',
-      veiling: 0.035 * lv,
-      veilingColor: '255,226,196',
-      warmWash: 0.05 * lv,
+      veiling: 0.03 * lv,
+      veilingColor: '255,220,186',
+      warmWash: 0.06 * lv,
       lights: heat
         ? [
-            { x: 0.5, y: 0.46, r: 0.3, s: 0.35 * lv, rays: 0, color: '255,112,64' },
-            { x: 0.5, y: 0.3, r: 0.16, s: 0.3 * lv, rays: 0, color: '255,150,90' },
+            { x: 0.42, y: 0.43, r: 0.26, s: 0.42 * lv, rays: 0, color: '255,104,52' },
+            { x: 0.6, y: 0.45, r: 0.2, s: 0.32 * lv, rays: 0, color: '255,140,80' },
+            { x: 0.5, y: 0.28, r: 0.14, s: 0.24 * lv, rays: 0, color: '255,160,96' },
           ]
         : [],
     }

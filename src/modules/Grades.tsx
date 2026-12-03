@@ -12,9 +12,9 @@ const H = 675
 
 type Grade = 'basic' | 'standard' | 'custom'
 const GRADES: { key: Grade; label: string; k: number; blur: number; field: number; edge: number; note: string }[] = [
-  { key: 'basic', label: '보급형', k: 0.3, blur: 8, field: 55, edge: 32, note: '기본 설계 · 가격 중심' },
-  { key: 'standard', label: '표준형', k: 0.17, blur: 4.2, field: 72, edge: 20, note: '가장 많이 쓰는 균형형' },
-  { key: 'custom', label: '개인맞춤형', k: 0.065, blur: 1.4, field: 90, edge: 8, note: '착용자 데이터로 최적화' },
+  { key: 'basic', label: '보급형', k: 0.34, blur: 6.5, field: 55, edge: 32, note: '기본 설계 · 가격 중심' },
+  { key: 'standard', label: '표준형', k: 0.18, blur: 3.2, field: 72, edge: 20, note: '가장 많이 쓰는 균형형' },
+  { key: 'custom', label: '개인맞춤형', k: 0.07, blur: 1.2, field: 90, edge: 8, note: '착용자 데이터로 최적화' },
 ]
 
 function render(img: HTMLImageElement, k: number, blur: number): HTMLCanvasElement {
@@ -32,7 +32,7 @@ function render(img: HTMLImageElement, k: number, blur: number): HTMLCanvasEleme
   if (blur < 1.5) return warped
   const out = makeCanvas(W, H)
   out.ctx.drawImage(warped, 0, 0)
-  out.ctx.drawImage(peripheralSoften(warped, blur, 0.36), 0, 0)
+  out.ctx.drawImage(peripheralSoften(warped, blur, 0.42), 0, 0)
   return out.c
 }
 
@@ -95,7 +95,7 @@ export default function Grades({ meta, go }: { meta: ModuleMeta; go: (p: string)
       ]}
     >
       {single ? (
-        <div className="media-stage mx-auto w-full" style={{ aspectRatio: `${W} / ${H}`, maxWidth: `min(100%, calc(min(56vh, 620px) * ${W / H}))` }}>
+        <div className="media-stage mx-auto w-full" style={{ aspectRatio: `${W} / ${H}`, maxWidth: `min(100%, calc(min(46vh, 580px) * ${W / H}))` }}>
           <canvas ref={sRef} className="h-full w-full" style={{ display: 'block' }} />
           <span className="media-tag" style={{ left: 12 }}>보급형 설계</span>
           <span className="media-tag" style={{ right: 12 }}>기준 상태</span>

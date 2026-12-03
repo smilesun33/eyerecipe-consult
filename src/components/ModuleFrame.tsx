@@ -4,8 +4,8 @@ import { Icon } from './ui'
 
 function Strip({ activeId, go }: { activeId: string; go: (p: string) => void }) {
   return (
-    <div className="sticky top-[56px] z-20 -mx-4 mb-1 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] px-4 backdrop-blur-xl md:top-[64px] md:-mx-8 md:px-8">
-      <div className="no-scrollbar mx-auto flex max-w-[1240px] items-center gap-1.5 overflow-x-auto py-2.5">
+    <div className="sticky top-[56px] z-20 mb-1 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-xl md:top-[64px]">
+      <div className="no-scrollbar mx-auto flex max-w-[1240px] items-center gap-1.5 overflow-x-auto px-4 py-2.5 md:px-8">
         <button
           onClick={() => go('#/')}
           className="mr-1 flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-[12.5px] font-semibold text-[var(--sub)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
