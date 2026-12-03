@@ -89,7 +89,7 @@ export default function PhotochromicLens({ meta, go }: { meta: ModuleMeta; go: (
   const img = useImage(asset(conf.file))
   const aRef = useRef<HTMLCanvasElement>(null)
   const bRef = useRef<HTMLCanvasElement>(null)
-  const [m, setM] = useState({ transmit: 0, glare: 0 })
+  const [m, setM] = useState({ transmit: 0, glare: 0, clipA: 0, clipB: 0 })
 
   const p = useMemo(() => {
     const g = conf.glare
@@ -158,6 +158,8 @@ export default function PhotochromicLens({ meta, go }: { meta: ModuleMeta; go: (
     setM({
       transmit: meanLuma(photoC) / Math.max(0.001, meanLuma(clearC)),
       glare: 1 - clipRatio(photoC) / Math.max(0.0001, clipRatio(clearC) || 0.0001),
+      clipA: clipRatio(clearC) * 100,
+      clipB: clipRatio(photoC) * 100,
     })
   }, [img, p, conf, color])
 
@@ -259,15 +261,15 @@ export default function PhotochromicLens({ meta, go }: { meta: ModuleMeta; go: (
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-t border-[var(--line)] pt-4 md:flex-col md:items-start md:border-l md:border-t-0 md:pl-5 md:pt-0">
             <Stat
               label="빛 투과율"
-              value={m.transmit ? Math.round(m.transmit * 100) : '100'}
-              unit="%"
+              value={m.transmit ? Math.round(m.transmit * 100) : '–'}
+              unit={m.transmit ? '%' : undefined}
               hint="일반 렌즈 = 100%"
             />
             <Stat
-              label="눈부심(하이라이트)"
-              value={m.glare > 0 ? `−${Math.round(m.glare * 100)}` : '0'}
-              unit="%"
-              hint="타 버린 밝은 영역"
+              label="눈부심 영역"
+              value={m.transmit ? m.clipB.toFixed(1) : '–'}
+              unit={m.transmit ? '%' : undefined}
+              hint={m.transmit ? `일반 렌즈 ${m.clipA.toFixed(1)}%` : '타 버린 밝은 영역'}
             />
             <div className="min-w-[150px] flex-1 md:w-full">
               <div className="mb-1 flex justify-between text-[11.5px] font-semibold text-[var(--sub-2)]">
