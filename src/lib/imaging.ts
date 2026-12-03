@@ -552,7 +552,10 @@ export function lensMinify(src: HTMLCanvasElement, regions: LensRegion[], k: num
       const dy = (v - g.cy) / g.ry
       const r = Math.sqrt(dx * dx + dy * dy)
       if (r >= 1) continue
-      const src_r = Math.min(1, r * (1 + k * (1 - r * r)))
+      // smooth falloff over the outer band so the lens edge shows no crease
+      const t = Math.min(1, Math.max(0, (1 - r) / 0.3))
+      const w = t * t * (3 - 2 * t)
+      const src_r = Math.min(1, r * (1 + k * w))
       const f = (src_r / (r || 1)) * SAMPLE
       return [g.cx + dx * f * g.rx, g.cy + dy * f * g.ry]
     }

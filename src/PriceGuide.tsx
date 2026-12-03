@@ -138,7 +138,7 @@ export default function PriceGuide({ go }: { go: (p: string) => void }) {
                   </div>
                 </div>
 
-                <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
                   {GRADES.filter((g) => t.prices[g] !== undefined).map((g) => {
                     const value = priceOf(t.key, g, t.prices[g])
                     const edited = isEdited(t.key, g)
