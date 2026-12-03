@@ -65,11 +65,13 @@ export type Route =
   | { name: 'home' }
   | { name: 'sim'; id: string }
   | { name: 'markings' }
+  | { name: 'guide' }
 
 function parse(hash: string): Route {
   const h = hash.replace(/^#\/?/, '')
   if (h.startsWith('sim/')) return { name: 'sim', id: h.slice(4) }
   if (h.startsWith('markings')) return { name: 'markings' }
+  if (h.startsWith('guide')) return { name: 'guide' }
   return { name: 'home' }
 }
 

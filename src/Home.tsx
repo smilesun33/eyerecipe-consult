@@ -26,9 +26,9 @@ export default function Home({ go }: { go: (p: string) => void }) {
               야간 빛번짐부터 누진 시야까지. 아이패드나 매장 PC에서 장면을 밀어 보며 3분 안에 상담을 마칩니다.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[var(--sub)]">
-              <span className="flex items-center gap-1.5"><Icon name="layers" size={15} />8가지 렌즈 시뮬레이션</span>
+              <span className="flex items-center gap-1.5"><Icon name="layers" size={15} />9가지 렌즈 시뮬레이션</span>
               <span className="flex items-center gap-1.5"><Icon name="eye" size={15} />Before / After 비교</span>
-              <span className="flex items-center gap-1.5"><Icon name="search" size={15} />숨김마킹 판별</span>
+              <span className="flex items-center gap-1.5"><Icon name="doc" size={15} />브랜드·가격 안내</span>
             </div>
           </div>
           <div className="hidden justify-center lg:flex">
@@ -190,8 +190,23 @@ export default function Home({ go }: { go: (p: string) => void }) {
         </div>
       </section>
 
-      {/* markings banner */}
-      <section className="mx-auto mt-6 w-full max-w-[1240px] px-4 md:mt-8 md:px-8">
+      {/* guide + markings banners */}
+      <section className="mx-auto mt-6 grid w-full max-w-[1240px] gap-2.5 px-4 md:mt-8 md:grid-cols-2 md:px-8">
+        <button
+          onClick={() => go('#/guide')}
+          className="group flex w-full items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-4 text-left transition-colors hover:border-[var(--line-strong)] md:px-6"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--ink)] shadow-sm">
+            <Icon name="doc" size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-bold">브랜드 · 가격 안내</span>
+            <span className="mt-0.5 block text-[11.5px] leading-relaxed text-[var(--sub)]">
+              취급 브랜드 12곳과 렌즈 종류별 참고 가격 — 매장가로 수정해 쓰세요
+            </span>
+          </span>
+          <Icon name="arrow" size={18} className="shrink-0 text-[var(--sub)] transition-transform group-hover:translate-x-0.5" />
+        </button>
         <button
           onClick={() => go('#/markings')}
           className="group flex w-full items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-4 text-left transition-colors hover:border-[var(--line-strong)] md:px-6"

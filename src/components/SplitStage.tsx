@@ -32,7 +32,7 @@ export function SplitStage({
         style={{
           aspectRatio: String(aspect),
           width: '100%',
-          maxWidth: `min(100%, calc(min(46vh, 580px) * ${aspect}))`,
+          maxWidth: `min(100%, calc(min(54vh, 700px) * ${aspect}))`,
           marginInline: 'auto',
         }}
         role="slider"

@@ -34,14 +34,20 @@ function Strip({ activeId, go }: { activeId: string; go: (p: string) => void }) 
   )
 }
 
+export type Summary = { point: string; who?: string; caution?: string }
+
 export function ModuleFrame({
   meta,
   go,
+  keyLine,
+  summary,
   notes,
   children,
 }: {
   meta: ModuleMeta
   go: (p: string) => void
+  keyLine?: string
+  summary?: Summary
   notes: { title: string; lines: string[] }[]
   children: React.ReactNode
 }) {
@@ -77,18 +83,45 @@ export function ModuleFrame({
           </div>
         </div>
 
-        <div className="mt-5">{children}</div>
+        {keyLine && (
+          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-3">
+            <span className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-bold text-[var(--accent-ink)]">
+              !
+            </span>
+            <p className="text-[13.5px] font-semibold leading-relaxed text-[var(--ink)]">{keyLine}</p>
+          </div>
+        )}
 
-        <details className="group mt-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 md:px-5">
-            <span className="flex items-center gap-2 text-[13.5px] font-semibold">
-              <Icon name="doc" size={16} className="text-[var(--sub)]" />
-              안경사 상담 노트
+        <div className="mt-4">{children}</div>
+
+        {summary && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            <div className="card-flat px-3.5 py-3">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--accent)]">핵심</div>
+              <p className="mt-1 text-[12.5px] font-semibold leading-snug">{summary.point}</p>
+            </div>
+            {summary.who && (
+              <div className="card-flat px-3.5 py-3">
+                <div className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--brass)]">권하는 분</div>
+                <p className="mt-1 text-[12.5px] leading-snug text-[var(--sub)]">{summary.who}</p>
+              </div>
+            )}
+            {summary.caution && (
+              <div className="card-flat px-3.5 py-3">
+                <div className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--sub-2)]">주의</div>
+                <p className="mt-1 text-[12.5px] leading-snug text-[var(--sub)]">{summary.caution}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <details className="group mt-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 md:px-5">
+            <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--sub)]">
+              <Icon name="doc" size={15} />
+              안경사 상세 노트
             </span>
-            <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--sub-2)]">
-              손님께 설명할 때
-              <Icon name="down" size={15} className="transition-transform group-open:rotate-180" />
-            </span>
+            <Icon name="down" size={15} className="text-[var(--sub-2)] transition-transform group-open:rotate-180" />
           </summary>
           <div className="grid gap-4 border-t border-[var(--line)] px-4 py-4 md:grid-cols-3 md:px-5 md:py-5">
             {notes.map((n) => (

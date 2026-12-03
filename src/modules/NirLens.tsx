@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { asset } from '../lib/asset'
 import { useImage } from '../lib/hooks'
-import { renderLensScene, ScenePreset } from '../lib/imaging'
+import { renderLensPair, ScenePreset } from '../lib/imaging'
 import { ModuleMeta } from '../lib/modules'
 import { ModuleFrame } from '../components/ModuleFrame'
 import { SplitStage } from '../components/SplitStage'
@@ -34,9 +34,9 @@ export default function NirLens({ meta, go }: { meta: ModuleMeta; go: (p: string
       warmWash: 0.06 * lv,
       lights: heat
         ? [
-            { x: 0.42, y: 0.43, r: 0.26, s: 0.42 * lv, rays: 0, color: '255,104,52' },
-            { x: 0.6, y: 0.45, r: 0.2, s: 0.32 * lv, rays: 0, color: '255,140,80' },
-            { x: 0.5, y: 0.28, r: 0.14, s: 0.24 * lv, rays: 0, color: '255,160,96' },
+            { x: 0.44, y: 0.46, r: 0.13, s: 0.34 * lv, rays: 0, color: '255,104,52' },
+            { x: 0.58, y: 0.45, r: 0.1, s: 0.26 * lv, rays: 0, color: '255,140,80' },
+            { x: 0.5, y: 0.3, r: 0.08, s: 0.18 * lv, rays: 0, color: '255,160,96' },
           ]
         : [],
     }
@@ -52,7 +52,7 @@ export default function NirLens({ meta, go }: { meta: ModuleMeta; go: (p: string
       veiling: 0.008,
       veilingColor: '226,238,252',
       lights: heat
-        ? [{ x: 0.5, y: 0.46, r: 0.22, s: 0.06 * lv, rays: 0, color: '255,150,100' }]
+        ? [{ x: 0.5, y: 0.46, r: 0.14, s: 0.05 * lv, rays: 0, color: '255,150,100' }]
         : [],
     }
     return { general, nir }
@@ -67,31 +67,37 @@ export default function NirLens({ meta, go }: { meta: ModuleMeta; go: (p: string
       c.width = W
       c.height = H
     }
-    renderLensScene(a.getContext('2d')!, img, W, H, p.general)
-    renderLensScene(b.getContext('2d')!, img, W, H, p.nir)
+    renderLensPair(a.getContext('2d')!, b.getContext('2d')!, img, W, H, p.general, p.nir)
   }, [img, p])
 
   return (
     <ModuleFrame
       meta={meta}
       go={go}
+      keyLine="햇빛에는 보이는 빛 말고 ‘열을 가진 빛’이 함께 옵니다. 그 열선을 렌즈 앞에서 되돌려, 눈가에 쌓이는 열을 줄입니다."
+      summary={{
+        point: '망막·눈가까지 가던 근적외선을 표면에서 차단 — 열감 완화(쿨링).',
+        who: '야외 활동이 많고 햇빛에 눈이 시큰한 분',
+        caution: '자외선 차단과는 별개 항목 — 제조사 사양 확인',
+      }}
       notes={[
         {
           title: '고객에게 이렇게',
           lines: [
-            '“햇빛에는 보이는 빛 말고도 열을 가진 근적외선이 함께 들어옵니다.”',
-            '“이 렌즈는 그 열선을 렌즈 앞에서 반사시켜, 눈과 눈가에 닿는 양을 줄입니다.”',
+            '“햇빛에는 눈에 보이는 빛 말고도 열을 가진 근적외선이 함께 들어옵니다. 이건 수정체를 지나 망막까지 닿아 열로 흡수돼요.”',
+            '“이 렌즈는 그 열선을 렌즈 앞면에서 되돌려, 눈과 눈가에 닿는 열을 줄여 줍니다.”',
           ],
         },
         {
           title: '이런 분께 권합니다',
-          lines: ['야외 활동이 많은 분', '햇빛 아래에서 눈이 쉽게 시큰거리는 분', '자외선 차단을 기본으로 챙기고 싶은 분'],
+          lines: ['야외 활동·골프·등산이 많은 분', '햇빛 아래에서 눈이 시큰거리고 눈가가 달아오르는 분', '자외선 차단을 기본으로 챙기고 싶은 분'],
         },
         {
-          title: '확인 포인트',
+          title: '꼭 짚어 주세요',
           lines: [
             '근적외선 차단은 자외선(UV) 차단과 다른 항목입니다. 두 가지를 함께 확인해 주세요.',
             '제품별 차단 파장·차단율이 다르므로 제조사 사양표로 확인하는 것이 정확합니다.',
+            '눈이 시리고 시야가 흐리는 증상은 안과 진료가 우선입니다. 렌즈로 질환을 치료하는 것은 아닙니다.',
           ],
         },
       ]}
@@ -102,7 +108,7 @@ export default function NirLens({ meta, go }: { meta: ModuleMeta; go: (p: string
         beforeLabel="일반 렌즈"
         afterLabel="근적외선 차단"
         focusHint="눈가의 열감(붉은 기운)을 비교해 보세요"
-        footnote="강한 햇빛 아래 · 눈가로 모이는 열선을 표현한 시뮬레이션"
+        footnote="같은 햇빛 사진 · 눈가로 모이는 열선을 표현한 시뮬레이션 · 렌즈 효과만 다름"
       />
 
       <div className="card mt-4 p-4 md:p-5">

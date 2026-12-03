@@ -2,8 +2,10 @@ import { useRoute, useTheme } from './lib/hooks'
 import { moduleById } from './lib/modules'
 import Home from './Home'
 import Markings from './Markings'
+import PriceGuide from './PriceGuide'
 import DriveLens from './modules/DriveLens'
 import GuardianLens from './modules/GuardianLens'
+import PhotochromicLens from './modules/PhotochromicLens'
 import AsphericLens from './modules/AsphericLens'
 import NirLens from './modules/NirLens'
 import ProgressiveLens from './modules/ProgressiveLens'
@@ -15,6 +17,7 @@ import { Icon } from './components/ui'
 const MODULES: Record<string, (p: { meta: ReturnType<typeof moduleById>; go: (p: string) => void }) => JSX.Element> = {
   drive: DriveLens as never,
   guardian: GuardianLens as never,
+  photochromic: PhotochromicLens as never,
   aspheric: AsphericLens as never,
   nir: NirLens as never,
   progressive: ProgressiveLens as never,
@@ -23,28 +26,16 @@ const MODULES: Record<string, (p: { meta: ReturnType<typeof moduleById>; go: (p:
   prism: PrismSpecial as never,
 }
 
+const TABS: { key: string; label: string; short?: string; path: string; icon: string }[] = [
+  { key: 'home', label: '상담 홈', path: '#/', icon: 'eye' },
+  { key: 'sim', label: '렌즈 시뮬레이션', short: '시뮬레이션', path: '#/sim/drive', icon: 'layers' },
+  { key: 'guide', label: '브랜드 · 가격', path: '#/guide', icon: 'doc' },
+  { key: 'markings', label: '숨김마킹', path: '#/markings', icon: 'search' },
+]
+
 export default function App() {
   const [route, go] = useRoute()
   const [theme, toggleTheme] = useTheme()
-
-  const nav =
-    route.name === 'home'
-      ? [
-          { label: '상담 홈', path: '#/', on: true },
-          { label: '렌즈 시뮬레이션', path: '#/sim/drive', on: false },
-          { label: '숨김마킹', path: '#/markings', on: false },
-        ]
-      : route.name === 'sim'
-        ? [
-            { label: '상담 홈', path: '#/', on: false },
-            { label: '렌즈 시뮬레이션', path: '#/sim/drive', on: true },
-            { label: '숨김마킹', path: '#/markings', on: false },
-          ]
-        : [
-            { label: '상담 홈', path: '#/', on: false },
-            { label: '렌즈 시뮬레이션', path: '#/sim/drive', on: false },
-            { label: '숨김마킹', path: '#/markings', on: true },
-          ]
 
   const meta = route.name === 'sim' ? moduleById(route.id) : undefined
   const Mod = route.name === 'sim' && meta ? MODULES[meta.id] : undefined
@@ -69,19 +60,22 @@ export default function App() {
           </button>
 
           <nav className="hidden items-center gap-1 sm:flex">
-            {nav.map((n) => (
-              <button
-                key={n.label}
-                onClick={() => go(n.path)}
-                className={
-                  'relative rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ' +
-                  (n.on ? 'text-[var(--ink)]' : 'text-[var(--sub)] hover:text-[var(--ink)]')
-                }
-              >
-                {n.label}
-                {n.on && <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[var(--ink)]" />}
-              </button>
-            ))}
+            {TABS.map((n) => {
+              const on = route.name === n.key
+              return (
+                <button
+                  key={n.key}
+                  onClick={() => go(n.path)}
+                  className={
+                    'relative rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors ' +
+                    (on ? 'text-[var(--ink)]' : 'text-[var(--sub)] hover:text-[var(--ink)]')
+                  }
+                >
+                  {n.label}
+                  {on && <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-[var(--ink)]" />}
+                </button>
+              )
+            })}
           </nav>
 
           <div className="flex items-center gap-1.5">
@@ -98,30 +92,30 @@ export default function App() {
 
       <main>
         {route.name === 'home' && <Home go={go} />}
+        {route.name === 'guide' && <PriceGuide go={go} />}
         {route.name === 'markings' && <Markings go={go} />}
         {route.name === 'sim' && meta && Mod && <Mod meta={meta} go={go} />}
         {route.name === 'sim' && !meta && <Home go={go} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-xl sm:hidden">
-        <div className="grid grid-cols-3">
-          {[
-            { label: '상담 홈', path: '#/', on: route.name === 'home', icon: 'eye' },
-            { label: '시뮬레이션', path: '#/sim/drive', on: route.name === 'sim', icon: 'layers' },
-            { label: '숨김마킹', path: '#/markings', on: route.name === 'markings', icon: 'search' },
-          ].map((n) => (
-            <button
-              key={n.label}
-              onClick={() => go(n.path)}
-              className={
-                'flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ' +
-                (n.on ? 'text-[var(--ink)]' : 'text-[var(--sub-2)]')
-              }
-            >
-              <Icon name={n.icon} size={19} />
-              {n.label}
-            </button>
-          ))}
+        <div className="grid grid-cols-4">
+          {TABS.map((n) => {
+            const on = route.name === n.key
+            return (
+              <button
+                key={n.key}
+                onClick={() => go(n.path)}
+                className={
+                  'flex flex-col items-center gap-1 py-2.5 text-[10px] font-semibold ' +
+                  (on ? 'text-[var(--ink)]' : 'text-[var(--sub-2)]')
+                }
+              >
+                <Icon name={n.icon} size={19} />
+                {n.short ?? n.label}
+              </button>
+            )
+          })}
         </div>
         <div className="h-[env(safe-area-inset-bottom)]" />
       </nav>
