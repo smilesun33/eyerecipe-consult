@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
-import { applyLens, distort, lensBase, lensMinify, lensRim, lensSheen, peripheralSoften, type LensRegion } from '../lib/imaging'
+import { applyLens, distort, lensBase, lensMinify, lensSheen, peripheralSoften, type LensRegion } from '../lib/imaging'
 import { edgeThickness, eyeShrink, fieldOfView, minifyStrength, sagAt, surfaces, thicknessAt } from '../lib/optics'
 import { Slider, Seg } from '../ui'
 import { asset } from '../lib/asset'
@@ -12,8 +12,8 @@ type Tab = 'edge' | 'eye' | 'thick'
 const DESIGN_LABEL: Record<Design, string> = { spherical: '구면', aspheric: '비구면', double: '양면비구면' }
 const K: Record<Design, number> = { spherical: 0.34, aspheric: 0.19, double: 0.09 }
 const FACE_REGIONS: LensRegion[] = [
-  { cx: 0.357, cy: 0.445, rx: 0.128, ry: 0.152 },
-  { cx: 0.617, cy: 0.44, rx: 0.126, ry: 0.15 },
+  { cx: 0.3275, cy: 0.5147, rx: 0.0751, ry: 0.1201 },
+  { cx: 0.6267, cy: 0.504, rx: 0.0793, ry: 0.1269 },
 ]
 
 export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
@@ -70,14 +70,11 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
     const k = minifyStrength(d, power, index) * 1.35
     const warped = lensMinify(base, FACE_REGIONS, k)
     ctx.drawImage(warped, 0, 0)
-    for (const r of FACE_REGIONS) {
-      lensSheen(ctx, W, H, r, 0.1)
-      lensRim(ctx, W, H, r, 0.16)
-    }
+    for (const r of FACE_REGIONS) lensSheen(ctx, W, H, r, 0.07)
   }
 
-  const eyeBefore = <SceneCanvas src={asset('images/face-glasses-43.jpg')} render={eyeRender('spherical')} version={`eye-b-${power}-${index}`} />
-  const eyeAfter = <SceneCanvas src={asset('images/face-glasses-43.jpg')} render={eyeRender(design)} version={`eye-a-${version}`} />
+  const eyeBefore = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender('spherical')} version={`eye-b-${power}-${index}`} />
+  const eyeAfter = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender(design)} version={`eye-a-${version}`} />
 
   /* -------------------------------- thickness -------------------------------- */
   const edge = edgeThickness(design, power, index)
@@ -191,17 +188,17 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
       ]}
       notes={[
         {
-          title: '구면 → 비구면 → 양면비구면',
-          body: '앞면을 다듬으면 가장자리 왜곡과 두께가 줄고, 뒷면까지 다듬으면 눈이 작아 보이는 정도까지 완화됩니다. 같은 도수에서도 결과가 다릅니다.',
+          title: '구면 → 비구면 → 양면비구면(마이옵시)',
+          body: '앞면을 다듬으면 가장자리 왜곡과 두께가 줄고, 뒷면까지 다듬은 니콘 마이옵시는 눈이 작아 보이는 정도까지 줄입니다. 같은 도수에서도 결과가 다릅니다.',
           tone: 'brand',
         },
         {
           title: '숫자로 보면',
-          body: `-6.00D 기준 가장자리 두께가 구면 약 ${edgeSphere.toFixed(1)}mm에서 ${DESIGN_LABEL[design]} ${edge.toFixed(1)}mm로 줄어듭니다. 굴절률을 올리면 더 줄지만, 아베수(선명도)는 조금 낮아집니다.`,
+          body: `-6.00D 기준 가장자리 두께가 구면 약 ${edgeSphere.toFixed(1)}mm에서 ${DESIGN_LABEL[design]} ${edge.toFixed(1)}mm로 줄어듭니다. 니콘 마이옵시는 같은 도수의 구면 렌즈보다 가장자리가 최대 16% 얇고 11% 가볍습니다(1.60·-5.00D·70mm 기준).`,
         },
         {
           title: '상담 팁',
-          body: '도수가 -4.00을 넘거나 눈이 작아 보이는 게 신경 쓰이면 양면비구면, 예산이 빠듯하면 비구면부터 권합니다.',
+          body: '도수가 -4.00을 넘거나 눈이 작아 보이는 게 신경 쓰이면 양면비구면(마이옵시), 예산이 빠듯하면 비구면부터 권합니다.',
           tone: 'gold',
         },
       ]}
