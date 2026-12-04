@@ -1,23 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export type Theme = 'light' | 'dark'
-
-export function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('er-theme')
-    if (saved === 'light' || saved === 'dark') return saved
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  })
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    localStorage.setItem('er-theme', theme)
-    const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0d10' : '#f7f5f1')
-  }, [theme])
-  const toggle = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), [])
-  return [theme, toggle]
-}
-
 const imageCache = new Map<string, HTMLImageElement>()
 
 export function useImage(src: string | null): HTMLImageElement | null {
@@ -41,20 +23,24 @@ export function useImage(src: string | null): HTMLImageElement | null {
     const ready = () => {
       if (alive && el && el.naturalWidth > 0) setImg(el)
     }
-    // A brand-new Image() reports complete === true with no src, so check natural size.
     if (el.complete && el.naturalWidth > 0) {
       setImg(el)
       return () => {
         alive = false
       }
     }
-    el.onload = ready
-    el.onerror = () => {
+    // Several components can share one cached Image, so listen instead of
+    // replacing onload — a second mount would otherwise steal the first's handler.
+    el.addEventListener('load', ready)
+    const fail = () => {
       if (alive) setImg(null)
     }
+    el.addEventListener('error', fail)
     if (!el.getAttribute('src')) el.src = src
     return () => {
       alive = false
+      el?.removeEventListener('load', ready)
+      el?.removeEventListener('error', fail)
     }
   }, [src])
 
@@ -63,15 +49,19 @@ export function useImage(src: string | null): HTMLImageElement | null {
 
 export type Route =
   | { name: 'home' }
-  | { name: 'sim'; id: string }
+  | { name: 'consult' }
+  | { name: 'guides' }
+  | { name: 'guide'; id: string }
+  | { name: 'prices' }
   | { name: 'markings' }
-  | { name: 'guide' }
 
 function parse(hash: string): Route {
-  const h = hash.replace(/^#\/?/, '')
-  if (h.startsWith('sim/')) return { name: 'sim', id: h.slice(4) }
+  const h = hash.replace(/^#\/?/, '').split('?')[0]
+  if (h.startsWith('guide/')) return { name: 'guide', id: h.slice(6) }
+  if (h.startsWith('guides')) return { name: 'guides' }
+  if (h.startsWith('consult')) return { name: 'consult' }
+  if (h.startsWith('prices') || h.startsWith('guide-price')) return { name: 'prices' }
   if (h.startsWith('markings')) return { name: 'markings' }
-  if (h.startsWith('guide')) return { name: 'guide' }
   return { name: 'home' }
 }
 
@@ -87,7 +77,11 @@ export function useRoute(): [Route, (path: string) => void] {
   }, [])
   const go = useCallback((path: string) => {
     const next = path.startsWith('#') ? path : `#${path}`
-    if (window.location.hash === next) return
+    if (window.location.hash === next) {
+      setRoute(parse(next))
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      return
+    }
     window.location.hash = next
   }, [])
   return [route, go]
@@ -104,7 +98,7 @@ export function useSplit(initial = 50) {
     if (!el) return
     const r = el.getBoundingClientRect()
     const p = ((clientX - r.left) / r.width) * 100
-    setPos(Math.max(3, Math.min(97, p)))
+    setPos(Math.max(2, Math.min(98, p)))
   }, [])
 
   const onPointerDown = useCallback(
@@ -133,19 +127,43 @@ export function useSplit(initial = 50) {
   return { pos, setPos, ref, handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp } }
 }
 
-export function useCanvasSize(ref: React.RefObject<HTMLCanvasElement>, aspect = 16 / 9) {
+/** Width/height of the element that wraps a canvas, in CSS pixels. */
+export function useElementSize(ref: React.RefObject<HTMLElement>, aspect = 16 / 9) {
   const [size, setSize] = useState({ w: 1280, h: 720 })
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    const parent = el.parentElement
-    if (!parent) return
-    const ro = new ResizeObserver(() => {
-      const w = parent.clientWidth || 1280
+    const measure = () => {
+      const w = el.clientWidth || 1280
       setSize({ w: Math.round(w), h: Math.round(w / aspect) })
-    })
-    ro.observe(parent)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
     return () => ro.disconnect()
   }, [ref, aspect])
   return size
+}
+
+export function useLocalState<T>(key: string, initial: T): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw ? (JSON.parse(raw) as T) : initial
+    } catch {
+      return initial
+    }
+  })
+  const set = useCallback(
+    (v: T) => {
+      setValue(v)
+      try {
+        localStorage.setItem(key, JSON.stringify(v))
+      } catch {
+        /* ignore quota */
+      }
+    },
+    [key],
+  )
+  return [value, set]
 }
