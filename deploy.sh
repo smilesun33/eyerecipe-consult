@@ -1,12 +1,24 @@
 #!/bin/sh
 # dist/ 를 gh-pages 브랜치로 배포합니다.
-# dist/.git 에 남은 잠긴 파일 때문에 예전 방식(rm -rf dist/.git)이 실패할 수 있어,
-# 임시 폴더에 복사한 뒤 그곳에서 커밋·푸시합니다.
+# GitHub Pages 는 index.html 을 최대 10분 캐시하므로, 그 사이에도 예전 화면이 열리도록
+# 직전 배포본의 assets/ 파일을 dist 에 함께 넣어 해시가 바뀐 파일을 남겨 둡니다.
 set -e
 cd "$(dirname "$0")"
 export PATH=/workspace/tools/node/bin:$PATH
 
 npm run build
+
+# 이전 배포본의 assets 를 보존 (없으면 건너뜀)
+PREV=$(mktemp -d)
+if git clone -q --depth 1 --branch gh-pages https://github.com/smilesun33/eyerecipe-consult.git "$PREV" 2>/dev/null; then
+  mkdir -p dist/assets
+  for f in "$PREV"/assets/*; do
+    [ -f "$f" ] || continue
+    base=$(basename "$f")
+    [ -f "dist/assets/$base" ] || cp "$f" "dist/assets/$base"
+  done
+fi
+rm -rf "$PREV"
 
 STAGE=$(mktemp -d)
 cp -a dist/. "$STAGE"/
