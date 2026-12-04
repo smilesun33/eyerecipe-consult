@@ -83,7 +83,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
               <div key={r.product.id} className="card flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[var(--line)] bg-[#fafbfc] px-4 py-2.5">
                   <span className="text-[11px] font-extrabold tracking-wide text-[var(--brand)]">
-                    {i === 0 ? '1순위 추천' : `추천 ${i + 1}`}
+                    {i === 0 ? '1순위 추천' : i === 1 ? '2순위 · 타 브랜드 대안' : '3순위 · 예산 대안'}
                   </span>
                   <span className="text-[11px] font-semibold text-[var(--sub-2)]">{brand?.name}</span>
                 </div>
@@ -102,7 +102,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
                   <div className="mt-3">
                     <div className="flex items-center justify-between text-[11px] font-bold text-[var(--sub-2)]">
                       <span>추천 근거</span>
-                      <span className="mono">적합도 {r.score}</span>
+                      <span className="mono">적합도 {r.score}%</span>
                     </div>
                     <div className="mt-1">
                       <Meter value={r.score} />

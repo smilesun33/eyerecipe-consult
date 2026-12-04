@@ -173,6 +173,10 @@ function Shell() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
   useEffect(() => {
+    setQuoteOpen(false)
+    setSettingsOpen(false)
+  }, [route])
+  useEffect(() => {
     const open = () => setQuoteOpen(true)
     window.addEventListener('er:open-quote', open)
     return () => window.removeEventListener('er:open-quote', open)

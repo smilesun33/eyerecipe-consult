@@ -93,12 +93,16 @@ export function recommend(a: Answers): Recommendation[] {
     }
 
     const age = Number(a.age)
-    if (age >= 45 && p.kind === 'progressive') {
-      score += 2
-      reasons.push('40대 이후 노안 대응')
+    const wantsNear = a.scenes.includes('near') || a.symptoms.includes('blur')
+    if (p.kind === 'progressive') {
+      if (wantsNear && age >= 42) {
+        score += 2
+        reasons.push('노안·근거리까지 한 켤레')
+      } else if (!wantsNear) {
+        score -= age >= 50 ? 1.2 : 3
+      }
     }
-    if (age < 40 && p.kind === 'progressive') score -= 2.5
-    if (age < 40 && p.kind === 'office') score -= 0.6
+    if (p.kind === 'office' && !a.scenes.includes('monitor')) score -= 1.2
 
     if (a.progressive === 'wearing' && ['발란시스KR', '스마트라이프 수퍼브', 'XR Fit', 'XR Track', '시맥스'].some((n) => p.name.includes(n))) {
       score += 1.4
@@ -141,7 +145,12 @@ export function recommend(a: Answers): Recommendation[] {
     if (out.length >= 3) break
   }
   const top = out[0]?.score || 1
-  return out.map((r) => ({ ...r, score: Math.round((r.score / top) * 100) }))
+  return out.map((r, i) => {
+    const reasons = r.reasons.length
+      ? r.reasons
+      : [i === 0 ? '가장 무난한 기본 설계' : '다른 브랜드와 비교할 예산 대안', r.product.index >= 1.67 ? `${r.product.index} 굴절률로 두께 부담 적음` : '기본 코팅으로 무난']
+    return { ...r, reasons: reasons.slice(0, 3), score: Math.round(48 + (r.score / top) * 52) }
+  })
 }
 
 function dedupe(arr: string[]): string[] {
