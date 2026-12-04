@@ -1,7 +1,7 @@
 import { PRODUCTS, type Product, type Fit } from '../data/lenses'
 
 export type Answers = {
-  age: '20' | '30' | '40' | '50' | '60'
+  age: 'elem' | 'teen' | '20' | '30' | '40' | '50' | '60'
   scenes: string[]
   symptoms: string[]
   budget: 'low' | 'mid' | 'high' | 'any'
@@ -9,6 +9,8 @@ export type Answers = {
 }
 
 export const AGE_OPTIONS = [
+  { value: 'elem', label: '초등학생' },
+  { value: 'teen', label: '중·고등학생' },
   { value: '20', label: '20대' },
   { value: '30', label: '30대' },
   { value: '40', label: '40대' },
@@ -29,6 +31,7 @@ export const SYMPTOM_OPTIONS = [
   { value: 'thick', label: '두께·눈 작아짐', hint: '렌즈 가장자리' },
   { value: 'blur', label: '가까운 글씨 침침', hint: '폰·메뉴판' },
   { value: 'dizzy', label: '어지러움·적응', hint: '누진 적응 실패' },
+  { value: 'myopia', label: '근시 진행 걱정', hint: '아이 도수가 빨리 오름' },
 ] as const
 
 export const BUDGET_OPTIONS = [
@@ -50,6 +53,7 @@ const SYMPTOM_FIT: Record<string, Fit[]> = {
   thick: ['thin'],
   blur: ['near'],
   dizzy: ['first'],
+  myopia: ['myopia', 'child'],
 }
 
 /** 권장소비자가 기준 예산 구간 */
@@ -84,7 +88,7 @@ export function recommend(a: Answers): Recommendation[] {
       if (fits.some((f) => p.fit.includes(f))) {
         score += 2.4
         const label =
-          { glare: '빛번짐·눈부심', fatigue: '눈 피로', thick: '두께·외관', blur: '근거리 침침', dizzy: '적응 부담' }[s] || s
+          { glare: '빛번짐·눈부심', fatigue: '눈 피로', thick: '두께·외관', blur: '근거리 침침', dizzy: '적응 부담', myopia: '근시 진행' }[s] || s
         reasons.push(`${label} 완화에 유리`)
       }
       if (s === 'glare' && p.tags.includes('야간운전')) score += 1.4
@@ -92,8 +96,23 @@ export function recommend(a: Answers): Recommendation[] {
       if (s === 'fatigue' && p.kind === 'office') score += 0.6
     }
 
-    const age = Number(a.age)
+    const age = a.age === 'elem' ? 10 : a.age === 'teen' ? 16 : Number(a.age)
     const wantsNear = a.scenes.includes('near') || a.symptoms.includes('blur')
+    const myopiaConcern = a.age === 'elem' || a.age === 'teen' || a.symptoms.includes('myopia')
+
+    // 근시억제 렌즈: 어린이·청소년이거나 근시 진행 걱정이 있을 때만 앞으로
+    if (p.kind === 'myopia') {
+      if (myopiaConcern) {
+        score += 7
+        reasons.push('근시 진행을 늦추는 탈초점 설계')
+        if (a.age === 'elem' || a.age === 'teen') reasons.push('성장기 착용에 맞춘 근시관리 렌즈')
+      } else {
+        score -= 9
+      }
+    }
+    if (age < 20 && p.kind === 'progressive') score -= 4
+    if (age < 20 && p.kind === 'office') score -= 3
+    if (myopiaConcern && p.kind === 'single') score -= 1.2
     if (p.kind === 'progressive') {
       if (wantsNear && age >= 42) {
         score += 2

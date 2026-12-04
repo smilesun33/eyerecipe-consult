@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useRoute } from './lib/hooks'
 import { StoreProvider, useStore, quoteProducts } from './lib/store'
 import { Icon, Btn, Sheet, Switch, TextInput } from './ui'
-import { won } from './data/lenses'
+import { won, brandEn, brandName, KIND_LABEL } from './data/lenses'
 import Home from './pages/Home'
 import Consult from './pages/Consult'
 import Guides from './pages/Guides'
@@ -79,20 +79,22 @@ function QuoteSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               const list = listPrice(product)
               return (
                 <div key={product.id} className="card-flat flex flex-col p-4">
-                  <div className="text-[11px] font-extrabold tracking-wide text-[var(--brand)]">{product.brand.toUpperCase()}</div>
+                  <div className="text-[11px] font-extrabold tracking-wide text-[var(--brand)]">{brandEn(product)}</div>
                   <div className="mt-1 text-[14px] font-bold leading-snug">{product.name}</div>
                   <div className="mt-0.5 text-[11.5px] text-[var(--sub)]">
-                    {product.index} · {product.kind === 'single' ? '단초점' : product.kind === 'progressive' ? '누진' : product.kind === 'office' ? '오피스' : '기능성'}
+                    {brandName(product)} · {product.index.toFixed(2)} · {KIND_LABEL[product.kind]}
                   </div>
                   <div className="mt-3 border-t border-[var(--line)] pt-3">
                     <div className="flex items-baseline justify-between">
                       <span className="text-[11px] font-semibold text-[var(--sub)]">매장가</span>
                       <span className="mono text-[16px] font-extrabold text-[var(--brand)]">{won(store)}</span>
                     </div>
-                    <div className="mt-0.5 flex items-baseline justify-between">
-                      <span className="text-[11px] text-[var(--sub-2)]">권장가</span>
-                      <span className="mono text-[11.5px] text-[var(--sub-2)] line-through">{won(list)}</span>
-                    </div>
+                    {list != null && list !== store && (
+                      <div className="mt-0.5 flex items-baseline justify-between">
+                        <span className="text-[11px] text-[var(--sub-2)]">권장가</span>
+                        <span className="mono text-[11.5px] text-[var(--sub-2)] line-through">{won(list)}</span>
+                      </div>
+                    )}
                   </div>
                   <div className="mt-auto flex items-center justify-between pt-3">
                     <div className="flex items-center gap-1 rounded-full border border-[var(--line-2)] p-0.5">

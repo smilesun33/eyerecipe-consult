@@ -1,7 +1,27 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BRANDS, KIND_LABEL, PRODUCTS, won, type BrandKey, type Kind, type Product } from '../data/lenses'
+import {
+  ALL_PRODUCTS,
+  BASIC_GROUPS,
+  BASIC_INDICES,
+  BRANDS,
+  DESIGN_LABEL,
+  KIND_LABEL,
+  PRODUCTS,
+  basicProduct,
+  brandBy,
+  brandName,
+  visualOf,
+  won,
+  type BrandKey,
+  type Kind,
+  type Product,
+} from '../data/lenses'
 import { useStore } from '../lib/store'
-import { Icon, Btn, Chip, Seg, Modal, TextInput, Switch, Stat, Empty } from '../ui'
+import { LensVisual } from '../components/LensVisual'
+import { Icon, Btn, Chip, Seg, Modal, TextInput, Empty } from '../ui'
+
+type Tab = 'basic' | 'brand'
+type View = 'card' | 'table'
 
 const KIND_OPTIONS: { value: Kind | 'all'; label: string }[] = [
   { value: 'all', label: '전체' },
@@ -9,15 +29,24 @@ const KIND_OPTIONS: { value: Kind | 'all'; label: string }[] = [
   { value: 'progressive', label: '누진' },
   { value: 'office', label: '오피스' },
   { value: 'function', label: '기능성' },
+  { value: 'myopia', label: '근시억제' },
 ]
 
-const INDEX_OPTIONS = [0, 1.56, 1.6, 1.67, 1.74]
+const INDEX_OPTIONS = [0, 1.5, 1.56, 1.59, 1.6, 1.67, 1.74]
+
+const VIEW_OPTIONS: { value: View; label: string }[] = [
+  { value: 'card', label: '사진 카드' },
+  { value: 'table', label: '표로 보기' },
+]
 
 export default function Prices({ go }: { go: (p: string) => void }) {
-  const { settings, setSettings, storePrice, listPrice, setPrice, overrides, toggleQuote, inQuote, quote } = useStore()
+  const { settings, storePrice, listPrice, setPrice, overrides, toggleQuote, inQuote, quote } = useStore()
+  const [tab, setTab] = useState<Tab>('basic')
+  const [view, setView] = useState<View>('card')
+  const [index, setIndex] = useState(1.6)
   const [brand, setBrand] = useState<BrandKey | 'all'>('all')
   const [kind, setKind] = useState<Kind | 'all'>('all')
-  const [index, setIndex] = useState(0)
+  const [indexFilter, setIndexFilter] = useState(0)
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Product | null>(null)
   const [draft, setDraft] = useState('')
@@ -28,10 +57,12 @@ export default function Prices({ go }: { go: (p: string) => void }) {
       const qi = hash.indexOf('?')
       if (qi < 0) return
       const params = new URLSearchParams(hash.slice(qi + 1))
+      const t = params.get('tab')
       const b = params.get('brand')
       const k = params.get('kind')
+      if (t === 'basic' || t === 'brand') setTab(t)
       if (b && BRANDS.some((x) => x.key === b)) setBrand(b as BrandKey)
-      if (k && ['single', 'progressive', 'office', 'function'].includes(k)) setKind(k as Kind)
+      if (k && ['single', 'progressive', 'office', 'function', 'myopia'].includes(k)) setKind(k as Kind)
     }
     read()
     window.addEventListener('hashchange', read)
@@ -40,22 +71,22 @@ export default function Prices({ go }: { go: (p: string) => void }) {
 
   const rows = useMemo(() => {
     const order = BRANDS.map((b) => b.key)
-    const ko: Record<Kind, number> = { single: 0, progressive: 1, office: 2, function: 3 }
+    const ko: Record<Kind, number> = { single: 0, progressive: 1, office: 2, function: 3, myopia: 4 }
     return PRODUCTS.filter((p) => {
       if (brand !== 'all' && p.brand !== brand) return false
       if (kind !== 'all' && p.kind !== kind) return false
-      if (index && p.index !== index) return false
+      if (indexFilter && p.index !== indexFilter) return false
       if (q.trim()) {
         const needle = q.trim().toLowerCase()
-        if (!`${p.name} ${BRANDS.find((b) => b.key === p.brand)?.name} ${p.tags.join(' ')}`.toLowerCase().includes(needle)) return false
+        if (!`${p.name} ${brandBy(p.brand).name} ${p.tags.join(' ')}`.toLowerCase().includes(needle)) return false
       }
       return true
     }).sort((a, b) => order.indexOf(a.brand) - order.indexOf(b.brand) || ko[a.kind] - ko[b.kind] || a.index - b.index)
-  }, [brand, kind, index, q])
+  }, [brand, kind, indexFilter, q])
 
-  const activeBrand = brand !== 'all' ? BRANDS.find((b) => b.key === brand) : null
+  const activeBrand = brand !== 'all' ? brandBy(brand) : null
   const quoteTotal = quote.reduce((s, item) => {
-    const p = PRODUCTS.find((x) => x.id === item.productId)
+    const p = ALL_PRODUCTS.find((x) => x.id === item.productId)
     return s + (p ? (storePrice(p) ?? 0) * item.qty : 0)
   }, 0)
 
@@ -72,216 +103,471 @@ export default function Prices({ go }: { go: (p: string) => void }) {
     setEditing(null)
   }
 
+  const myopiaCount = PRODUCTS.filter((p) => p.kind === 'myopia').length
+
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 py-6 md:px-7 md:py-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="eyebrow">BRAND PRICE</div>
-          <h1 className="h1 mt-1">브랜드별 렌즈 가격표</h1>
-          <p className="lead mt-2 max-w-[640px]">
-            {settings.consultMode
-              ? '매장 판매가 기준으로 안내합니다. 도수·코팅·옵션에 따라 달라질 수 있습니다.'
-              : '권장소비자가 기준으로 매장가를 자동 계산합니다. 품목별로 직접 입력하면 그 값이 우선합니다.'}
+          <div className="eyebrow">LENS PRICE</div>
+          <h1 className="h1 mt-1">{tab === 'basic' ? '기본렌즈 단가표' : '브랜드별 렌즈 가격표'}</h1>
+          <p className="lead mt-2 max-w-[680px]">
+            {tab === 'basic'
+              ? '매장 기본 단가표입니다. 굴절률을 고르면 카드 가격이 바로 바뀌고, 가격을 눌러 우리 매장 단가로 고쳐 쓰면 됩니다.'
+              : settings.consultMode
+                ? '매장 판매가 기준으로 안내합니다. 도수·코팅·옵션에 따라 달라질 수 있습니다.'
+                : '권장소비자가 기준으로 매장가를 자동 계산합니다. 품목별로 직접 입력하면 그 값이 우선합니다.'}
           </p>
         </div>
-        <div className="flex items-center gap-3 rounded-full border border-[var(--line-2)] bg-white px-3 py-2">
-          <span className="text-[11.5px] font-bold text-[var(--sub)]">상담 모드</span>
-          <Switch on={settings.consultMode} onChange={(v) => setSettings({ ...settings, consultMode: v })} label="상담 모드" />
+      </div>
+
+      {/* tabs */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="flex w-full gap-1.5 rounded-[14px] border border-[var(--line)] bg-white p-1.5 sm:w-auto">
+          <button
+            onClick={() => setTab('basic')}
+            data-tab="basic"
+            className={`focus-ring flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-extrabold transition-colors sm:flex-none ${
+              tab === 'basic' ? 'bg-[var(--brand)] text-white' : 'text-[var(--sub)] hover:text-[var(--ink)]'
+            }`}
+          >
+            <Icon name="grid" size={15} /> 기본렌즈 단가표
+          </button>
+          <button
+            onClick={() => setTab('brand')}
+            data-tab="brand"
+            className={`focus-ring flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-extrabold transition-colors sm:flex-none ${
+              tab === 'brand' ? 'bg-[var(--brand)] text-white' : 'text-[var(--sub)] hover:text-[var(--ink)]'
+            }`}
+          >
+            <Icon name="chart" size={15} /> 브랜드 가격표
+          </button>
+        </div>
+        <div className="w-full sm:ml-auto sm:w-auto">
+          <Seg value={view} onChange={setView} options={VIEW_OPTIONS} label="보기 방식" className="w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none" />
         </div>
       </div>
 
-      {/* brand strip */}
-      <div className="mt-5 -mx-4 overflow-x-auto px-4 pb-1 no-scrollbar md:mx-0 md:px-0">
-        <div className="flex gap-1.5">
-          <Chip on={brand === 'all'} onClick={() => setBrand('all')}>
-            전체 브랜드
-          </Chip>
-          {BRANDS.map((b) => (
-            <Chip key={b.key} brand on={brand === b.key} onClick={() => setBrand(b.key)}>
-              {b.name}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {activeBrand && (
-        <div className="card mt-3 flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[16px] font-extrabold">{activeBrand.name}</span>
-              <span className="text-[11px] font-bold text-[var(--sub-2)]">{activeBrand.en}</span>
-              <span className="tag tag-blue">{activeBrand.tier}</span>
-              <span className="tag tag-gray">{activeBrand.country}</span>
+      {tab === 'basic' ? (
+        <>
+          {/* index picker */}
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[16px] border border-[var(--line)] bg-white p-3">
+            <span className="text-[12px] font-extrabold text-[var(--sub)]">보는 굴절률</span>
+            <div className="flex flex-wrap gap-1.5">
+              {BASIC_INDICES.map((i) => (
+                <Chip key={i} brand on={index === i} onClick={() => setIndex(i)}>
+                  {i.toFixed(2)}
+                </Chip>
+              ))}
             </div>
-            <div className="mt-1 text-[11.5px] text-[var(--sub)]">{activeBrand.line}</div>
+            <span className="text-[11.5px] text-[var(--sub-2)]">
+              1.56·1.60 여벌 재고 · 1.67·1.74 주문 가공(2~3일)
+            </span>
+            <span className="text-[11.5px] text-[var(--sub)] sm:ml-auto">
+              기본렌즈 {BASIC_GROUPS.length}종 ·{' '}
+              <b className="text-[var(--ink)]">코팅·가공비 포함</b>
+            </span>
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
-            {activeBrand.points.map((p) => (
-              <span key={p} className="flex items-center gap-1">
-                <Icon name="check" size={12} className="text-[var(--brand)]" /> {p}
-              </span>
-            ))}
+          <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-[var(--warn-soft)] px-3.5 py-2.5 text-[11.5px] leading-snug text-[var(--warn)]">
+            <Icon name="info" size={14} className="mt-[1px] shrink-0" />
+            <span>처음 들어 있는 금액은 시작값입니다. 매장 실제 단가로 고쳐 쓰세요 — 고친 값은 이 브라우저에 저장되고, 오른쪽 위 설정의 ‘가격 초기화’로 되돌릴 수 있습니다.</span>
           </div>
-          <div className="shrink-0 text-[10.5px] text-[var(--sub-2)]">출처 · {activeBrand.source}</div>
-        </div>
-      )}
 
-      {/* filters */}
-      <div className="mt-4 flex flex-col gap-3 rounded-[16px] border border-[var(--line)] bg-white p-3 md:flex-row md:items-center">
-        <Seg value={kind} onChange={setKind} options={KIND_OPTIONS} label="렌즈 종류" />
-        <div className="flex flex-wrap gap-1.5">
-          <Chip on={index === 0} onClick={() => setIndex(0)}>
-            굴절률 전체
-          </Chip>
-          {INDEX_OPTIONS.filter(Boolean).map((i) => (
-            <Chip key={i} on={index === i} onClick={() => setIndex(i as number)}>
-              {i.toFixed(2)}
-            </Chip>
-          ))}
-        </div>
-        <div className="relative md:ml-auto md:w-[240px]">
-          <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sub-2)]" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="제품명·특징 검색"
-            className="h-10 w-full rounded-[11px] border border-[var(--line-2)] bg-white pl-9 pr-3 text-[13px] font-medium outline-none focus:border-[var(--brand-2)] focus:ring-4 focus:ring-[rgba(31,78,140,.08)]"
-          />
-        </div>
-      </div>
+          {view === 'card' ? (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="basic-cards">
+              {BASIC_GROUPS.map((g) => {
+                const p = basicProduct(g.key, index)
+                const store = p ? storePrice(p) : null
+                const picked = p ? inQuote(p.id) : false
+                return (
+                  <article key={g.key} className="card flex flex-col overflow-hidden" data-group={g.key}>
+                    <LensVisual
+                      visual={g.visual}
+                      label={g.short}
+                      rounded="rounded-none"
+                      className="aspect-[16/9] w-full"
+                    />
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-[10.5px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">{KIND_LABEL[g.kind]}</div>
+                          <h3 className="mt-0.5 truncate text-[16.5px] font-extrabold leading-snug">{g.name}</h3>
+                        </div>
+                        <span className={`tag shrink-0 ${index <= 1.6 && g.design !== 'double' ? 'tag-ok' : 'tag-warn'}`}>
+                          {index <= 1.6 && g.design !== 'double' ? '여벌 재고' : '주문 가공'}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--sub)]">{g.desc}</p>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
-        <span>
-          총 <b className="text-[var(--ink)]">{rows.length}</b>개 품목
-        </span>
-        <span className="text-[var(--sub-2)]">기본 할인율 {settings.discount}%</span>
-        <span className="text-[var(--sub-2)]">값이 비어 있는 품목은 본사 가격표 확인 후 입력하세요.</span>
-      </div>
+                      <div className="mt-auto pt-3">
+                        <div className="flex items-end justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="text-[10.5px] font-bold text-[var(--sub-2)]">{index.toFixed(2)} 기준 · 매장 단가</div>
+                            {p ? (
+                              <button onClick={() => openEdit(p)} className="focus-ring group mt-0.5 flex items-baseline gap-1.5 rounded-md text-left" title="매장 단가 수정">
+                                <span className="mono text-[22px] font-extrabold leading-none text-[var(--brand)]">{won(store)}</span>
+                                <Icon name="edit" size={12} className="text-[var(--sub-2)] opacity-0 transition-opacity group-hover:opacity-100" />
+                              </button>
+                            ) : (
+                              <div className="mono mt-0.5 text-[18px] font-extrabold text-[var(--sub-2)]">상담</div>
+                            )}
+                          </div>
+                          <button
+                            onClick={() => p && toggleQuote(p.id)}
+                            disabled={!p}
+                            className={`focus-ring flex h-11 shrink-0 items-center gap-1.5 rounded-[11px] px-4 text-[13px] font-extrabold transition-colors ${
+                              picked
+                                ? 'bg-[var(--brand)] text-white'
+                                : p
+                                  ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] hover:bg-[#e3ebf7]'
+                                  : 'bg-[#f1f2f4] text-[var(--sub-2)]'
+                            }`}
+                          >
+                            <Icon name={picked ? 'check' : 'basket'} size={15} /> {picked ? '담김' : '견적 담기'}
+                          </button>
+                        </div>
 
-      {/* table (desktop) */}
-      <div className="mt-3 hidden overflow-hidden rounded-[16px] border border-[var(--line)] bg-white md:block">
-        <div className="max-h-[calc(100svh-260px)] overflow-auto thin-scroll">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th style={{ width: 96 }}>브랜드</th>
-                <th>제품</th>
-                <th style={{ width: 118 }}>구분</th>
-                <th style={{ width: 70 }}>굴절률</th>
-                {!settings.consultMode && <th style={{ width: 118, textAlign: 'right' }}>권장소비자가</th>}
-                <th style={{ width: 130, textAlign: 'right' }}>매장가</th>
-                {!settings.consultMode && <th style={{ width: 210 }}>안경사 메모</th>}
-                <th style={{ width: 132 }} />
-              </tr>
-            </thead>
-            <tbody>
+                        <div className="mt-2.5 grid grid-cols-4 gap-1 border-t border-[var(--line)] pt-2.5">
+                          {BASIC_INDICES.map((i) => {
+                            const ip = basicProduct(g.key, i)
+                            const ipPrice = ip ? storePrice(ip) : null
+                            return (
+                              <button
+                                key={i}
+                                onClick={() => setIndex(i)}
+                                className={`focus-ring rounded-[8px] px-1 py-1.5 text-center transition-colors ${
+                                  i === index ? 'bg-[var(--ink)] text-white' : 'text-[var(--sub)] hover:bg-[#f4f5f7]'
+                                }`}
+                              >
+                                <span className={`block text-[10px] font-bold ${i === index ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>{i.toFixed(2)}</span>
+                                <span className={`mono block text-[11.5px] font-extrabold ${i === index ? 'text-white' : 'text-[var(--ink-2)]'}`}>
+                                  {ipPrice != null ? ipPrice.toLocaleString('ko-KR') : '—'}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {!settings.consultMode && <p className="mt-2 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">안경사 · {g.memo}</p>}
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          ) : (
+            <div className="mt-3 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+              <div className="overflow-x-auto thin-scroll">
+                <table className="tbl" data-testid="basic-table">
+                  <thead>
+                    <tr>
+                      <th style={{ minWidth: 132 }}>구성</th>
+                      <th className="hidden lg:table-cell">손님께 이렇게 설명</th>
+                      {BASIC_INDICES.map((i) => (
+                        <th key={i} className="whitespace-nowrap" style={{ width: 108, textAlign: 'right' }}>
+                          {i.toFixed(2)}
+                        </th>
+                      ))}
+                      <th style={{ width: 92 }} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {BASIC_GROUPS.map((g) => {
+                      const p = basicProduct(g.key, index)
+                      return (
+                        <tr key={g.key}>
+                          <td>
+                            <div className="text-[13px] font-extrabold">{g.name}</div>
+                            <div className="mt-0.5 flex flex-wrap gap-1">
+                              <span className="tag tag-gray">{KIND_LABEL[g.kind]}</span>
+                              {!settings.consultMode && DESIGN_LABEL[g.design] && <span className="tag tag-gray">{DESIGN_LABEL[g.design]}</span>}
+                            </div>
+                          </td>
+                          <td className="hidden lg:table-cell">
+                            <span className="text-[11.5px] leading-snug text-[var(--sub)]">{g.desc}</span>
+                          </td>
+                          {BASIC_INDICES.map((i) => {
+                            const ip = basicProduct(g.key, i)
+                            const price = ip ? storePrice(ip) : null
+                            return (
+                              <td key={i} className="text-right">
+                                {ip ? (
+                                  <button
+                                    onClick={() => openEdit(ip)}
+                                    className={`mono focus-ring whitespace-nowrap rounded-md px-1 text-[12.5px] font-extrabold ${
+                                      i === index ? 'text-[var(--brand)]' : 'text-[var(--ink-2)]'
+                                    }`}
+                                    title="매장 단가 수정"
+                                  >
+                                    {won(price)}
+                                  </button>
+                                ) : (
+                                  <span className="text-[12px] text-[var(--sub-2)]">—</span>
+                                )}
+                              </td>
+                            )
+                          })}
+                          <td>
+                            <button
+                              onClick={() => p && toggleQuote(p.id)}
+                              disabled={!p}
+                              className={`focus-ring flex h-8 w-full items-center justify-center gap-1 rounded-full text-[11.5px] font-bold ${
+                                p && inQuote(p.id) ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)]'
+                              }`}
+                            >
+                              <Icon name={p && inQuote(p.id) ? 'check' : 'basket'} size={12} /> {p && inQuote(p.id) ? '담김' : `${index.toFixed(2)} 담기`}
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
+            <span>
+              값은 <b className="text-[var(--ink)]">매장 판매 단가</b>입니다. 부가세·코팅(하드·AR)·가공비 포함.
+            </span>
+            <span className="text-[var(--sub-2)]">가격을 눌러 고친 값은 이 브라우저에 저장됩니다.</span>
+            {Object.keys(overrides).length > 0 && <span className="tag tag-ok">직접 입력 {Object.keys(overrides).length}건</span>}
+          </div>
+        </>
+      ) : (
+        <>
+          {/* brand strip */}
+          <div className="mt-4 -mx-4 overflow-x-auto px-4 pb-1 no-scrollbar md:mx-0 md:px-0">
+            <div className="flex gap-1.5">
+              <Chip on={brand === 'all'} onClick={() => setBrand('all')}>
+                전체 브랜드
+              </Chip>
+              {BRANDS.map((b) => (
+                <Chip key={b.key} brand on={brand === b.key} onClick={() => setBrand(b.key)}>
+                  {b.name}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          {activeBrand && (
+            <div className="card mt-3 flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-[16px] font-extrabold">{activeBrand.name}</span>
+                  <span className="text-[11px] font-bold text-[var(--sub-2)]">{activeBrand.en}</span>
+                  <span className="tag tag-blue">{activeBrand.tier}</span>
+                  <span className="tag tag-gray">{activeBrand.country}</span>
+                </div>
+                <div className="mt-1 text-[11.5px] text-[var(--sub)]">{activeBrand.line}</div>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
+                {activeBrand.points.map((p) => (
+                  <span key={p} className="flex items-center gap-1">
+                    <Icon name="check" size={12} className="text-[var(--brand)]" /> {p}
+                  </span>
+                ))}
+              </div>
+              <div className="shrink-0 text-[10.5px] text-[var(--sub-2)]">출처 · {activeBrand.source}</div>
+            </div>
+          )}
+
+          {/* filters */}
+          <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-[16px] border border-[var(--line)] bg-white p-3">
+            <Seg value={kind} onChange={setKind} options={KIND_OPTIONS} label="렌즈 종류" />
+            <div className="flex flex-wrap gap-1.5">
+              <Chip on={indexFilter === 0} onClick={() => setIndexFilter(0)}>
+                굴절률 전체
+              </Chip>
+              {INDEX_OPTIONS.filter(Boolean).map((i) => (
+                <Chip key={i} on={indexFilter === i} onClick={() => setIndexFilter(i as number)}>
+                  {i.toFixed(2)}
+                </Chip>
+              ))}
+            </div>
+            <div className="relative w-full xl:ml-auto xl:w-[220px]">
+              <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--sub-2)]" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="제품명·특징 검색"
+                className="h-11 w-full rounded-[11px] border border-[var(--line-2)] bg-white pl-9 pr-3 text-[13px] font-medium outline-none focus:border-[var(--brand-2)] focus:ring-4 focus:ring-[rgba(31,78,140,.08)]"
+              />
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
+            <span>
+              총 <b className="text-[var(--ink)]">{rows.length}</b>개 품목
+            </span>
+            <span className="text-[var(--sub-2)]">기본 할인율 {settings.discount}% · 근시억제는 정찰가</span>
+            {kind === 'myopia' && (
+              <button onClick={() => go('#/guide/myopia')} className="focus-ring flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--brand-ink)]">
+                <Icon name="layers" size={13} /> 근시억제 원리 비교샷 보기
+              </button>
+            )}
+          </div>
+
+          {view === 'card' ? (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="brand-cards">
               {rows.map((p) => {
-                const b = BRANDS.find((x) => x.key === p.brand)!
+                const b = brandBy(p.brand)
                 const store = storePrice(p)
                 const list = listPrice(p)
                 const picked = inQuote(p.id)
                 return (
-                  <tr key={p.id} data-picked={picked}>
-                    <td>
-                      <div className="text-[12.5px] font-extrabold">{b.name}</div>
-                      <div className="text-[10px] font-semibold text-[var(--sub-2)]">{b.en}</div>
-                    </td>
-                    <td>
-                      <div className="text-[13px] font-bold">{p.name}</div>
-                      <div className="mt-0.5 flex flex-wrap gap-1">
-                        {p.tags.slice(0, 3).map((t) => (
+                  <article key={p.id} className={`card flex overflow-hidden ${picked ? 'border-[var(--brand)]' : ''}`} data-id={p.id}>
+                    <LensVisual visual={visualOf(p)} rounded="rounded-none" className="w-[118px] shrink-0 self-stretch sm:w-[132px]" />
+                    <div className="flex min-w-0 flex-1 flex-col p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-extrabold tracking-wide text-[var(--brand)]">{b.name}</span>
+                        <span className="tag tag-gray">{p.index.toFixed(2)}</span>
+                      </div>
+                      <div className="mt-0.5 line-clamp-2 text-[14.5px] font-extrabold leading-snug">{p.name}</div>
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        <span className="tag tag-blue">{KIND_LABEL[p.kind]}</span>
+                        {p.design && DESIGN_LABEL[p.design] && <span className="tag tag-gray">{DESIGN_LABEL[p.design]}</span>}
+                        {p.tags.filter((t) => t !== KIND_LABEL[p.kind]).slice(0, 1).map((t) => (
                           <span key={t} className="tag tag-gray">
                             {t}
                           </span>
                         ))}
                         {overrides[p.id] != null && <span className="tag tag-ok">직접 입력</span>}
                       </div>
-                    </td>
-                    <td>
-                      <span className="text-[12px] font-semibold text-[var(--sub)]">{KIND_LABEL[p.kind]}</span>
-                      {p.design && <span className="ml-1 text-[10.5px] text-[var(--sub-2)]">{p.design === 'spherical' ? '구면' : p.design === 'aspheric' ? '비구면' : p.design === 'double' ? '양면' : '프리폼'}</span>}
-                    </td>
-                    <td className="mono text-[12.5px] font-bold">{p.index.toFixed(2)}</td>
-                    {!settings.consultMode && <td className="mono text-right text-[12px] text-[var(--sub)]">{won(list)}</td>}
-                    <td className="text-right">
-                      <button
-                        onClick={() => openEdit(p)}
-                        className="mono group inline-flex items-center gap-1 text-[13.5px] font-extrabold text-[var(--brand)]"
-                        title="매장가 수정"
-                      >
-                        {won(store)}
-                        <Icon name="edit" size={12} className="opacity-0 transition-opacity group-hover:opacity-60" />
-                      </button>
-                    </td>
-                    {!settings.consultMode && (
-                      <td>
-                        <span className="text-[11.5px] leading-snug text-[var(--sub)]">{p.memo}</span>
-                      </td>
-                    )}
-                    <td>
-                      <div className="flex justify-end gap-1.5">
+
+                      <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-bold text-[var(--sub-2)]">매장가</div>
+                          <button onClick={() => openEdit(p)} className="mono focus-ring mt-0.5 block whitespace-nowrap rounded-md text-[17px] font-extrabold leading-none text-[var(--brand)]" title="매장가 수정">
+                            {won(store)}
+                          </button>
+                          {!settings.consultMode && list != null && list !== store && (
+                            <div className="mono mt-0.5 whitespace-nowrap text-[10.5px] font-semibold text-[var(--sub-2)] line-through">{won(list)}</div>
+                          )}
+                        </div>
                         <button
                           onClick={() => toggleQuote(p.id)}
-                          className={`focus-ring inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold ${
+                          className={`focus-ring flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-extrabold ${
                             picked ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)] hover:text-[var(--ink)]'
                           }`}
                         >
-                          <Icon name={picked ? 'check' : 'basket'} size={13} /> {picked ? '담김' : '비교'}
+                          <Icon name={picked ? 'check' : 'basket'} size={14} /> {picked ? '담김' : '비교'}
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                      {p.kind === 'myopia' && (
+                        <button onClick={() => go('#/guide/myopia')} className="focus-ring mt-1.5 flex items-center gap-1 text-[11px] font-bold text-[var(--brand)]">
+                          <Icon name="layers" size={12} /> 근시억제 원리 보기
+                        </button>
+                      )}
+                      {!settings.consultMode && <p className="mt-1.5 line-clamp-1 text-[10px] leading-snug text-[var(--sub-2)]">{p.memo}</p>}
+                    </div>
+                  </article>
                 )
               })}
-            </tbody>
-          </table>
-          {rows.length === 0 && <Empty title="조건에 맞는 렌즈가 없습니다" body="브랜드·종류·굴절률 필터를 풀어 보세요." />}
-        </div>
-      </div>
-
-      {/* cards (mobile) */}
-      <div className="mt-3 grid gap-2 md:hidden">
-        {rows.map((p) => {
-          const b = BRANDS.find((x) => x.key === p.brand)!
-          const store = storePrice(p)
-          const list = listPrice(p)
-          const picked = inQuote(p.id)
-          return (
-            <div key={p.id} className={`card p-4 ${picked ? 'border-[var(--brand)]' : ''}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-[10.5px] font-extrabold text-[var(--sub-2)]">{b.name} · {KIND_LABEL[p.kind]}</div>
-                  <div className="mt-0.5 text-[14px] font-extrabold leading-snug">{p.name}</div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="tag tag-gray">{p.index.toFixed(2)}</span>
-                    {p.tags.slice(0, 2).map((t) => (
-                      <span key={t} className="tag tag-blue">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="shrink-0 text-right">
-                  <button onClick={() => openEdit(p)} className="mono text-[16px] font-extrabold text-[var(--brand)]">
-                    {won(store)}
-                  </button>
-                  {!settings.consultMode && <div className="mono text-[10.5px] text-[var(--sub-2)] line-through">{won(list)}</div>}
-                </div>
-              </div>
-              {!settings.consultMode && <div className="mt-2 text-[11.5px] leading-snug text-[var(--sub)]">{p.memo}</div>}
-              <button
-                onClick={() => toggleQuote(p.id)}
-                className={`mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] text-[12.5px] font-bold ${
-                  picked ? 'bg-[var(--brand)] text-white' : 'bg-[#f1f2f4] text-[var(--sub)]'
-                }`}
-              >
-                <Icon name={picked ? 'check' : 'basket'} size={14} /> {picked ? '견적에 담김' : '견적 비교에 담기'}
-              </button>
+              {rows.length === 0 && <div className="sm:col-span-2 xl:col-span-3"><Empty title="조건에 맞는 렌즈가 없습니다" body="브랜드·종류·굴절률 필터를 풀어 보세요." /></div>}
             </div>
-          )
-        })}
-        {rows.length === 0 && <Empty title="조건에 맞는 렌즈가 없습니다" />}
-      </div>
+          ) : (
+            <div className="mt-3 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+              <div className="max-h-[calc(100svh-300px)] overflow-auto thin-scroll">
+                <table className="tbl">
+                  <thead>
+                    <tr>
+                      <th style={{ width: 104 }}>브랜드</th>
+                      <th>제품</th>
+                      <th className="hidden lg:table-cell" style={{ width: 108 }}>구분</th>
+                      <th style={{ width: 64 }}>굴절률</th>
+                      {!settings.consultMode && <th className="hidden xl:table-cell" style={{ width: 112, textAlign: 'right' }}>권장소비자가</th>}
+                      <th style={{ width: 116, textAlign: 'right' }}>매장가</th>
+                      {!settings.consultMode && <th className="hidden xl:table-cell" style={{ width: 200 }}>안경사 메모</th>}
+                      <th style={{ width: 96 }} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((p) => {
+                      const b = brandBy(p.brand)
+                      const store = storePrice(p)
+                      const list = listPrice(p)
+                      const picked = inQuote(p.id)
+                      return (
+                        <tr key={p.id} data-picked={picked}>
+                          <td>
+                            <div className="text-[12.5px] font-extrabold">{b.name}</div>
+                            <div className="text-[10px] font-semibold text-[var(--sub-2)]">{b.en}</div>
+                          </td>
+                          <td>
+                            <div className="text-[13px] font-bold">{p.name}</div>
+                            <div className="mt-0.5 flex flex-wrap gap-1">
+                              {p.tags.slice(0, 3).map((t) => (
+                                <span key={t} className="tag tag-gray">
+                                  {t}
+                                </span>
+                              ))}
+                              {overrides[p.id] != null && <span className="tag tag-ok">직접 입력</span>}
+                            </div>
+                          </td>
+                          <td className="hidden lg:table-cell">
+                            <span className="text-[12px] font-semibold text-[var(--sub)]">{KIND_LABEL[p.kind]}</span>
+                            {p.design && <span className="ml-1 text-[10.5px] text-[var(--sub-2)]">{DESIGN_LABEL[p.design]}</span>}
+                          </td>
+                          <td className="mono text-[12.5px] font-bold">{p.index.toFixed(2)}</td>
+                          {!settings.consultMode && <td className="mono hidden text-right text-[12px] text-[var(--sub)] xl:table-cell">{won(list)}</td>}
+                          <td className="text-right">
+                            <button
+                              onClick={() => openEdit(p)}
+                              className="mono group inline-flex items-center gap-1 text-[13.5px] font-extrabold text-[var(--brand)]"
+                              title="매장가 수정"
+                            >
+                              {won(store)}
+                              <Icon name="edit" size={12} className="opacity-0 transition-opacity group-hover:opacity-60" />
+                            </button>
+                          </td>
+                          {!settings.consultMode && (
+                            <td className="hidden xl:table-cell">
+                              <span className="text-[11.5px] leading-snug text-[var(--sub)]">{p.memo}</span>
+                            </td>
+                          )}
+                          <td>
+                            <div className="flex justify-end">
+                              <button
+                                onClick={() => toggleQuote(p.id)}
+                                className={`focus-ring inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold ${
+                                  picked ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)] hover:text-[var(--ink)]'
+                                }`}
+                              >
+                                <Icon name={picked ? 'check' : 'basket'} size={13} /> {picked ? '담김' : '비교'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+                {rows.length === 0 && <Empty title="조건에 맞는 렌즈가 없습니다" body="브랜드·종류·굴절률 필터를 풀어 보세요." />}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 grid gap-3 md:grid-cols-3">
+            <div className="card p-4">
+              <div className="text-[11px] font-bold text-[var(--sub-2)]">등록 품목</div>
+              <div className="mono mt-1 text-[19px] font-extrabold">{PRODUCTS.length}개</div>
+              <div className="mt-1 text-[11px] text-[var(--sub)]">{BRANDS.length}개 브랜드 · 근시억제 {myopiaCount}종</div>
+            </div>
+            <div className="card p-4">
+              <div className="text-[11px] font-bold text-[var(--sub-2)]">매장가 직접 입력</div>
+              <div className="mono mt-1 text-[19px] font-extrabold text-[var(--brand)]">{Object.keys(overrides).length}개</div>
+              <div className="mt-1 text-[11px] text-[var(--sub)]">입력값은 이 브라우저에 저장됩니다</div>
+            </div>
+            <div className="card p-4">
+              <div className="text-[11px] font-bold text-[var(--sub-2)]">가격 기준</div>
+              <div className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+                브랜드 2025~2026 소비자가 가이드. 값이 확인되지 않은 품목은 ‘문의’로 두었습니다. 근시억제는 표시 정찰가 기준이며 자동 할인을 적용하지 않습니다.
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* quote bar */}
       {quote.length > 0 && (
@@ -304,18 +590,25 @@ export default function Prices({ go }: { go: (p: string) => void }) {
         {editing && (
           <div>
             <div className="text-[11.5px] font-bold text-[var(--sub-2)]">
-              {BRANDS.find((b) => b.key === editing.brand)?.name} · {KIND_LABEL[editing.kind]}
+              {brandName(editing)} · {KIND_LABEL[editing.kind]} · {editing.index.toFixed(2)}
             </div>
             <div className="mt-1 text-[15px] font-extrabold">{editing.name}</div>
             <div className="mt-1 text-[12px] text-[var(--sub)]">
-              굴절률 {editing.index} · 권장소비자가 {won(editing.price)}
+              {editing.net
+                ? '기본 단가표의 값이 곧 매장 판매 단가입니다.'
+                : editing.fixed
+                  ? `근시억제 정찰가 ${won(editing.price)} · 자동 할인 없이 이 값을 씁니다.`
+                  : `권장소비자가 ${won(editing.price)}`}
             </div>
             <div className="mt-4">
               <TextInput value={draft} onChange={setDraft} inputMode="numeric" placeholder="예: 215000" />
               <div className="mt-2 text-[11.5px] text-[var(--sub-2)]">
-                기본 할인율 {settings.discount}% 적용 시 {won(Math.round(((editing.price ?? 0) * (1 - settings.discount / 100)) / 1000) * 1000)}입니다.
+                {editing.net || editing.fixed
+                  ? '입력한 값이 이 품목의 매장 단가로 저장됩니다.'
+                  : `기본 할인율 ${settings.discount}% 적용 시 ${won(Math.round(((editing.price ?? 0) * (1 - settings.discount / 100)) / 1000) * 1000)}입니다.`}
               </div>
             </div>
+            {!settings.consultMode && <div className="mt-3 rounded-[10px] bg-[#fafbfc] p-3 text-[11.5px] leading-relaxed text-[var(--sub)]">안경사 메모 · {editing.memo}</div>}
             <div className="mt-5 flex justify-between">
               <Btn
                 variant="ghost"
@@ -340,22 +633,20 @@ export default function Prices({ go }: { go: (p: string) => void }) {
         )}
       </Modal>
 
-      <div className="mt-6 grid gap-3 md:grid-cols-3">
-        <div className="card p-4">
-          <Stat label="등록 품목" value={PRODUCTS.length} unit="개" />
-          <div className="mt-1 text-[11px] text-[var(--sub)]">8개 브랜드 · 단초점·누진·오피스·기능성</div>
-        </div>
-        <div className="card p-4">
-          <Stat label="매장가 직접 입력" value={Object.keys(overrides).length} unit="개" tone="brand" />
-          <div className="mt-1 text-[11px] text-[var(--sub)]">입력값은 이 브라우저에 저장됩니다</div>
-        </div>
-        <div className="card p-4">
-          <div className="text-[11px] font-bold text-[var(--sub-2)]">가격 기준</div>
-          <div className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
-            브랜드 2025~2026 소비자가 가이드. 값이 확인되지 않은 품목은 ‘문의’로 표시했습니다. 판매 전 본사 최신 가격표를 확인하세요.
+      {/* 근시억제 안내 */}
+      {tab === 'brand' && kind === 'myopia' && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
+          <div className="min-w-0">
+            <div className="text-[13px] font-extrabold">근시억제 렌즈는 원리부터 설명하세요</div>
+            <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
+              일반 단초점은 주변부가 망막 뒤에 맺혀 진행을 자극하고, 근시억제는 주변부를 망막 앞에 맺히게 해 진행을 늦춥니다.
+            </p>
           </div>
+          <Btn size="sm" onClick={() => go('#/guide/myopia')}>
+            <Icon name="layers" size={15} /> 원리 비교샷
+          </Btn>
         </div>
-      </div>
+      )}
     </div>
   )
 }

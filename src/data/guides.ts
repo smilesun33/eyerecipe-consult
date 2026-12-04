@@ -88,6 +88,17 @@ export const GUIDES: Guide[] = [
     chips: ['청광 415~455nm', 'NIR 780nm+', '눈가 열감'],
     priceQuery: { kind: 'function' },
   },
+  {
+    id: 'myopia',
+    no: '08',
+    brand: 'HOYA · Essilor · ZEISS',
+    title: '근시억제',
+    lead: '일반 단초점과 근시억제 렌즈의 주변부 초점 차이를 눈 단면으로 비교합니다.',
+    scene: '교실 · 책상',
+    image: 'images/face-glasses-43.jpg',
+    chips: ['D.I.M.S.', 'H.A.L.T.', 'C.A.R.E.'],
+    priceQuery: { kind: 'myopia' },
+  },
 ]
 
 export function guideIndex(id: string): number {

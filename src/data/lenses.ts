@@ -5,9 +5,26 @@
  * 매장 판매가는 앱 안에서 직접 입력·저장하므로 이 표는 기준값일 뿐이다.
  */
 
-export type BrandKey = 'zeiss' | 'hoya' | 'nikon' | 'essilor' | 'chemi' | 'pentax' | 'tokai' | 'somo'
-export type Kind = 'single' | 'progressive' | 'office' | 'function'
+export type BrandKey = 'zeiss' | 'hoya' | 'nikon' | 'essilor' | 'chemi' | 'pentax' | 'tokai' | 'somo' | 'basic'
+export type Kind = 'single' | 'progressive' | 'office' | 'function' | 'myopia'
 export type Design = 'spherical' | 'aspheric' | 'double' | 'freeform' | ''
+
+/** 카드 썸네일 키 — 사진 또는 설계 도해로 그려집니다. */
+export type VisualKey =
+  | 'spherical'
+  | 'aspheric'
+  | 'double'
+  | 'progressive1'
+  | 'progressive2'
+  | 'progressive3'
+  | 'blue'
+  | 'photochromic'
+  | 'office'
+  | 'nir'
+  | 'night'
+  | 'drive'
+  | 'freeform'
+  | 'myopia'
 
 export type Brand = {
   key: BrandKey
@@ -34,16 +51,25 @@ export type Product = {
   source: string
   /** 추천 엔진이 쓰는 장면 적합도 */
   fit: Fit[]
+  /** 기본렌즈 단가표: price 가 이미 매장 판매 단가(할인 계산 없음) */
+  net?: boolean
+  /** 근시억제 렌즈: 브랜드 정찰가 그대로 (자동 할인 제외, 직접 입력은 가능) */
+  fixed?: boolean
+  /** 카드 썸네일 키 (없으면 종류·특성으로 자동 선택) */
+  visual?: VisualKey
+  /** 기본렌즈 단가표에서 이 품목이 속한 구성 */
+  group?: string
 }
 
-export type Tag = '야간운전' | '변색' | '청광' | '사무' | '독서' | '고도수' | '가성비' | '프리미엄' | '입문'
-export type Fit = 'night' | 'monitor' | 'outdoor' | 'near' | 'thin' | 'first'
+export type Tag = '야간운전' | '변색' | '청광' | '사무' | '독서' | '고도수' | '가성비' | '프리미엄' | '입문' | '근시억제' | '어린이'
+export type Fit = 'night' | 'monitor' | 'outdoor' | 'near' | 'thin' | 'first' | 'myopia' | 'child'
 
 export const KIND_LABEL: Record<Kind, string> = {
   single: '단초점',
   progressive: '누진다초점',
   office: '오피스',
   function: '기능성',
+  myopia: '근시억제',
 }
 
 export const DESIGN_LABEL: Record<string, string> = {
@@ -61,6 +87,8 @@ export const FIT_LABEL: Record<Fit, string> = {
   near: '가까운 글씨',
   thin: '두께·외관',
   first: '첫 누진',
+  myopia: '근시 진행',
+  child: '성장기 어린이',
 }
 
 export const BRANDS: Brand[] = [
@@ -208,6 +236,11 @@ export const PRODUCTS: Product[] = [
   P('zeiss', '오피스 인디비주얼', 'office', 'freeform', 1.6, 640_000, '개인맞춤 오피스.', ['프리미엄'], ['monitor'], Z),
   P('zeiss', '스마트라이프 + 포토퓨전 X', 'function', 'freeform', 1.6, 700_000, '변색 +20만원 합산. 실내외 겸용.', ['변색'], ['outdoor'], Z),
   P('zeiss', '드라이브세이프 + 포토퓨전 X', 'function', 'freeform', 1.6, 630_000, '운전 + 변색. 차량 안에서도 착색.', ['변색', '야간운전'], ['outdoor', 'night'], Z),
+  /* --- 근시억제 (C.A.R.E.) --- */
+  P('zeiss', '마이오케어 1.50', 'myopia', '', 1.5, 500_000, 'C.A.R.E. 6~9세용(중심부 선명 7mm). 1.50은 예산형.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
+  P('zeiss', '마이오케어 1.60', 'myopia', '', 1.6, 600_000, 'C.A.R.E. 6~9세용. 1.59·1.60 기준 60만원.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
+  P('zeiss', '마이오케어 에스 1.50', 'myopia', '', 1.5, 500_000, 'C.A.R.E. 10~12세용(중심부 선명 9mm).', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
+  P('zeiss', '마이오케어 에스 1.60', 'myopia', '', 1.6, 600_000, 'C.A.R.E. 10~12세용. 365 안심케어(12개월 내 1회 교체) 가입 가능.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
 
   /* -------------------------------- HOYA -------------------------------- */
   P('hoya', '뉴럭스 여벌', 'single', 'aspheric', 1.55, 110_000, '비구면 기본. 얇고 무난.', ['가성비'], ['first'], H),
@@ -232,6 +265,9 @@ export const PRODUCTS: Product[] = [
   P('hoya', '슈퍼리더 A', 'office', 'freeform', 1.6, 230_000, '60cm 독서 전용.', ['독서'], ['monitor'], H),
   P('hoya', '뉴럭스 센서티2 여벌', 'function', 'aspheric', 1.6, 300_000, '변색 기본. 실내 투명·야외 착색.', ['변색'], ['outdoor'], H),
   P('hoya', '뉴럭스 센서티2 여벌', 'function', 'aspheric', 1.67, 340_000, '고도수 변색.', ['변색', '고도수'], ['outdoor', 'thin'], H),
+  /* --- 근시억제 (D.I.M.S.) --- */
+  P('hoya', '마이오스마트', 'myopia', '', 1.59, 520_000, 'D.I.M.S. PC 소재. 8~13세, 1년 6개월~2년 교체. 3단계 진행 시 무상 교체(CRM 등록).', ['근시억제', '어린이'], ['myopia', 'child'], '다비치마켓 표시가(2025) · 한국호야'),
+  P('hoya', '마이오스마트 샤멜레온(변색)', 'myopia', '', 1.59, 570_000, '변색 더한 근시억제. 실내외 겸용(+5만원).', ['근시억제', '어린이', '변색'], ['myopia', 'child', 'outdoor'], '다비치마켓 표시가(2025) · 한국호야'),
 
   /* -------------------------------- NIKON -------------------------------- */
   P('nikon', 'NL AS 비구면', 'single', 'aspheric', 1.6, 330_000, '니콘 기본 비구면.', ['프리미엄'], ['first'], N),
@@ -256,6 +292,8 @@ export const PRODUCTS: Product[] = [
   P('essilor', '바리락스 XR Fit', 'progressive', 'freeform', 1.6, 1_350_000, '개인맞춤 광학 성능.', ['프리미엄'], ['near'], V),
   P('essilor', '바리락스 XR Track', 'progressive', 'freeform', 1.6, 1_650_000, '근거리 시습관 + 25% 확장.', ['프리미엄'], ['near'], V),
   P('essilor', '바리락스 XR PRO', 'progressive', 'freeform', 1.6, 2_000_000, '최상위 4D 개인맞춤.', ['프리미엄'], ['near'], V),
+  /* --- 근시억제 (H.A.L.T.) --- */
+  P('essilor', '스텔리스트', 'myopia', '', 1.59, 520_000, 'H.A.L.T. 1,021개 비구면 렌즈릿·11링. 8~13세. 적응 90% 3일 이내.', ['근시억제', '어린이'], ['myopia', 'child'], '다비치마켓 표시가(2025) · 에실로코리아'),
 
   /* --------------------------------- CHEMI --------------------------------- */
   P('chemi', 'UV차단 SP', 'single', 'spherical', 1.56, 30_000, '가장 저렴한 기본 렌즈.', ['가성비', '입문'], ['first'], '케미 국내 소비자가표'),
@@ -280,6 +318,7 @@ export const PRODUCTS: Product[] = [
   P('pentax', 'A.Fit (비구면)', 'single', 'aspheric', 1.67, 120_000, '가성비 고도수.', ['가성비', '고도수'], ['thin'], 'PENTAX 단초점 소비자가표'),
   P('pentax', 'A.Fit (비구면)', 'single', 'aspheric', 1.74, 190_000, '국산 초고도수.', ['고도수'], ['thin'], 'PENTAX 단초점 소비자가표'),
   P('pentax', 'S.Fit (구면)', 'single', 'spherical', 1.6, 80_000, '구면 보급형.', ['가성비', '입문'], ['first'], 'PENTAX 단초점 소비자가표'),
+  P('pentax', '펜탁스 마이오케어', 'myopia', 'aspheric', 1.6, null, '내면 비구면 누진대 9mm. COMET 기준 최대 30% 완화. 가격 문의.', ['근시억제', '어린이', '가성비'], ['myopia', 'child'], '대명광학 펜탁스 마이오케어 안내'),
 
   /* --------------------------------- TOKAI --------------------------------- */
   P('tokai', '루티나 뉴로셀렉트 9X', 'progressive', 'freeform', 1.6, 1_800_000, '토카이 최상급. 루티나 소재 + 뇌과학 설계.', ['프리미엄'], ['near'], 'TOKAI 소비자가표(2023)'),
@@ -297,6 +336,11 @@ export const PRODUCTS: Product[] = [
   P('somo', 'SO-Repose', 'function', 'freeform', 1.6, null, '근거리 어시스트(피로완화).', ['청광'], ['monitor'], '닥터소모 라인업'),
 ]
 
+// 근시억제 렌즈는 정찰 판매가에 가깝게 운용되므로 기본 할인율을 적용하지 않습니다(품목별 수정은 가능).
+PRODUCTS.forEach((p) => {
+  if (p.kind === 'myopia') p.fixed = true
+})
+
 export const INDICES = [1.5, 1.55, 1.56, 1.57, 1.59, 1.6, 1.67, 1.7, 1.74, 1.76]
 export const INDEX_OPTIONS = [1.5, 1.56, 1.6, 1.67, 1.74]
 
@@ -305,6 +349,229 @@ export function won(n: number | null | undefined): string {
   return n.toLocaleString('ko-KR') + '원'
 }
 
+export const BASIC_BRAND: Brand = {
+  key: 'basic',
+  name: '아이레시피 기본',
+  en: 'BASIC',
+  country: '매장',
+  tier: '실속',
+  line: '구면 · 비구면 · 양면비구면 · 청광 · 변색 · 누진 · 오피스',
+  points: ['매장 기본 단가로 바로 견적', '코팅·가공비 포함', '카드를 눌러 매장 단가로 수정'],
+  source: '아이레시피 기본 단가표(매장 입력값)',
+}
+
 export function brandBy(key: BrandKey): Brand {
+  if (key === 'basic') return BASIC_BRAND
   return BRANDS.find((b) => b.key === key) || BRANDS[0]
+}
+
+export const INDEX_FILTERS = [1.5, 1.56, 1.59, 1.6, 1.67, 1.74]
+
+export function brandName(p: Product): string {
+  if (p.brand === 'basic') return '기본렌즈'
+  return brandBy(p.brand).name
+}
+
+export function brandEn(p: Product): string {
+  if (p.brand === 'basic') return 'BASIC'
+  return brandBy(p.brand).en
+}
+
+/* ---------------------------- 기본렌즈 단가표 ---------------------------- */
+
+export type BasicGroup = {
+  key: string
+  name: string
+  short: string
+  kind: Kind
+  design: Design
+  /** 손님께 한 줄로 설명하는 문장 */
+  desc: string
+  tags: Tag[]
+  fit: Fit[]
+  /** 안경사 메모 — 상담 모드에서는 숨김 */
+  memo: string
+  visual: VisualKey
+  /** 굴절률별 매장 단가 (없으면 상담) */
+  prices: Record<number, number | null>
+}
+
+/**
+ * 매장에서 손님과 가장 자주 상담하는 기본 렌즈 구성.
+ * 값은 매장에서 바로 고쳐 쓰는 시작값이며, 앱에서 품목별로 수정하면 그 값이 우선합니다.
+ * 코팅(하드·AR)·가공비 포함, 부가세 포함 기준입니다.
+ */
+export const BASIC_GROUPS: BasicGroup[] = [
+  {
+    key: 'sph',
+    name: '구면 단초점',
+    short: '구면',
+    kind: 'single',
+    design: 'spherical',
+    desc: '가장 저렴한 기본 단초점. 예비 안경·첫 안경에.',
+    tags: ['가성비', '입문'],
+    fit: ['first'],
+    memo: '1.56·1.60 여벌 재고, 당일 가공. -4.00D 넘으면 비구면을 권합니다.',
+    visual: 'spherical',
+    prices: { 1.56: 40_000, 1.6: 50_000, 1.67: 80_000, 1.74: null },
+  },
+  {
+    key: 'asp',
+    name: '비구면 단초점',
+    short: '비구면',
+    kind: 'single',
+    design: 'aspheric',
+    desc: '가장 많이 나가는 기본 단초점. 가장자리 왜곡이 적습니다.',
+    tags: ['가성비'],
+    fit: ['first'],
+    memo: '주력 품목. 1.67부터 주문 가공(2~3일).',
+    visual: 'aspheric',
+    prices: { 1.56: 50_000, 1.6: 60_000, 1.67: 90_000, 1.74: 150_000 },
+  },
+  {
+    key: 'dbl',
+    name: '양면비구면 단초점',
+    short: '양면비구면',
+    kind: 'single',
+    design: 'double',
+    desc: '안팎을 모두 비구면으로 깎아 두께와 눈 크기를 잡습니다.',
+    tags: ['고도수'],
+    fit: ['thin'],
+    memo: '전 품목 주문 가공. -5.00D 이상·눈이 작아 보이는 게 신경 쓰이는 고객.',
+    visual: 'double',
+    prices: { 1.56: null, 1.6: 120_000, 1.67: 160_000, 1.74: 250_000 },
+  },
+  {
+    key: 'blue',
+    name: '기본 청광차단',
+    short: '청광',
+    kind: 'single',
+    design: 'aspheric',
+    desc: '모니터·스마트폰의 청광(415~455nm)을 덜어냅니다.',
+    tags: ['청광'],
+    fit: ['monitor'],
+    memo: '흡수형은 노란 기운이 살짝 있습니다. 반사형과 비교해 보여 주세요.',
+    visual: 'blue',
+    prices: { 1.56: 70_000, 1.6: 85_000, 1.67: 120_000, 1.74: 190_000 },
+  },
+  {
+    key: 'photo',
+    name: '기본 변색',
+    short: '변색',
+    kind: 'function',
+    design: 'aspheric',
+    desc: '실내에서는 투명, 야외에서는 짙게. 자외선은 100% 막습니다.',
+    tags: ['변색'],
+    fit: ['outdoor'],
+    memo: '색상(그레이·브라운)과 실내 복귀 속도를 확인해 드립니다. 차 안에서는 잘 변하지 않습니다.',
+    visual: 'photochromic',
+    prices: { 1.56: 120_000, 1.6: 150_000, 1.67: 200_000, 1.74: 280_000 },
+  },
+  {
+    key: 'prog1',
+    name: '누진 입문',
+    short: '누진 입문',
+    kind: 'progressive',
+    design: 'freeform',
+    desc: '첫 다초점. 적응이 빠른 소프트 설계입니다.',
+    tags: ['입문', '독서'],
+    fit: ['first', 'near'],
+    memo: '첫 누진은 통로가 짧은 설계로. 적응 2주 안내를 꼭 해 주세요.',
+    visual: 'progressive1',
+    prices: { 1.56: 150_000, 1.6: 180_000, 1.67: 250_000, 1.74: 350_000 },
+  },
+  {
+    key: 'prog2',
+    name: '누진 중급',
+    short: '누진 중급',
+    kind: 'progressive',
+    design: 'freeform',
+    desc: '중간거리를 보강해 모니터·서류가 한결 편합니다.',
+    tags: ['사무', '독서'],
+    fit: ['near', 'monitor'],
+    memo: '중간거리(40~70cm) 비중이 높은 직장인에게.',
+    visual: 'progressive2',
+    prices: { 1.56: 250_000, 1.6: 300_000, 1.67: 400_000, 1.74: 550_000 },
+  },
+  {
+    key: 'prog3',
+    name: '누진 프리미엄',
+    short: '누진 프리미엄',
+    kind: 'progressive',
+    design: 'freeform',
+    desc: '개인맞춤 설계로 시야폭이 가장 넓습니다.',
+    tags: ['프리미엄'],
+    fit: ['near'],
+    memo: '적응 실패 경험·운전·골프를 함께 하는 고객.',
+    visual: 'progressive3',
+    prices: { 1.56: 350_000, 1.6: 420_000, 1.67: 560_000, 1.74: 780_000 },
+  },
+  {
+    key: 'office',
+    name: '오피스',
+    short: '오피스',
+    kind: 'office',
+    design: 'freeform',
+    desc: '사무실·모니터 전용. 목을 젖히지 않고 봅니다.',
+    tags: ['사무', '독서'],
+    fit: ['monitor'],
+    memo: '실내 전용임을 반드시 안내(운전·원거리 불가).',
+    visual: 'office',
+    prices: { 1.56: 180_000, 1.6: 220_000, 1.67: 300_000, 1.74: 420_000 },
+  },
+  {
+    key: 'nir',
+    name: '근적외선 차단',
+    short: '근적외선',
+    kind: 'function',
+    design: 'aspheric',
+    desc: '780nm 이상 근적외선과 열을 막아 망막을 보호합니다.',
+    tags: ['청광'],
+    fit: ['outdoor'],
+    memo: '체감이 늦는 렌즈라 황반·백내장 예방 관점으로 설명합니다.',
+    visual: 'nir',
+    prices: { 1.56: 130_000, 1.6: 160_000, 1.67: 220_000, 1.74: 320_000 },
+  },
+]
+
+export const BASIC_INDICES = [1.56, 1.6, 1.67, 1.74]
+
+export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
+  BASIC_INDICES.filter((i) => g.prices[i] != null).map((i) => ({
+    id: `basic-${g.key}-${i.toFixed(2)}`,
+    brand: 'basic' as BrandKey,
+    name: g.name,
+    kind: g.kind,
+    design: g.design,
+    index: i,
+    price: g.prices[i],
+    memo: g.memo,
+    tags: g.tags,
+    source: '아이레시피 기본 단가표(매장 입력값)',
+    fit: g.fit,
+    net: true,
+    visual: g.visual,
+    group: g.key,
+  })),
+)
+
+export const ALL_PRODUCTS: Product[] = [...BASIC_PRODUCTS, ...PRODUCTS]
+
+export function basicProduct(groupKey: string, index: number): Product | undefined {
+  return BASIC_PRODUCTS.find((p) => p.group === groupKey && p.index === index)
+}
+
+/** 카드 썸네일 키 — 품목의 종류·특성에서 고릅니다. */
+export function visualOf(p: Product): VisualKey {
+  if (p.visual) return p.visual
+  if (p.kind === 'myopia') return 'myopia'
+  if (p.tags.includes('야간운전')) return 'night'
+  if (p.tags.includes('변색')) return 'photochromic'
+  if (p.kind === 'progressive') return 'progressive2'
+  if (p.kind === 'office') return 'office'
+  if (p.tags.includes('청광')) return 'blue'
+  if (p.design === 'double') return 'double'
+  if (p.design === 'spherical') return 'spherical'
+  if (p.design === 'aspheric') return 'aspheric'
+  return 'freeform'
 }

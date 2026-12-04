@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useMemo } from 'react'
 import { useLocalState } from './hooks'
-import { PRODUCTS, type Product } from '../data/lenses'
+import { ALL_PRODUCTS, type Product } from '../data/lenses'
 
 export type Settings = {
   storeName: string
@@ -67,12 +67,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [overrides, setOverrides],
   )
 
-  const listPrice = useCallback((p: Product) => p.price, [])
+  /** 권장소비자가. 기본렌즈 단가표는 이미 매장 단가라 권장가가 없습니다. */
+  const listPrice = useCallback((p: Product) => (p.net ? null : p.price), [])
 
   const storePrice = useCallback(
     (p: Product) => {
       if (overrides[p.id] != null) return overrides[p.id]
       if (p.price == null) return null
+      // 기본렌즈 단가표의 값은 그대로 매장 판매 단가입니다.
+      if (p.net) return p.price
+      // 근시억제 렌즈는 정찰 판매가 그대로 (자동 할인 제외).
+      if (p.fixed) return p.price
       const raw = p.price * (1 - settings.discount / 100)
       return Math.round(raw / 1000) * 1000
     },
@@ -129,7 +134,7 @@ export function useStore(): Store {
 export function quoteProducts(quote: QuoteItem[]): { product: Product; qty: number }[] {
   return quote
     .map((q) => {
-      const product = PRODUCTS.find((p) => p.id === q.productId)
+      const product = ALL_PRODUCTS.find((p) => p.id === q.productId)
       return product ? { product, qty: q.qty } : null
     })
     .filter(Boolean) as { product: Product; qty: number }[]

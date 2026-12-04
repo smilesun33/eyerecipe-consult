@@ -38,7 +38,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           </div>
           <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
             {[
-              ['7', '특수렌즈 비교 가이드'],
+              ['8', '특수렌즈 비교 가이드'],
               ['8', '취급 브랜드'],
               [`${priced}+`, '브랜드별 가격'],
               ['20', '숨김마킹 브랜드'],
@@ -190,13 +190,18 @@ export default function Home({ go }: { go: (p: string) => void }) {
         <div className="card overflow-hidden">
           <div className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
             <div className="min-w-0">
-              <div className="eyebrow">BRAND PRICE</div>
-              <h2 className="h2 mt-1">브랜드별 렌즈 가격표</h2>
-              <p className="small mt-1">권장소비자가를 기준으로, 매장 판매가를 직접 넣어 씁니다. 상담 모드에서는 손님용 가격만 보입니다.</p>
+              <div className="eyebrow">LENS PRICE</div>
+              <h2 className="h2 mt-1">기본렌즈 단가표 · 브랜드 가격표</h2>
+              <p className="small mt-1">기본렌즈는 사진 카드로 바로 견적하고, 브랜드 렌즈는 권장소비자가에서 매장가를 계산해 씁니다. 상담 모드에서는 손님용 가격만 보입니다.</p>
             </div>
-            <button onClick={() => go('#/prices')} className="btn btn-dark focus-ring shrink-0">
-              가격표 열기 <Icon name="right" size={15} />
-            </button>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <button onClick={() => go('#/prices?tab=basic')} className="btn btn-dark focus-ring">
+                기본렌즈 단가표 <Icon name="right" size={15} />
+              </button>
+              <button onClick={() => go('#/prices?tab=brand')} className="btn btn-ghost focus-ring">
+                브랜드 가격표
+              </button>
+            </div>
           </div>
           <div className="flex flex-wrap gap-1.5 border-t border-[var(--line)] bg-[#fafbfc] px-5 py-4">
             {BRANDS.map((b) => (

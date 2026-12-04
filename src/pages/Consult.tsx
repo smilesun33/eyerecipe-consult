@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../lib/store'
 import { recommend, AGE_OPTIONS, SCENE_OPTIONS, SYMPTOM_OPTIONS, BUDGET_OPTIONS, type Answers } from '../lib/recommend'
-import { BRANDS, KIND_LABEL, won } from '../data/lenses'
+import { KIND_LABEL, brandBy, won } from '../data/lenses'
 import { Icon, Btn, Chip, TextInput, Stat, Meter, Seg } from '../ui'
 
 const STEP_TITLES = ['누구를 위한 상담인가요', '주로 어디에서 쓰나요', '무엇이 불편한가요', '예산과 누진 경험']
@@ -74,11 +74,21 @@ export default function Consult({ go }: { go: (p: string) => void }) {
 
         <div className="mt-5 grid gap-3 lg:grid-cols-3">
           {picks.map((r, i) => {
-            const brand = BRANDS.find((b) => b.key === r.product.brand)
+            const brand = brandBy(r.product.brand)
             const store = storePrice(r.product)
             const list = listPrice(r.product)
             const guide =
-              r.product.fit.includes('night') ? 'night' : r.product.kind === 'office' || r.product.fit.includes('monitor') ? 'office' : r.product.fit.includes('outdoor') ? 'photochromic' : r.product.kind === 'progressive' ? 'progressive' : 'surface'
+              r.product.kind === 'myopia'
+                ? 'myopia'
+                : r.product.fit.includes('night')
+                  ? 'night'
+                  : r.product.kind === 'office' || r.product.fit.includes('monitor')
+                    ? 'office'
+                    : r.product.fit.includes('outdoor')
+                      ? 'photochromic'
+                      : r.product.kind === 'progressive'
+                        ? 'progressive'
+                        : 'surface'
             return (
               <div key={r.product.id} className="card flex flex-col overflow-hidden">
                 <div className="flex items-center justify-between border-b border-[var(--line)] bg-[#fafbfc] px-4 py-2.5">
@@ -91,8 +101,8 @@ export default function Consult({ go }: { go: (p: string) => void }) {
                   <div className="text-[16.5px] font-extrabold leading-snug">{r.product.name}</div>
                   <div className="mt-1 flex flex-wrap gap-1">
                     <span className="tag tag-gray">{KIND_LABEL[r.product.kind]}</span>
-                    <span className="tag tag-gray">{r.product.index}</span>
-                    {r.product.tags.slice(0, 2).map((t) => (
+                    <span className="tag tag-gray">{r.product.index.toFixed(2)}</span>
+                    {r.product.tags.filter((t) => t !== KIND_LABEL[r.product.kind]).slice(0, 2).map((t) => (
                       <span key={t} className="tag tag-blue">
                         {t}
                       </span>
@@ -122,7 +132,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
                       <span className="text-[11px] font-bold text-[var(--sub)]">매장가</span>
                       <span className="mono text-[17px] font-extrabold text-[var(--brand)]">{won(store)}</span>
                     </div>
-                    {!settings.consultMode && (
+                    {!settings.consultMode && list != null && list !== store && (
                       <div className="mt-0.5 flex items-baseline justify-between">
                         <span className="text-[10.5px] text-[var(--sub-2)]">권장가</span>
                         <span className="mono text-[11px] text-[var(--sub-2)] line-through">{won(list)}</span>
@@ -163,7 +173,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
       <div className="flex items-end justify-between gap-3">
         <div>
           <div className="eyebrow">CONSULT</div>
-          <h1 className="h1 mt-1">5문항 문진</h1>
+          <h1 className="h1 mt-1">4단계 문진</h1>
         </div>
         <button onClick={restart} className="text-[12px] font-bold text-[var(--sub)] hover:text-[var(--ink)]">
           처음부터
@@ -234,7 +244,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
                 <TextInput value={customer} onChange={setCustomer} placeholder="예: 김민수 (선택)" />
               </div>
               <div className="mt-6 text-[12.5px] font-bold text-[var(--sub)]">연령대</div>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {AGE_OPTIONS.map((a) => (
                   <button
                     key={a.value}
@@ -372,7 +382,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
             <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">이렇게 이어집니다</div>
             <div className="mt-2 grid gap-2.5">
               {[
-                ['문진', '5문항, 1분'],
+                ['문진', '4단계, 1분'],
                 ['추천', '브랜드 겹치지 않게 3개'],
                 ['비교샷', '손님 앞에서 바로'],
                 ['견적', '2~3개 나란히'],
