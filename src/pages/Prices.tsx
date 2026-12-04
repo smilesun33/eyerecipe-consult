@@ -61,6 +61,8 @@ export default function Prices({ go }: { go: (p: string) => void }) {
       const b = params.get('brand')
       const k = params.get('kind')
       if (t === 'basic' || t === 'brand') setTab(t)
+      // 브랜드·종류로 들어온 링크(가이드·상담에서)는 브랜드 탭으로 엽니다.
+      else if (b || k) setTab('brand')
       if (b && BRANDS.some((x) => x.key === b)) setBrand(b as BrandKey)
       if (k && ['single', 'progressive', 'office', 'function', 'myopia'].includes(k)) setKind(k as Kind)
     }
@@ -497,11 +499,14 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                           <td>
                             <div className="text-[13px] font-bold">{p.name}</div>
                             <div className="mt-0.5 flex flex-wrap gap-1">
-                              {p.tags.slice(0, 3).map((t) => (
-                                <span key={t} className="tag tag-gray">
-                                  {t}
-                                </span>
-                              ))}
+                              {p.tags
+                                .filter((t) => t !== KIND_LABEL[p.kind])
+                                .slice(0, 3)
+                                .map((t) => (
+                                  <span key={t} className="tag tag-gray">
+                                    {t}
+                                  </span>
+                                ))}
                               {overrides[p.id] != null && <span className="tag tag-ok">직접 입력</span>}
                             </div>
                           </td>
