@@ -32,8 +32,8 @@ export default function MyopiaProjection() {
   const [rx, setRx] = useState(0.5)
 
   const data = useMemo(() => {
-    const uFinal = -(rx / 0.5) * interp(U_RATIO, age) * 0.5 * 2 // 17세 미처방
-    const tFinal = -(rx / 0.5) * interp(T_RATIO, age) * 0.5 * 2 // 17세 처방
+    const uFinal = -rx * interp(U_RATIO, age) // 17세 미처방
+    const tFinal = -rx * interp(T_RATIO, age) // 17세 처방
     const span = 17 - age
     const curve = (final: number) =>
       Array.from({ length: 24 }, (_, i) => {
