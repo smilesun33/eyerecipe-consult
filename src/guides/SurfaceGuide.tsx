@@ -266,7 +266,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
             after={eyeAfter}
             beforeLabel="구면"
             afterLabel={DESIGN_LABEL[design]}
-            aspect={16 / 10}
+                aspect={4 / 3}
             footnote={`같은 도수에서 눈과 볼이 렌즈 안쪽으로 눌려 보이는 정도 — 구면 ${eyeShrink('spherical', power, index)}% · ${DESIGN_LABEL[design]} ${eyeShrink(design, power, index)}% (시뮬레이션).`}
           />
         )

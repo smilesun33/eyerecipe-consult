@@ -141,7 +141,7 @@ export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
                   </span>
                   <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">시야 폭 {GRADE[gr].field}%</span>
                 </div>
-                <Stage aspect={16 / 11} maxVh={44}>
+                <Stage aspect={4 / 3} maxVh={42}>
                   <SceneCanvas src={asset(IMG)} render={render(gr)} version={`p-${gr}-${add}`} />
                 </Stage>
               </div>

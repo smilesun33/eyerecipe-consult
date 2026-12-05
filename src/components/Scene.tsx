@@ -201,7 +201,7 @@ export function SplitStage({
   after,
   beforeLabel,
   afterLabel,
-  aspect = 16 / 9,
+  aspect = 4 / 3,
   footnote,
   hint = '좌우로 밀어 비교하세요',
   badge,
@@ -283,7 +283,7 @@ export function SplitStage({
 }
 
 /** Full-bleed dark stage for single scenes (no split). */
-export function Stage({ children, aspect = 16 / 9, maxVh = 54, className = '' }: { children: React.ReactNode; aspect?: number; maxVh?: number; className?: string }) {
+export function Stage({ children, aspect = 4 / 3, maxVh = 54, className = '' }: { children: React.ReactNode; aspect?: number; maxVh?: number; className?: string }) {
   return (
     <div
       className={`media-stage w-full ${className}`}

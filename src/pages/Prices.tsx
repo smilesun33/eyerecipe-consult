@@ -373,7 +373,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
               1.50·1.56·1.60 여벌 재고 · 1.67·1.74 주문 가공(2~3일)
             </span>
             <span className="text-[11.5px] text-[var(--sub)] sm:ml-auto">
-              단초점 6 · 기능성 3 · 오피스 3 · 누진·변색 7
+              단초점 8 · 기능성 3 · 오피스 3 · 누진·오피스 5
             </span>
           </div>
           <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-[var(--warn-soft)] px-3.5 py-2.5 text-[11.5px] leading-snug text-[var(--warn)]">
