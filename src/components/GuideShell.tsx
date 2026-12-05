@@ -8,6 +8,7 @@ export function GuideShell({
   id,
   scene,
   controls,
+  extra,
   notes,
   facts,
   footnote,
@@ -18,6 +19,7 @@ export function GuideShell({
   id: string
   scene: React.ReactNode
   controls?: React.ReactNode
+  extra?: React.ReactNode
   notes: NoteCard[]
   facts?: { label: string; value: string }[]
   footnote?: string
@@ -61,6 +63,7 @@ export function GuideShell({
 
           <div className="mt-4">{scene}</div>
           {controls && <div className="mt-3 rounded-[16px] border border-[var(--line)] bg-white p-4 md:p-5">{controls}</div>}
+          {extra && <div className="mt-3">{extra}</div>}
           {footnote && <div className="mt-3 text-[11px] leading-relaxed text-[var(--sub-2)]">{footnote}</div>}
         </div>
 

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { applyLens, fitCover, lensBase, makeCanvas, tint } from '../lib/imaging'
-import { Slider } from '../ui'
+import { Icon, Slider } from '../ui'
 import { asset } from '../lib/asset'
 
 /**
@@ -10,25 +11,42 @@ import { asset } from '../lib/asset'
  *
  * 인물 사진 대신 브랜드 톤(피치 → 코랄 → 라일락 → 스카이)의 안경 제품 컷을 쓰고,
  * 같은 컷에서 렌즈 영역만 자외선 농도·컬러에 따라 물들입니다.
- * 25초 / 2분 / 8컬러 / 14% 는 니콘 렌즈웨어·Transitions Optical 공식 자료 기준입니다.
+ *
+ * GEN SPEED™(2분 이내 탈색) · GEN STYLE™(루비 추가, 8가지 컬러) · GEN SMART™(탈색 시 40% 더 빠른 시야 회복)와
+ * 기본 3색·스타일 5색, 투명→옅음→중간→진함 4단계 농도는 니콘 트랜지션스 공식 팔레트 이미지 기준입니다.
+ * 25초 착색 / 2분 탈색 / 14% 는 트랜지션스 오피셜 자료(그레이 폴리카보네이트·CR39, 23℃) 기준입니다.
  */
 
-type Color = 'gray' | 'brown' | 'graphite' | 'amber' | 'emerald' | 'sapphire' | 'amethyst' | 'ruby'
-type Tab = 'glasses' | 'scene'
+type Color = 'gray' | 'brown' | 'green' | 'amber' | 'purple' | 'emerald' | 'sapphire' | 'ruby'
+type Tab = 'glasses' | 'scene' | 'palette' | 'compare'
+type Compare = 'diagonal' | 'side'
 
-/** GEN S 공식 8컬러. 값은 렌즈를 통과한 빛의 채널별 감쇠(곱)입니다. */
-const COLORS: { key: Color; label: string; dot: string; mul: [number, number, number]; scene: [number, number, number]; isNew?: boolean }[] = [
-  { key: 'gray', label: '그레이', dot: '#4b5157', mul: [0.26, 0.27, 0.29], scene: [0.46, 0.47, 0.5] },
-  { key: 'brown', label: '브라운', dot: '#7a5636', mul: [0.33, 0.22, 0.13], scene: [0.52, 0.4, 0.26] },
-  { key: 'graphite', label: '그라파이트 그린', dot: '#3f4f47', mul: [0.22, 0.27, 0.23], scene: [0.4, 0.5, 0.44] },
-  { key: 'amber', label: '앰버', dot: '#a9761e', mul: [0.4, 0.26, 0.08], scene: [0.58, 0.44, 0.2] },
-  { key: 'emerald', label: '에메랄드', dot: '#1f6b50', mul: [0.1, 0.3, 0.22], scene: [0.28, 0.56, 0.44] },
-  { key: 'sapphire', label: '사파이어', dot: '#26478f', mul: [0.12, 0.2, 0.4], scene: [0.3, 0.42, 0.68] },
-  { key: 'amethyst', label: '아메시스트', dot: '#5b3a6e', mul: [0.26, 0.14, 0.33], scene: [0.48, 0.34, 0.62] },
-  { key: 'ruby', label: '루비', dot: '#8c1f3a', mul: [0.34, 0.1, 0.18], scene: [0.56, 0.28, 0.36], isNew: true },
+type ColorDef = {
+  key: Color
+  label: string
+  en: string
+  group: 'basic' | 'style'
+  dot: string
+  /** GEN S 공식 컬러. 값은 렌즈를 통과한 빛의 채널별 감쇠(곱)입니다. */
+  mul: [number, number, number]
+  scene: [number, number, number]
+  isNew?: boolean
+}
+
+const COLORS: ColorDef[] = [
+  { key: 'gray', label: '그레이', en: 'GREY', group: 'basic', dot: '#4b5157', mul: [0.26, 0.27, 0.29], scene: [0.46, 0.47, 0.5] },
+  { key: 'brown', label: '브라운', en: 'BROWN', group: 'basic', dot: '#6f4a2b', mul: [0.33, 0.22, 0.13], scene: [0.52, 0.4, 0.26] },
+  { key: 'green', label: '그린', en: 'GRAPHITE GREEN', group: 'basic', dot: '#46603f', mul: [0.24, 0.29, 0.22], scene: [0.42, 0.52, 0.4] },
+  { key: 'amber', label: '앰버', en: 'AMBER', group: 'style', dot: '#a9761e', mul: [0.4, 0.26, 0.08], scene: [0.58, 0.44, 0.2] },
+  { key: 'purple', label: '퍼플', en: 'AMETHYST', group: 'style', dot: '#6b4478', mul: [0.28, 0.15, 0.34], scene: [0.5, 0.34, 0.62] },
+  { key: 'emerald', label: '에메랄드', en: 'EMERALD', group: 'style', dot: '#245c47', mul: [0.1, 0.3, 0.22], scene: [0.28, 0.56, 0.44] },
+  { key: 'sapphire', label: '사파이어', en: 'SAPPHIRE', group: 'style', dot: '#2a4a86', mul: [0.12, 0.2, 0.4], scene: [0.3, 0.42, 0.68] },
+  { key: 'ruby', label: '루비', en: 'RUBY', group: 'style', dot: '#8b2b47', mul: [0.34, 0.1, 0.18], scene: [0.56, 0.28, 0.36], isNew: true },
 ]
 
-const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<Color, (typeof COLORS)[number]>
+const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<Color, ColorDef>
+const BASIC = COLORS.filter((c) => c.group === 'basic')
+const STYLE = COLORS.filter((c) => c.group === 'style')
 
 /** gen-s-frame.jpg 안의 두 렌즈 안쪽 (이미지 기준 비율) */
 const LENS_BOXES = [
@@ -36,27 +54,169 @@ const LENS_BOXES = [
   { x0: 0.5521, x1: 0.8477, y0: 0.3623, y1: 0.6943 },
 ]
 
+/** 투명 → 옅음 → 중간 → 진함. 단계가 곧 CAT 등급입니다. */
+const STEPS = [
+  { uv: 0, label: '투명', cat: 0 },
+  { uv: 25, label: '옅음', cat: 1 },
+  { uv: 55, label: '중간', cat: 2 },
+  { uv: 85, label: '진함', cat: 3 },
+]
+
 const PRESETS = [
   { uv: 0, label: '실내 · 투명', hint: 'UV 0%', icon: '🏠' },
-  { uv: 35, label: '흐린 날', hint: 'UV 35%', icon: '☁️' },
+  { uv: 55, label: '흐린 날', hint: 'UV 55%', icon: '☁️' },
   { uv: 85, label: '화창한 날', hint: 'UV 85%', icon: '☀️' },
 ]
 
-const CAT_OF = (uv: number) => (uv === 0 ? 0 : uv < 20 ? 1 : uv < 60 ? 2 : 3)
+const CAT_OF = (uv: number) => (uv === 0 ? 0 : uv < 40 ? 1 : uv < 70 ? 2 : 3)
 const TRANS_OF: Record<number, string> = { 0: '약 90%', 1: '약 60%', 2: '약 30%', 3: '약 14%' }
 
 /** 자외선 → 착색 강도. CAT3(14%)까지 회차가 고르게 오도록 완만한 곡선을 씁니다. */
 const strengthOf = (uv: number) => Math.pow(Math.max(0, Math.min(1, uv / 85)), 0.75)
 
+/** 스와치 색조 — 공식 팔레트처럼 왼쪽 위에 하이라이트가 있는 유리 알갱이로 그립니다. */
+const rgba = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`
+}
+
+function swatchStyle(hex: string, level: number, on = false): CSSProperties {
+  const a = [0.1, 0.46, 0.74, 1][level] ?? 1
+  const hi = 0.94 - level * 0.2
+  return {
+    background: `radial-gradient(circle at 33% 26%, rgba(255,255,255,${hi}) 0%, ${rgba(hex, a * 0.42)} 46%, ${rgba(hex, a)} 100%)`,
+    border: '1px solid rgba(16,20,28,0.16)',
+    boxShadow: on
+      ? '0 0 0 1.5px #fff, 0 0 0 3.5px var(--brand), inset 0 -1px 3px rgba(0,0,0,.24)'
+      : 'inset 0 -1px 3px rgba(0,0,0,.22), 0 1px 2px rgba(16,20,28,.14)',
+  }
+}
+
+/** GEN S의 세 가지 기술 — 공식 이미지의 민트·블루·마젠타 톤을 그대로 씁니다. */
+const TECH = [
+  { tag: 'GEN SPEED™', color: '#0d7a6b', body: '2분 이내 탈색되는 초고속 기술' },
+  { tag: 'GEN STYLE™', color: '#1b3fa6', body: '루비 색상 추가로 완성된 8가지 다채로운 컬러' },
+  { tag: 'GEN SMART™', color: '#b0206a', body: '탈색 시 40% 더 빠른 시야 회복으로 높아진 대비감' },
+]
+
+/** 브로슈어의 '적용 가능 제품' 안내 */
+const PRODUCTS = [
+  { brand: '바리락스', list: ['바리락스 X 시리즈'] },
+  { brand: '니콘', list: ['씨맥스 얼티밋', '씨맥스 마스터', '씨맥스 INF', 'NL 뷰핏', 'NL3 SP', 'NL SP'] },
+]
+
+/** 대각선 분할선이 기우는 폭(가로 %). */
+const DIAG = 22
+
+/* ------------------- 나에게 맞는 트랜지션스 3종 비교 (브로슈어) ------------------- */
+
+type LensFill = { text: string; o: number }
+type CompareProduct = {
+  key: string
+  name: string
+  accent?: boolean
+  feature: string
+  indoor: LensFill
+  outdoor: LensFill
+  colors: string
+  polar: 'O' | 'X'
+  fade: number
+}
+
+const COMPARE_PRODUCTS: CompareProduct[] = [
+  {
+    key: 'gens',
+    name: 'Transitions GEN S',
+    accent: true,
+    feature: '가장 빠른 변색 & 탈색 속도',
+    indoor: { text: '완전 투명', o: 0.05 },
+    outdoor: { text: '어두운 색상', o: 0.88 },
+    colors: '기본컬러 · 스타일컬러',
+    polar: 'X',
+    fade: 5,
+  },
+  {
+    key: 'xtractive',
+    name: 'Transitions XTRACTIVE',
+    feature: '가장 어둡게 변색',
+    indoor: { text: '투명 & 약간의 변색', o: 0.24 },
+    outdoor: { text: '매우 어두운 색상', o: 1 },
+    colors: '기본컬러 · 스타일미러',
+    polar: 'X',
+    fade: 3,
+  },
+  {
+    key: 'polar',
+    name: 'XTRACTIVE POLARIZED',
+    feature: '반사 차단으로 눈부심 감소와 대비 향상',
+    indoor: { text: '투명 & 약간의 변색', o: 0.24 },
+    outdoor: { text: '매우 어두운 색상', o: 1 },
+    colors: '그레이',
+    polar: 'O',
+    fade: 2,
+  },
+]
+
+const COMPARE_ROWS = [
+  { key: 'feature', label: '특징' },
+  { key: 'indoor', label: '실내 렌즈 색상' },
+  { key: 'outdoor', label: '실외 렌즈 색상' },
+  { key: 'colors', label: '컬러' },
+  { key: 'uv', label: '자외선 차단율' },
+  { key: 'polar', label: '편광 기능' },
+  { key: 'fade', label: '탈색 속도' },
+] as const
+
+/** 스타일 미러 — XTRACTIVE 전용 컬러차트 */
+const MIRRORS = [
+  {
+    base: '그레이 변색',
+    items: [
+      { label: '블루', c: ['#2f5fc4', '#9dc0f2'] },
+      { label: '포레스트 그린', c: ['#2c6349', '#8fc29b'] },
+    ],
+  },
+  {
+    base: '브라운 변색',
+    items: [
+      { label: '바이올렛', c: ['#6b45c4', '#c8a6ec'] },
+      { label: '골드핑크', c: ['#c98a3e', '#f2c2cf'] },
+      { label: '실버', c: ['#8d97a3', '#e8eef4'] },
+      { label: '브론즈', c: ['#8a5426', '#d9a877'] },
+    ],
+  },
+]
+
 export default function PhotoGuide({ go }: { go: (p: string) => void }) {
   const [uv, setUv] = useState(85)
   const [color, setColor] = useState<Color>('gray')
   const [tab, setTab] = useState<Tab>('glasses')
+  const [compare, setCompare] = useState<Compare>('diagonal')
+  const [split, setSplit] = useState(58)
+  const [touched, setTouched] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
+  const dragging = useRef(false)
+
+  /* 대각선 분할선을 좌우로 끌어 투명/착색 비율을 바꿉니다. */
+  const moveSplit = (clientX: number) => {
+    const el = stage.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    if (r.width < 10) return
+    const p = ((clientX - r.left) / r.width) * 100
+    setSplit(Math.max(18, Math.min(88, p)))
+    setTouched(true)
+  }
 
   const cat = CAT_OF(uv)
   const strength = strengthOf(uv)
   const c = BY_KEY[color]
   const darkness = strength
+
+  const pick = (key: Color, step?: number) => {
+    setColor(key)
+    if (step !== undefined) setUv(STEPS[step].uv)
+  }
 
   /* ------------------------- 같은 안경, 렌즈만 물드는 모습 ------------------------- */
   const glassesRender = (mul: [number, number, number], amount: number) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
@@ -146,8 +306,223 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
 
   const afterLabel = uv === 0 ? '실내 · 투명' : `UV ${uv}% · ${c.label}`
 
-  const scene = tab === 'glasses' ? (
-    <div className="grid gap-2 sm:grid-cols-2">
+  /* ------------------------------- 컬러 팔레트 ------------------------------- */
+  const colorCard = (cc: ColorDef, on: boolean) => (
+    <div
+      key={cc.key}
+      className={`rounded-[12px] border p-2 transition-colors ${
+        on ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line)] bg-[var(--card-2)]'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-1 px-0.5">
+        <button
+          onClick={() => pick(cc.key)}
+          className="focus-ring rounded text-left text-[12px] font-extrabold leading-tight text-[var(--ink)]"
+          aria-pressed={on}
+        >
+          {cc.label}
+        </button>
+        {cc.isNew && <span className="shrink-0 rounded-full bg-[#ffe9ef] px-1.5 py-[1px] text-[8.5px] font-extrabold text-[#b23b5b]">NEW</span>}
+      </div>
+      <div className="mt-[3px] px-0.5 text-[8px] font-bold tracking-[0.08em] text-[var(--sub-2)]">{cc.en}</div>
+      <div className="mt-1.5 flex items-center justify-between gap-[3px]">
+        {STEPS.map((s, i) => {
+          const sel = on && cat === i
+          return (
+            <button
+              key={s.label}
+              onClick={() => pick(cc.key, i)}
+              aria-label={`${cc.label} ${s.label}`}
+              aria-pressed={sel}
+              title={`${cc.label} · ${s.label}`}
+              className="focus-ring relative aspect-square flex-1 rounded-full"
+              style={swatchStyle(cc.dot, i, sel)}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  const palette = (
+    <div className="overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--line)] px-3.5 py-3 sm:px-4">
+        <div className="min-w-0">
+          <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">TRANSITIONS GEN S</div>
+          <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">Gen S의 다채로운 컬러 팔레트</div>
+        </div>
+        <div className="flex items-center gap-1.5 text-[10px] font-bold text-[var(--sub-2)]">
+          <span>투명</span>
+          <span className="flex items-center gap-[3px]">
+            {STEPS.map((s, i) => (
+              <span key={s.label} className="h-3 w-3 rounded-full" style={swatchStyle('#6b7280', i)} />
+            ))}
+          </span>
+          <span>진함</span>
+        </div>
+      </div>
+
+      <div className="p-3 sm:p-4">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[#eef1f5] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--sub)]">기본 컬러</span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+          <span className="text-[10px] font-semibold text-[var(--sub-2)]">매일 쓰기 좋은 3색</span>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2">{BASIC.map((cc) => colorCard(cc, color === cc.key))}</div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <span className="rounded-full bg-[#eef1f5] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--sub)]">스타일 컬러</span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+          <span className="text-[10px] font-semibold text-[var(--sub-2)]">루비가 새로 합류한 5색</span>
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5">
+          {STYLE.map((cc) => colorCard(cc, color === cc.key))}
+        </div>
+
+        <div className="mt-4 flex items-center gap-2">
+          <span className="rounded-full bg-[#eef1f5] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--sub)]">스타일 미러</span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+          <span className="text-[10px] font-semibold text-[var(--sub-2)]">XTRACTIVE 전용 6색</span>
+        </div>
+        <div className="mt-2 grid gap-1.5 sm:grid-cols-2 sm:gap-2">
+          {MIRRORS.map((g) => (
+            <div key={g.base} className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+              <div className="text-[9.5px] font-extrabold tracking-[0.04em] text-[var(--sub-2)]">스타일 미러 · {g.base}</div>
+              <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5">
+                {g.items.map((it) => (
+                  <div key={it.label} className="flex items-center gap-1.5">
+                    <span
+                      className="h-[20px] w-[32px] shrink-0 rounded-[6px]"
+                      style={{
+                        background: `linear-gradient(145deg, ${it.c[0]} 0%, ${it.c[1]} 46%, ${it.c[0]} 100%)`,
+                        boxShadow: 'inset 0 1px 3px rgba(255,255,255,.55), 0 1px 2px rgba(16,20,28,.18)',
+                      }}
+                    />
+                    <span className="text-[10.5px] font-bold text-[var(--sub)]">{it.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+          <span>* 기존 컬러들도 색감이 개선되었습니다.</span>
+          <span className="font-semibold text-[var(--sub)]">알갱이를 탭하면 그 색·농도로 바로 바뀝니다.</span>
+        </div>
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--card-2)] px-3 py-2">
+          <div className="flex items-center gap-2 text-[11.5px] font-semibold text-[var(--sub)]">
+            <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={swatchStyle(c.dot, cat)} />
+            <span>
+              <b className="text-[var(--ink)]">{c.label}</b> · {STEPS[cat].label} · UV {uv}% · 투과율 {TRANS_OF[cat]}
+            </span>
+          </div>
+          <button
+            onClick={() => setTab('glasses')}
+            className="focus-ring flex items-center gap-1 rounded-full bg-[var(--ink)] px-3 py-1.5 text-[11px] font-extrabold text-white"
+          >
+            안경에 적용된 모습 <Icon name="right" size={12} />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+
+  /* -------------------------------- 기술 3종 -------------------------------- */
+  const techStrip = (
+    <div className="mt-2 grid gap-px overflow-hidden rounded-[14px] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-3">
+      {TECH.map((t) => (
+        <div key={t.tag} className="bg-white px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full"
+              style={{ background: rgba(t.color, 0.12), color: t.color }}
+            >
+              <Icon name="check" size={10} strokeWidth={3} />
+            </span>
+            <span className="text-[11px] font-extrabold tracking-[0.01em]" style={{ color: t.color }}>
+              {t.tag}
+            </span>
+          </div>
+          <p className="mt-1 text-[11.5px] leading-[1.5] text-[var(--sub)]">{t.body}</p>
+        </div>
+      ))}
+    </div>
+  )
+
+  const glassesView = (
+    <div className="grid gap-2">
+      {compare === 'diagonal' ? (
+        <div
+          ref={stage}
+          className="media-stage focus-ring w-full select-none"
+          style={{ aspectRatio: '4 / 3', cursor: 'ew-resize', touchAction: 'pan-y', boxShadow: '0 18px 50px -30px rgba(10,13,18,.55)' }}
+          role="slider"
+          tabIndex={0}
+          aria-label="렌즈 착색 전후 비교"
+          aria-valuemin={18}
+          aria-valuemax={88}
+          aria-valuenow={Math.round(split)}
+          onPointerDown={(e) => {
+            dragging.current = true
+            e.currentTarget.setPointerCapture(e.pointerId)
+            moveSplit(e.clientX)
+          }}
+          onPointerMove={(e) => {
+            if (!dragging.current) return
+            moveSplit(e.clientX)
+          }}
+          onPointerUp={() => {
+            dragging.current = false
+          }}
+          onPointerCancel={() => {
+            dragging.current = false
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') {
+              setSplit((s) => Math.max(18, s - 4))
+              setTouched(true)
+            }
+            if (e.key === 'ArrowRight') {
+              setSplit((s) => Math.min(88, s + 4))
+              setTouched(true)
+            }
+          }}
+        >
+          {/* 왼쪽(아래) = 투명, 오른쪽(위) = 선택한 컬러·농도 */}
+          <div className="media-layer">
+            <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="clear" />
+          </div>
+          <div
+            className="media-layer"
+            style={{ clipPath: `polygon(${split}% 0%, 100% 0%, 100% 100%, ${split - DIAG}% 100%)` }}
+          >
+            <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />
+          </div>
+          <svg className="pointer-events-none absolute inset-0 z-[4] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1={split} y1={0} x2={split - DIAG} y2={100} stroke="rgba(255,255,255,0.92)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          </svg>
+          <div
+            className="pointer-events-none absolute z-[4] grid h-[38px] w-[38px] place-items-center rounded-full bg-white text-[var(--ink)]"
+            style={{ left: `${split - DIAG / 2}%`, top: '50%', transform: 'translate(-50%,-50%)', boxShadow: '0 2px 6px rgba(0,0,0,.25), 0 10px 24px -10px rgba(0,0,0,.6)' }}
+          >
+            <Icon name="drag" size={19} strokeWidth={1.9} />
+          </div>
+          <span className="media-tag" style={{ left: 12 }}>
+            투명 · UV 0%
+          </span>
+          <span className="media-tag" style={{ right: 12 }}>
+            {uv === 0 ? '같은 렌즈' : `${c.label} · CAT ${cat} · UV ${uv}%`}
+          </span>
+          {!touched && (
+            <span className="pointer-events-none absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 rounded-full bg-black/55 px-3.5 py-1.5 text-[11.5px] font-bold text-white/95 backdrop-blur">
+              대각선을 좌우로 밀어 비교하세요
+            </span>
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-2 sm:grid-cols-2">
       {[
         {
           node: <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(c.mul, 0)} version="clear" />,
@@ -175,14 +550,26 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           </span>
         </div>
       ))}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:col-span-2">
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="rounded-full bg-[#f0f2f6] px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.02em] text-[var(--sub)]">NIKON LENSWEAR</span>
         <span className="text-[11.5px] leading-relaxed text-[var(--sub-2)]">
-          같은 안경·같은 조명에서 렌즈만 자외선에 반응합니다. 온도가 낮을수록 짙게, 높을수록 옅게 변합니다.
+          같은 안경·같은 조명에서 렌즈만 자외선에 반응합니다.
         </span>
+        <div className="ml-auto flex items-center gap-1">
+          <button onClick={() => setCompare('diagonal')} data-on={compare === 'diagonal'} className="chip focus-ring" aria-pressed={compare === 'diagonal'}>
+            <Icon name="drag" size={12} /> 대각선 비교
+          </button>
+          <button onClick={() => setCompare('side')} data-on={compare === 'side'} className="chip focus-ring" aria-pressed={compare === 'side'}>
+            나란히
+          </button>
+        </div>
       </div>
     </div>
-  ) : (
+  )
+
+  const sceneView = (
     <SplitStage
       before={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender([1, 1, 1])} version="clear" />}
       after={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender(c.scene)} version={`${uv}-${color}`} />}
@@ -190,6 +577,157 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       afterLabel={afterLabel}
       footnote="같은 장면을 변색 렌즈로 봤을 때의 밝기·대비·색 변화입니다. 차 안에서는 유리 때문에 착색이 약합니다."
     />
+  )
+
+  /* ------------------------ 트랜지션스 3종 선택 가이드 ------------------------ */
+  const lensGlyph = (o: number) => (
+    <svg width="44" height="18" viewBox="0 0 44 18" aria-hidden="true" className="shrink-0">
+      <rect x="1" y="1.6" width="17" height="14.8" rx="6.6" fill="#23262c" fillOpacity={o} stroke="#3d434b" strokeWidth="1.2" />
+      <rect x="26" y="1.6" width="17" height="14.8" rx="6.6" fill="#23262c" fillOpacity={o} stroke="#3d434b" strokeWidth="1.2" />
+      <path d="M18 7.2h8" stroke="#3d434b" strokeWidth="1.2" />
+    </svg>
+  )
+
+  const rate = (n: number) => (
+    <span className="inline-flex items-center gap-[3px]" aria-label={`탈색 속도 ${n} / 5`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className="h-[9px] w-[9px] rounded-full" style={{ background: i < n ? 'var(--brand)' : '#dfe3e8' }} />
+      ))}
+    </span>
+  )
+
+  const cellOf = (p: CompareProduct, key: (typeof COMPARE_ROWS)[number]['key'], inline = false) => {
+    if (key === 'feature') return <span className="text-[11px] font-bold leading-[1.45] text-[var(--ink-2)]">{p.feature}</span>
+    if (key === 'indoor' || key === 'outdoor') {
+      const v = key === 'indoor' ? p.indoor : p.outdoor
+      return (
+        <span className={inline ? 'flex items-center gap-1.5' : 'flex flex-col items-center gap-1'}>
+          {lensGlyph(v.o)}
+          <span className="text-[10.5px] font-semibold leading-[1.35] text-[var(--sub)]">{v.text}</span>
+        </span>
+      )
+    }
+    if (key === 'colors') return <span className="text-[10.5px] font-semibold leading-[1.4] text-[var(--sub)]">{p.colors}</span>
+    if (key === 'uv') return <span className="mono text-[11.5px] font-extrabold text-[var(--ink)]">100%</span>
+    if (key === 'polar')
+      return (
+        <span className={`text-[13px] font-extrabold ${p.polar === 'O' ? 'text-[var(--brand)]' : 'text-[var(--sub-2)]'}`}>{p.polar}</span>
+      )
+    return rate(p.fade)
+  }
+
+  const compareView = (
+    <div className="overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+      <div className="border-b border-[var(--line)] px-3.5 py-3 sm:px-4">
+        <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">TRANSITIONS LINEUP</div>
+        <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">나에게 딱! 맞는 트랜지션스 선택 가이드</div>
+      </div>
+
+      {/* 태블릿·데스크톱 — 비교 표 */}
+      <div className="hidden sm:block">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-[#fafbfc]">
+              <th className="w-[90px] px-2 py-2.5 text-left text-[10px] font-extrabold tracking-tight text-[var(--sub-2)]">항목</th>
+              {COMPARE_PRODUCTS.map((p) => (
+                <th key={p.key} className="px-2 py-2.5 text-center align-bottom text-[11px] font-extrabold leading-tight tracking-tight">
+                  <span className={p.accent ? 'text-[var(--brand-ink)]' : 'text-[var(--ink)]'}>{p.name}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE_ROWS.map((r) => (
+              <tr key={r.key} className="border-t border-[var(--line)]">
+                <th scope="row" className="bg-[#fafbfc] px-2 py-2.5 text-left text-[10.5px] font-extrabold leading-[1.3] text-[var(--sub)]">
+                  {r.label}
+                </th>
+                {COMPARE_PRODUCTS.map((p) => (
+                  <td key={p.key} className="px-2 py-2.5 text-center align-middle">
+                    {cellOf(p, r.key)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 모바일 — 제품별 카드 */}
+      <div className="grid gap-2 p-2.5 sm:hidden">
+        {COMPARE_PRODUCTS.map((p) => (
+          <div
+            key={p.key}
+            className={`rounded-[12px] border p-2.5 ${p.accent ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line)] bg-[var(--card-2)]'}`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-extrabold">{p.name}</span>
+            </div>
+            <div className="mt-1.5 grid gap-1">
+              {COMPARE_ROWS.map((r) => (
+                <div key={r.key} className="flex items-start gap-2">
+                  <span className="w-[76px] shrink-0 text-[9.5px] font-bold leading-[1.5] text-[var(--sub-2)]">{r.label}</span>
+                  <span className="flex-1 text-left text-[10.5px] font-semibold leading-[1.5] text-[var(--sub)]">
+                    {cellOf(p, r.key, true)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-[var(--line)] px-3.5 py-2.5 text-[10.5px] leading-relaxed text-[var(--sub-2)] sm:px-4">
+        탈색 속도는 5단계 중 상대 속도입니다. 편광(POLARIZED)은 수면·노면의 반사광을 걸러 운전과 물놀이에서 유리합니다.
+      </div>
+    </div>
+  )
+
+  /* ---------------------------- 적용 가능 제품 ---------------------------- */
+  const products = (
+    <div className="mt-2 rounded-[14px] border border-[var(--line)] bg-white px-3 py-2.5 sm:px-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="tag tag-gray">적용 가능 제품</span>
+        <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">트랜지션스 변색렌즈를 넣을 수 있는 디자인</span>
+      </div>
+      <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+        {PRODUCTS.map((p) => (
+          <div key={p.brand} className="flex items-start gap-2 rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+            <span className="w-[42px] shrink-0 pt-[1px] text-[10.5px] font-extrabold text-[var(--sub-2)]">{p.brand}</span>
+            <span className="text-[11.5px] font-semibold leading-[1.55] text-[var(--sub)]">{p.list.join(' · ')}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
+  const scene = <div>{tab === 'glasses' ? glassesView : tab === 'scene' ? sceneView : tab === 'palette' ? palette : compareView}</div>
+
+  const extra = (
+    <div>
+      {techStrip}
+      {products}
+    </div>
+  )
+
+  /* -------------------------------- 컨트롤 -------------------------------- */
+  const chipRow = (label: string, list: ColorDef[]) => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <span className="w-[34px] shrink-0 text-[10.5px] font-extrabold tracking-tight text-[var(--sub-2)]">{label}</span>
+      {list.map((cc) => (
+        <button
+          key={cc.key}
+          onClick={() => pick(cc.key)}
+          data-on={color === cc.key}
+          className="chip focus-ring"
+          aria-pressed={color === cc.key}
+        >
+          <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/10" style={{ background: cc.dot }} />
+          {cc.label}
+          {cc.isNew && <span className="rounded-full bg-[#ffe9ef] px-1.5 py-0.5 text-[9px] font-extrabold text-[#b23b5b]">NEW</span>}
+        </button>
+      ))}
+    </div>
   )
 
   const controls = (
@@ -202,6 +740,12 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           <button role="tab" aria-selected={tab === 'scene'} data-on={tab === 'scene'} className="seg-btn focus-ring" onClick={() => setTab('scene')}>
             보이는 풍경
           </button>
+          <button role="tab" aria-selected={tab === 'palette'} data-on={tab === 'palette'} className="seg-btn focus-ring" onClick={() => setTab('palette')}>
+            컬러 팔레트
+          </button>
+          <button role="tab" aria-selected={tab === 'compare'} data-on={tab === 'compare'} className="seg-btn focus-ring" onClick={() => setTab('compare')}>
+            제품 비교
+          </button>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--sub-2)]">
           <span className="mono rounded-full bg-[#eef4ff] px-2 py-1 text-[10.5px] font-extrabold text-[var(--brand-ink)]">25초</span>
@@ -213,27 +757,44 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
 
       <div>
         <div className="mb-1.5 flex items-center gap-2 text-[12px] font-bold text-[var(--sub)]">
-          컬러 <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">GEN S 8가지</span>
+          컬러 <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">GEN S 8가지 · 기본 3 + 스타일 5</span>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {COLORS.map((cc) => (
-            <button
-              key={cc.key}
-              onClick={() => setColor(cc.key)}
-              data-on={color === cc.key}
-              className="chip focus-ring"
-              aria-pressed={color === cc.key}
-            >
-              <span className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/10" style={{ background: cc.dot }} />
-              {cc.label}
-              {cc.isNew && <span className="rounded-full bg-[#ffe9ef] px-1.5 py-0.5 text-[9px] font-extrabold text-[#b23b5b]">NEW</span>}
-            </button>
-          ))}
+        <div className="grid gap-1.5">
+          {chipRow('기본', BASIC)}
+          {chipRow('스타일', STYLE)}
         </div>
       </div>
 
       <div>
-        <div className="mb-1.5 text-[12px] font-bold text-[var(--sub)]">오늘 자외선은?</div>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span className="text-[12px] font-bold text-[var(--sub)]">농도 4단계</span>
+          <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">투명 → 옅음 → 중간 → 진함</span>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5">
+          {STEPS.map((s, i) => {
+            const on = cat === i
+            return (
+              <button
+                key={s.label}
+                onClick={() => setUv(s.uv)}
+                aria-pressed={on}
+                className={`focus-ring flex flex-col items-center gap-1 rounded-[10px] border px-1 py-2 transition-colors ${
+                  on ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line-2)] bg-white hover:border-[var(--line-2)]'
+                }`}
+              >
+                <span className="h-[22px] w-[22px] rounded-full" style={swatchStyle(c.dot, i)} />
+                <span className={`text-[11.5px] font-extrabold ${on ? 'text-[var(--brand-ink)]' : 'text-[var(--sub)]'}`}>{s.label}</span>
+                <span className="mono text-[9.5px] font-semibold text-[var(--sub-2)]">
+                  CAT {s.cat} · {TRANS_OF[s.cat]}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="rounded-[12px] border border-[var(--line)] bg-[var(--card-2)] p-2.5">
+        <div className="mb-1.5 text-[11px] font-bold text-[var(--sub-2)]">오늘 자외선은?</div>
         <div className="grid grid-cols-3 gap-2">
           {PRESETS.map((p) => {
             const on = uv === p.uv
@@ -242,30 +803,31 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
                 key={p.uv}
                 onClick={() => setUv(p.uv)}
                 data-on={on}
-                className={`focus-ring flex flex-col items-center justify-center gap-0.5 rounded-[12px] border px-2 py-3 transition-colors ${
-                  on ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-ink)]' : 'border-[var(--line-2)] bg-white text-[var(--sub)] hover:text-[var(--ink)]'
+                className={`focus-ring flex flex-col items-center justify-center gap-0.5 rounded-[10px] border px-2 py-2.5 transition-colors ${
+                  on ? 'border-[var(--brand)] bg-white text-[var(--brand-ink)]' : 'border-[var(--line-2)] bg-white text-[var(--sub)] hover:text-[var(--ink)]'
                 }`}
               >
-                <span className="text-[16px] leading-none">{p.icon}</span>
-                <span className="mt-1 text-[12.5px] font-extrabold">{p.label}</span>
-                <span className="mono text-[10.5px] font-semibold">{p.hint}</span>
+                <span className="text-[15px] leading-none">{p.icon}</span>
+                <span className="mt-1 text-[12px] font-extrabold">{p.label}</span>
+                <span className="mono text-[10px] font-semibold">{p.hint}</span>
               </button>
             )
           })}
         </div>
+        <div className="mt-3">
+          <Slider
+            label="자외선 강도 (직접 조절)"
+            display={`UV ${uv}%`}
+            min={0}
+            max={85}
+            value={uv}
+            onChange={setUv}
+            minLabel="실내 0%"
+            maxLabel="맑은 한낮 85%"
+            brandTrack
+          />
+        </div>
       </div>
-
-      <Slider
-        label="자외선 강도 (직접 조절)"
-        display={`UV ${uv}%`}
-        min={0}
-        max={85}
-        value={uv}
-        onChange={setUv}
-        minLabel="실내 0%"
-        maxLabel="맑은 한낮 85%"
-        brandTrack
-      />
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-[10px] bg-[#fafbfc] px-3 py-2 text-[11.5px] font-semibold text-[var(--sub)]">
         <span>
@@ -288,6 +850,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       go={go}
       scene={scene}
       controls={controls}
+      extra={extra}
       facts={[
         { label: '착색', value: `CAT ${cat}` },
         { label: '투과율', value: TRANS_OF[cat].replace('약 ', '') },
@@ -295,17 +858,17 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       ]}
       notes={[
         {
-          title: '25초면 선글라스, 2분이면 투명',
+          title: 'GEN SPEED™ · 2분이면 투명',
           body: '자외선을 받으면 25초 만에 CAT 3(선글라스 수준)까지 짙어지고, 실내로 들어오면 2분 이내에 투명으로 돌아옵니다. 온도가 낮을수록 짙게, 높을수록 옅게 변합니다.',
           tone: 'brand',
         },
         {
-          title: '8가지 컬러',
-          body: '그레이·브라운·그라파이트 그린·앰버·에메랄드·사파이어·아메시스트, 그리고 새로 추가된 루비까지 8색. 진한 상태에서도 색이 탁해지지 않습니다.',
+          title: 'GEN STYLE™ · 8가지 컬러',
+          body: '기본 컬러는 그레이·브라운·그린, 스타일 컬러는 앰버·퍼플·에메랄드·사파이어, 그리고 새로 추가된 루비까지 8색. 투명부터 진한 상태까지 색이 탁해지지 않고 단계마다 같은 톤을 지킵니다.',
         },
         {
-          title: '빛 차단까지',
-          body: 'UVA·UVB를 100% 막고, 바이올렛 블루라이트를 실내에서 최대 32%, 야외에서 최대 85% 걸러냅니다.',
+          title: 'GEN SMART™ · 대비감',
+          body: '밝은 곳에서 어두운 곳으로 옮겨 갈 때, 탈색 중 시야 회복이 이전 세대보다 40% 빠르고 대비감이 약 39.5% 좋아졌습니다. 그만큼 눈부심 뒤에 사물이 빨리 또렷해집니다.',
         },
         {
           title: '차 안에서는',
@@ -313,7 +876,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
-      footnote="사양: 니콘 렌즈웨어·Transitions Optical 공식 자료(2025). 25초·2분·14%는 그레이 폴리카보네이트/CR39 기준이며 온도·도수·재질에 따라 달라집니다. 니콘 NL·내추럴·프레지오·시맥스 등에 적용됩니다."
+      footnote="사양: 니콘 렌즈웨어·Transitions Optical 공식 자료(2025~2026). GEN S는 UVA·UVB를 100% 막고 바이올렛 블루라이트를 실내 최대 32%, 야외 최대 85% 걸러냅니다. 25초 착색·2분 이내 탈색·투과율은 그레이 폴리카보네이트/CR39, 23℃ 기준이며 온도·도수·재질·컬러에 따라 달라집니다. 니콘 NL·내추럴·프레지오·시맥스 등에 적용됩니다."
       priceHref="#/prices?kind=function"
       priceLabel="변색 렌즈 가격"
     />

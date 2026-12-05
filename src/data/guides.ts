@@ -38,10 +38,10 @@ export const GUIDES: Guide[] = [
     no: '03',
     brand: '니콘 · 트랜지션스 GEN S',
     title: '변색렌즈',
-    lead: '25초면 선글라스만큼 짙어지고, 실내에서는 2분 이내 투명으로 돌아옵니다.',
+    lead: '한낮에는 선글라스만큼 짙어지고, 실내에서는 2분 이내 투명으로. 기본 3색·스타일 5색을 4단계 농도로 함께 봅니다.',
     scene: '한낮의 거리',
     image: 'images/sunny-street.jpg',
-    chips: ['25초 변색', '8가지 컬러', '2분 복귀'],
+    chips: ['2분 내 투명', '8가지 컬러', '루비 NEW'],
     priceQuery: { brand: 'zeiss', kind: 'function' },
   },
   {
