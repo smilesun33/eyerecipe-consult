@@ -7,7 +7,7 @@ import { Slider, Seg } from '../ui'
 import { asset } from '../lib/asset'
 
 type Design = 'spherical' | 'aspheric' | 'double'
-type Tab = 'edge' | 'eye' | 'thick'
+type Tab = 'edge' | 'eye' | 'thick' | 'triple'
 
 const DESIGN_LABEL: Record<Design, string> = { spherical: '구면', aspheric: '비구면', double: '양면비구면' }
 const K: Record<Design, number> = { spherical: 0.34, aspheric: 0.19, double: 0.09 }
@@ -91,6 +91,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
             { value: 'edge', label: '주변부 왜곡' },
             { value: 'eye', label: '눈 크기' },
             { value: 'thick', label: '두께' },
+            { value: 'triple', label: '3단 비교' },
           ]}
         />
         <Seg
@@ -116,7 +117,30 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
       id="surface"
       go={go}
       scene={
-        tab === 'thick' ? (
+        tab === 'triple' ? (
+          <div className="grid gap-2 sm:grid-cols-3">
+            {(['spherical', 'aspheric', 'double'] as Design[]).map((d, i) => (
+              <div key={d} className="relative overflow-hidden rounded-[14px] bg-[var(--media)]" style={{ aspectRatio: '4 / 3' }}>
+                <SceneCanvas src={asset('images/lines.jpg')} render={edgeRender(d)} version={`tri-${d}-${power}`} />
+                <span className="media-tag" style={{ left: 10 }}>
+                  {DESIGN_LABEL[d]}
+                </span>
+                <span
+                  className="absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold"
+                  style={{
+                    background: i === 2 ? 'rgba(255,255,255,.94)' : 'rgba(10,13,18,.55)',
+                    color: i === 2 ? '#14161a' : '#fff',
+                  }}
+                >
+                  왜곡 {['큼', '보통', '적음'][i]}
+                </span>
+              </div>
+            ))}
+            <p className="text-[11px] leading-relaxed text-[var(--sub-2)] sm:col-span-3">
+              같은 장면·같은 도수에서 앞면만 다듬은 비구면, 앞뒤를 모두 다듬은 양면비구면 순으로 주변부 수직선이 덜 휩니다(시뮬레이션).
+            </p>
+          </div>
+        ) : tab === 'thick' ? (
           <div className="rounded-[16px] bg-[#0f1319] p-4 md:p-6">
             <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-white/60">
               <span>렌즈 단면 (가로 68mm 기준)</span>
@@ -181,6 +205,38 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
         )
       }
       controls={controls}
+      extra={
+        <div className="rounded-[16px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">DOUBLE ASPHERIC</div>
+              <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">더 얇고, 더 가벼운 렌즈</div>
+            </div>
+            <span className="tag tag-blue">두께 −16% · 무게 −11%</span>
+          </div>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            전면 비구면·후면 아토릭 설계로 일반 렌즈보다 16% 더 얇고 11% 더 가볍습니다. 고도근시에서 눈이 작아 보이고 얼굴 윤곽이 꺾이는 현상이 줄고, 주변부 수직선 왜곡과 수차가 줄어 장시간 착용에도 피로가 낮습니다.
+          </p>
+          <div className="mt-2.5 grid gap-1.5">
+            {([
+              ['일반 구면', 6.8, '#c3cad3'],
+              ['일반 비구면', 6.7, '#b9c2cc'],
+              ['양면 비구면', 5.7, '#1f4e8c'],
+            ] as [string, number, string][]).map(([label, mm, color]) => (
+              <div key={label} className="flex items-center gap-2">
+                <span className="w-[70px] shrink-0 text-[10.5px] font-extrabold text-[var(--sub)]">{label}</span>
+                <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eef1f5]">
+                  <span className="block h-full rounded-full" style={{ width: `${(mm / 6.8) * 100}%`, background: color }} />
+                </span>
+                <span className="mono w-[46px] text-right text-[11px] font-extrabold text-[var(--ink)]">{mm.toFixed(1)}mm</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+            카탈로그 대표 예시(같은 도수·재질) 가장자리 두께 6.8 → 6.7 → 5.7mm. 실제 두께는 도수·굴절률·렌즈 지름에 따라 달라집니다.
+          </p>
+        </div>
+      }
       facts={[
         { label: '가장자리 두께', value: `${edge.toFixed(1)}mm` },
         { label: '눈 축소', value: `${eyeShrink(design, power, index)}%` },
@@ -194,7 +250,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
         },
         {
           title: '숫자로 보면',
-          body: `-6.00D 기준 가장자리 두께가 구면 약 ${edgeSphere.toFixed(1)}mm에서 ${DESIGN_LABEL[design]} ${edge.toFixed(1)}mm로 줄어듭니다. 니콘 마이옵시는 같은 도수의 구면 렌즈보다 가장자리가 최대 16% 얇고 11% 가볍습니다(1.60·-5.00D·70mm 기준).`,
+          body: `-6.00D 기준 가장자리 두께가 구면 약 ${edgeSphere.toFixed(1)}mm에서 ${DESIGN_LABEL[design]} ${edge.toFixed(1)}mm로 줄어듭니다. 양면비구면은 일반 렌즈보다 최대 16% 얇고 11% 가볍습니다(카탈로그 6.8→5.7mm 예시).`,
         },
         {
           title: '상담 팁',

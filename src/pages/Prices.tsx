@@ -3,6 +3,7 @@ import {
   ALL_PRODUCTS,
   BASIC_GROUPS,
   BASIC_INDICES,
+  BASIC_INDICES_ALL,
   BRANDS,
   DESIGN_LABEL,
   KIND_LABEL,
@@ -12,6 +13,7 @@ import {
   brandName,
   visualOf,
   won,
+  type BasicGroup,
   type BrandKey,
   type Kind,
   type Product,
@@ -107,6 +109,211 @@ export default function Prices({ go }: { go: (p: string) => void }) {
 
   const myopiaCount = PRODUCTS.filter((p) => p.kind === 'myopia').length
 
+
+  /* ------------------------ 기본렌즈 단가표: 선(line)별 ------------------------ */
+  const BASIC_SECTIONS = [
+    {
+      key: 'single',
+      tag: '단초점',
+      title: '단초점 라인업 6',
+      sub: '국산 · 아사히 · 니콘 마이옵시 · 씨맥스 INF — 1.50부터 1.74까지',
+      groups: BASIC_GROUPS.filter((g) => g.family === 'single'),
+      indices: BASIC_INDICES_ALL,
+    },
+    {
+      key: 'function',
+      tag: '기능성',
+      title: '피로완화 기능성 단초점',
+      sub: '니콘 릴랙씨 네오 · BLUV PLUS — 트윈 존 · 눈보호 설계',
+      groups: BASIC_GROUPS.filter((g) => g.family === 'function'),
+      indices: BASIC_INDICES_ALL,
+    },
+    {
+      key: 'office',
+      tag: '실내·오피스',
+      title: '니콘 E-Life 실내·오피스',
+      sub: '홈&오피스 프로 · 솔테스 와이드 프로 / 네오',
+      groups: BASIC_GROUPS.filter((g) => g.family === 'office'),
+      indices: BASIC_INDICES_ALL,
+    },
+    {
+      key: 'multi',
+      tag: '누진·변색',
+      title: '누진 · 변색 · 청광',
+      sub: '누진 입문~프리미엄 · 기본 변색 · 청광차단 · 근적외선',
+      groups: BASIC_GROUPS.filter((g) => g.family === 'multi'),
+      indices: BASIC_INDICES,
+    },
+  ]
+
+  const indicesOf = (g: BasicGroup) => g.indices ?? BASIC_INDICES
+  const shownIndexOf = (g: BasicGroup) => (indicesOf(g).includes(index) ? index : indicesOf(g)[0])
+
+  const renderBasicCard = (g: BasicGroup) => {
+    const idx = shownIndexOf(g)
+    const p = basicProduct(g.key, idx)
+    const store = p ? storePrice(p) : null
+    const picked = p ? inQuote(p.id) : false
+    return (
+      <article key={g.key} className="card flex flex-col overflow-hidden" data-group={g.key}>
+        <LensVisual visual={g.visual} label={g.short} rounded="rounded-none" className="aspect-[16/9] w-full" />
+        <div className="flex flex-1 flex-col p-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1">
+                {g.brandLabel && <span className="tag tag-blue">{g.brandLabel}</span>}
+                <span className="text-[10.5px] font-extrabold tracking-[0.06em] text-[var(--sub-2)]">{KIND_LABEL[g.kind]}</span>
+              </div>
+              <h3 className="mt-1 text-[16px] font-extrabold leading-snug">{g.name}</h3>
+            </div>
+            <span className="tag shrink-0 tag-gray">
+              {DESIGN_LABEL[g.design] || KIND_LABEL[g.kind]}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--sub)]">{g.desc}</p>
+
+          {!settings.consultMode && g.extras && (
+            <dl className="mt-2 grid gap-[3px] rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+              {g.extras.map((e) => (
+                <div key={e.label} className="flex gap-2 text-[10.5px] leading-snug">
+                  <dt className="w-[60px] shrink-0 font-extrabold text-[var(--sub-2)]">{e.label}</dt>
+                  <dd className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{e.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+
+          <div className="mt-auto pt-3">
+            <div className="flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[10.5px] font-bold text-[var(--sub-2)]">{idx.toFixed(2)} 기준 · 매장 단가</div>
+                {p ? (
+                  <button onClick={() => openEdit(p)} className="focus-ring group mt-0.5 flex items-baseline gap-1.5 rounded-md text-left" title="매장 단가 수정">
+                    <span className="mono text-[22px] font-extrabold leading-none text-[var(--brand)]">{won(store)}</span>
+                    <Icon name="edit" size={12} className="text-[var(--sub-2)] opacity-0 transition-opacity group-hover:opacity-100" />
+                  </button>
+                ) : (
+                  <div className="mono mt-0.5 text-[18px] font-extrabold text-[var(--sub-2)]">상담</div>
+                )}
+              </div>
+              <button
+                onClick={() => p && toggleQuote(p.id)}
+                disabled={!p}
+                className={`focus-ring flex h-11 shrink-0 items-center gap-1.5 rounded-[11px] px-4 text-[13px] font-extrabold transition-colors ${
+                  picked
+                    ? 'bg-[var(--brand)] text-white'
+                    : p
+                      ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] hover:bg-[#e3ebf7]'
+                      : 'bg-[#f1f2f4] text-[var(--sub-2)]'
+                }`}
+              >
+                <Icon name={picked ? 'check' : 'basket'} size={15} /> {picked ? '담김' : '견적 담기'}
+              </button>
+            </div>
+
+            <div className="mt-2.5 flex gap-1 border-t border-[var(--line)] pt-2.5" style={{ display: 'grid', gridTemplateColumns: `repeat(${indicesOf(g).length}, minmax(0,1fr))` }}>
+              {indicesOf(g).map((i) => {
+                const ip = basicProduct(g.key, i)
+                const ipPrice = ip ? storePrice(ip) : null
+                return (
+                  <button
+                    key={i}
+                    onClick={() => setIndex(i)}
+                    className={`focus-ring rounded-[8px] px-1 py-1.5 text-center transition-colors ${
+                      idx === i ? 'bg-[var(--ink)] text-white' : 'text-[var(--sub)] hover:bg-[#f4f5f7]'
+                    }`}
+                  >
+                    <span className={`block text-[10px] font-bold ${idx === i ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>{i.toFixed(2)}</span>
+                    <span className={`mono block text-[11.5px] font-extrabold ${idx === i ? 'text-white' : 'text-[var(--ink-2)]'}`}>
+                      {ipPrice != null ? Math.round(ipPrice / 1000).toLocaleString('ko-KR') : '—'}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {!settings.consultMode && <p className="mt-2 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">안경사 · {g.memo}</p>}
+          </div>
+        </div>
+      </article>
+    )
+  }
+
+  const renderBasicTable = (groups: BasicGroup[], cols: number[]) => (
+    <div className="mt-2.5 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+      <div className="overflow-x-auto thin-scroll">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th style={{ minWidth: 168 }}>구성</th>
+              <th className="hidden xl:table-cell">손님께 이렇게 설명</th>
+              {cols.map((i) => (
+                <th key={i} className="whitespace-nowrap" style={{ width: 96, textAlign: 'right' }}>
+                  {i.toFixed(2)}
+                </th>
+              ))}
+              <th style={{ width: 84 }} />
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => {
+              const idx = shownIndexOf(g)
+              const p = basicProduct(g.key, idx)
+              return (
+                <tr key={g.key}>
+                  <td>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {g.brandLabel && <span className="tag tag-blue">{g.brandLabel}</span>}
+                      <span className="text-[13px] font-extrabold">{g.name}</span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-1">
+                      <span className="tag tag-gray">{KIND_LABEL[g.kind]}</span>
+                      {!settings.consultMode && DESIGN_LABEL[g.design] && <span className="tag tag-gray">{DESIGN_LABEL[g.design]}</span>}
+                    </div>
+                  </td>
+                  <td className="hidden xl:table-cell">
+                    <span className="text-[11.5px] leading-snug text-[var(--sub)]">{g.desc}</span>
+                  </td>
+                  {cols.map((i) => {
+                    const ip = basicProduct(g.key, i)
+                    const price = ip ? storePrice(ip) : null
+                    return (
+                      <td key={i} className="text-right">
+                        {ip ? (
+                          <button
+                            onClick={() => openEdit(ip)}
+                            className={`mono focus-ring whitespace-nowrap rounded-md px-1 text-[12.5px] font-extrabold ${
+                              idx === i ? 'text-[var(--brand)]' : 'text-[var(--ink-2)]'
+                            }`}
+                            title="매장 단가 수정"
+                          >
+                            {won(price)}
+                          </button>
+                        ) : (
+                          <span className="text-[12px] text-[var(--sub-2)]">—</span>
+                        )}
+                      </td>
+                    )
+                  })}
+                  <td>
+                    <button
+                      onClick={() => p && toggleQuote(p.id)}
+                      disabled={!p}
+                      className={`focus-ring flex h-8 w-full items-center justify-center gap-1 rounded-full text-[11.5px] font-bold ${
+                        p && inQuote(p.id) ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)]'
+                      }`}
+                    >
+                      <Icon name={p && inQuote(p.id) ? 'check' : 'basket'} size={12} /> {p && inQuote(p.id) ? '담김' : `${idx.toFixed(2)} 담기`}
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 py-6 md:px-7 md:py-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -163,177 +370,46 @@ export default function Prices({ go }: { go: (p: string) => void }) {
               ))}
             </div>
             <span className="text-[11.5px] text-[var(--sub-2)]">
-              1.56·1.60 여벌 재고 · 1.67·1.74 주문 가공(2~3일)
+              1.50·1.56·1.60 여벌 재고 · 1.67·1.74 주문 가공(2~3일)
             </span>
             <span className="text-[11.5px] text-[var(--sub)] sm:ml-auto">
-              기본렌즈 {BASIC_GROUPS.length}종 ·{' '}
-              <b className="text-[var(--ink)]">코팅·가공비 포함</b>
+              단초점 6 · 기능성 3 · 오피스 3 · 누진·변색 7
             </span>
           </div>
           <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-[var(--warn-soft)] px-3.5 py-2.5 text-[11.5px] leading-snug text-[var(--warn)]">
             <Icon name="info" size={14} className="mt-[1px] shrink-0" />
-            <span>처음 들어 있는 금액은 시작값입니다. 매장 실제 단가로 고쳐 쓰세요 — 고친 값은 이 브라우저에 저장되고, 오른쪽 위 설정의 ‘가격 초기화’로 되돌릴 수 있습니다.</span>
+            <span>금액은 매장 판매 단가(코팅·가공·부가세 포함)입니다. 카드의 금액을 눌러 고치면 이 브라우저에 저장되고, 설정의 ‘가격 초기화’로 되돌릴 수 있습니다.</span>
           </div>
 
-          {view === 'card' ? (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="basic-cards">
-              {BASIC_GROUPS.map((g) => {
-                const p = basicProduct(g.key, index)
-                const store = p ? storePrice(p) : null
-                const picked = p ? inQuote(p.id) : false
-                return (
-                  <article key={g.key} className="card flex flex-col overflow-hidden" data-group={g.key}>
-                    <LensVisual
-                      visual={g.visual}
-                      label={g.short}
-                      rounded="rounded-none"
-                      className="aspect-[16/9] w-full"
-                    />
-                    <div className="flex flex-1 flex-col p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-[10.5px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">{KIND_LABEL[g.kind]}</div>
-                          <h3 className="mt-0.5 truncate text-[16.5px] font-extrabold leading-snug">{g.name}</h3>
-                        </div>
-                        <span className={`tag shrink-0 ${index <= 1.6 && g.design !== 'double' ? 'tag-ok' : 'tag-warn'}`}>
-                          {index <= 1.6 && g.design !== 'double' ? '여벌 재고' : '주문 가공'}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-[12px] leading-[1.55] text-[var(--sub)]">{g.desc}</p>
-
-                      <div className="mt-auto pt-3">
-                        <div className="flex items-end justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="text-[10.5px] font-bold text-[var(--sub-2)]">{index.toFixed(2)} 기준 · 매장 단가</div>
-                            {p ? (
-                              <button onClick={() => openEdit(p)} className="focus-ring group mt-0.5 flex items-baseline gap-1.5 rounded-md text-left" title="매장 단가 수정">
-                                <span className="mono text-[22px] font-extrabold leading-none text-[var(--brand)]">{won(store)}</span>
-                                <Icon name="edit" size={12} className="text-[var(--sub-2)] opacity-0 transition-opacity group-hover:opacity-100" />
-                              </button>
-                            ) : (
-                              <div className="mono mt-0.5 text-[18px] font-extrabold text-[var(--sub-2)]">상담</div>
-                            )}
-                          </div>
-                          <button
-                            onClick={() => p && toggleQuote(p.id)}
-                            disabled={!p}
-                            className={`focus-ring flex h-11 shrink-0 items-center gap-1.5 rounded-[11px] px-4 text-[13px] font-extrabold transition-colors ${
-                              picked
-                                ? 'bg-[var(--brand)] text-white'
-                                : p
-                                  ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] hover:bg-[#e3ebf7]'
-                                  : 'bg-[#f1f2f4] text-[var(--sub-2)]'
-                            }`}
-                          >
-                            <Icon name={picked ? 'check' : 'basket'} size={15} /> {picked ? '담김' : '견적 담기'}
-                          </button>
-                        </div>
-
-                        <div className="mt-2.5 grid grid-cols-4 gap-1 border-t border-[var(--line)] pt-2.5">
-                          {BASIC_INDICES.map((i) => {
-                            const ip = basicProduct(g.key, i)
-                            const ipPrice = ip ? storePrice(ip) : null
-                            return (
-                              <button
-                                key={i}
-                                onClick={() => setIndex(i)}
-                                className={`focus-ring rounded-[8px] px-1 py-1.5 text-center transition-colors ${
-                                  i === index ? 'bg-[var(--ink)] text-white' : 'text-[var(--sub)] hover:bg-[#f4f5f7]'
-                                }`}
-                              >
-                                <span className={`block text-[10px] font-bold ${i === index ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>{i.toFixed(2)}</span>
-                                <span className={`mono block text-[11.5px] font-extrabold ${i === index ? 'text-white' : 'text-[var(--ink-2)]'}`}>
-                                  {ipPrice != null ? ipPrice.toLocaleString('ko-KR') : '—'}
-                                </span>
-                              </button>
-                            )
-                          })}
-                        </div>
-                        {!settings.consultMode && <p className="mt-2 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">안경사 · {g.memo}</p>}
-                      </div>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="mt-3 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
-              <div className="overflow-x-auto thin-scroll">
-                <table className="tbl" data-testid="basic-table">
-                  <thead>
-                    <tr>
-                      <th style={{ minWidth: 132 }}>구성</th>
-                      <th className="hidden lg:table-cell">손님께 이렇게 설명</th>
-                      {BASIC_INDICES.map((i) => (
-                        <th key={i} className="whitespace-nowrap" style={{ width: 108, textAlign: 'right' }}>
-                          {i.toFixed(2)}
-                        </th>
-                      ))}
-                      <th style={{ width: 92 }} />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {BASIC_GROUPS.map((g) => {
-                      const p = basicProduct(g.key, index)
-                      return (
-                        <tr key={g.key}>
-                          <td>
-                            <div className="text-[13px] font-extrabold">{g.name}</div>
-                            <div className="mt-0.5 flex flex-wrap gap-1">
-                              <span className="tag tag-gray">{KIND_LABEL[g.kind]}</span>
-                              {!settings.consultMode && DESIGN_LABEL[g.design] && <span className="tag tag-gray">{DESIGN_LABEL[g.design]}</span>}
-                            </div>
-                          </td>
-                          <td className="hidden lg:table-cell">
-                            <span className="text-[11.5px] leading-snug text-[var(--sub)]">{g.desc}</span>
-                          </td>
-                          {BASIC_INDICES.map((i) => {
-                            const ip = basicProduct(g.key, i)
-                            const price = ip ? storePrice(ip) : null
-                            return (
-                              <td key={i} className="text-right">
-                                {ip ? (
-                                  <button
-                                    onClick={() => openEdit(ip)}
-                                    className={`mono focus-ring whitespace-nowrap rounded-md px-1 text-[12.5px] font-extrabold ${
-                                      i === index ? 'text-[var(--brand)]' : 'text-[var(--ink-2)]'
-                                    }`}
-                                    title="매장 단가 수정"
-                                  >
-                                    {won(price)}
-                                  </button>
-                                ) : (
-                                  <span className="text-[12px] text-[var(--sub-2)]">—</span>
-                                )}
-                              </td>
-                            )
-                          })}
-                          <td>
-                            <button
-                              onClick={() => p && toggleQuote(p.id)}
-                              disabled={!p}
-                              className={`focus-ring flex h-8 w-full items-center justify-center gap-1 rounded-full text-[11.5px] font-bold ${
-                                p && inQuote(p.id) ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)]'
-                              }`}
-                            >
-                              <Icon name={p && inQuote(p.id) ? 'check' : 'basket'} size={12} /> {p && inQuote(p.id) ? '담김' : `${index.toFixed(2)} 담기`}
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+          {BASIC_SECTIONS.map((sec) => (
+            <section key={sec.key} className="mt-6">
+              <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="tag tag-blue">{sec.tag}</span>
+                    <h2 className="text-[16px] font-extrabold tracking-tight">{sec.title}</h2>
+                  </div>
+                  <p className="mt-1 text-[11.5px] text-[var(--sub)]">{sec.sub}</p>
+                </div>
+                <span className="mono text-[11px] font-bold text-[var(--sub-2)]">{sec.groups.length}종</span>
               </div>
-            </div>
-          )}
+              {view === 'card' ? (
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{sec.groups.map(renderBasicCard)}</div>
+              ) : (
+                renderBasicTable(sec.groups, sec.indices)
+              )}
+            </section>
+          ))}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
             <span>
               값은 <b className="text-[var(--ink)]">매장 판매 단가</b>입니다. 부가세·코팅(하드·AR)·가공비 포함.
             </span>
             <span className="text-[var(--sub-2)]">가격을 눌러 고친 값은 이 브라우저에 저장됩니다.</span>
             {Object.keys(overrides).length > 0 && <span className="tag tag-ok">직접 입력 {Object.keys(overrides).length}건</span>}
+          </div>
+          <div className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+            니콘 기능성·오피스·씨맥스 INF 금액은 SEE+UV 또는 ECC 기준표를 매장 단가로 옮긴 값입니다. PURE BLUE UV·미러·변색·편광 등 옵션 가격은 카드의 안내를 확인하세요. * 표시(1.74·일부 코팅)는 태국 주문 8~9일입니다.
           </div>
         </>
       ) : (

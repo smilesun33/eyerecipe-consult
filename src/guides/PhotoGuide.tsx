@@ -94,9 +94,9 @@ function swatchStyle(hex: string, level: number, on = false): CSSProperties {
 
 /** GEN S의 세 가지 기술 — 공식 이미지의 민트·블루·마젠타 톤을 그대로 씁니다. */
 const TECH = [
-  { tag: 'GEN SPEED™', color: '#0d7a6b', body: '2분 이내 탈색되는 초고속 기술' },
-  { tag: 'GEN STYLE™', color: '#1b3fa6', body: '루비 색상 추가로 완성된 8가지 다채로운 컬러' },
-  { tag: 'GEN SMART™', color: '#b0206a', body: '탈색 시 40% 더 빠른 시야 회복으로 높아진 대비감' },
+  { tag: 'GEN SPEED™', color: '#0d7a6b', body: '2분 이내 탈색 · 25초면 선글라스처럼 · Gen 8 대비 최대 2배 빠른 탈색' },
+  { tag: 'GEN STYLE™', color: '#1b3fa6', body: '루비까지 8가지 생생한 색상 · 변색 과정에서도 일관된 색 톤' },
+  { tag: 'GEN SMART™', color: '#b0206a', body: '강렬한 빛에서 39% 빠른 시야 회복 · 탈색 중 40% · 대비 민감도 39.5% 개선' },
 ]
 
 /** 브로슈어의 '적용 가능 제품' 안내 */
@@ -310,22 +310,24 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
   const colorCard = (cc: ColorDef, on: boolean) => (
     <div
       key={cc.key}
-      className={`rounded-[12px] border p-2 transition-colors ${
+      className={`flex items-center gap-2.5 rounded-[12px] border p-2 transition-colors sm:block ${
         on ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line)] bg-[var(--card-2)]'
       }`}
     >
-      <div className="flex items-center justify-between gap-1 px-0.5">
-        <button
-          onClick={() => pick(cc.key)}
-          className="focus-ring rounded text-left text-[12px] font-extrabold leading-tight text-[var(--ink)]"
-          aria-pressed={on}
-        >
-          {cc.label}
-        </button>
-        {cc.isNew && <span className="shrink-0 rounded-full bg-[#ffe9ef] px-1.5 py-[1px] text-[8.5px] font-extrabold text-[#b23b5b]">NEW</span>}
+      <div className="min-w-0 flex-1 px-0.5">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => pick(cc.key)}
+            className="focus-ring rounded text-left text-[12px] font-extrabold leading-tight text-[var(--ink)]"
+            aria-pressed={on}
+          >
+            {cc.label}
+          </button>
+          {cc.isNew && <span className="shrink-0 rounded-full bg-[#ffe9ef] px-1.5 py-[1px] text-[8.5px] font-extrabold text-[#b23b5b]">NEW</span>}
+        </div>
+        <div className="text-[8px] font-bold tracking-[0.08em] text-[var(--sub-2)] sm:mt-[3px]">{cc.en}</div>
       </div>
-      <div className="mt-[3px] px-0.5 text-[8px] font-bold tracking-[0.08em] text-[var(--sub-2)]">{cc.en}</div>
-      <div className="mt-1.5 flex items-center justify-between gap-[3px]">
+      <div className="flex shrink-0 items-center gap-1 sm:mt-1.5 sm:justify-between sm:gap-[3px]">
         {STEPS.map((s, i) => {
           const sel = on && cat === i
           return (
@@ -335,7 +337,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
               aria-label={`${cc.label} ${s.label}`}
               aria-pressed={sel}
               title={`${cc.label} · ${s.label}`}
-              className="focus-ring relative aspect-square flex-1 rounded-full"
+              className="focus-ring relative h-8 w-8 rounded-full sm:aspect-square sm:h-auto sm:w-auto sm:flex-1"
               style={swatchStyle(cc.dot, i, sel)}
             />
           )
@@ -368,14 +370,14 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           <span className="h-px flex-1 bg-[var(--line)]" />
           <span className="text-[10px] font-semibold text-[var(--sub-2)]">매일 쓰기 좋은 3색</span>
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2">{BASIC.map((cc) => colorCard(cc, color === cc.key))}</div>
+        <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2">{BASIC.map((cc) => colorCard(cc, color === cc.key))}</div>
 
         <div className="mt-4 flex items-center gap-2">
           <span className="rounded-full bg-[#eef1f5] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--sub)]">스타일 컬러</span>
           <span className="h-px flex-1 bg-[var(--line)]" />
           <span className="text-[10px] font-semibold text-[var(--sub-2)]">루비가 새로 합류한 5색</span>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5">
+        <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-5">
           {STYLE.map((cc) => colorCard(cc, color === cc.key))}
         </div>
 
@@ -409,6 +411,154 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
           <span>* 기존 컬러들도 색감이 개선되었습니다.</span>
           <span className="font-semibold text-[var(--sub)]">알갱이를 탭하면 그 색·농도로 바로 바뀝니다.</span>
+        </div>
+
+        <details className="mt-3 rounded-[10px] border border-[var(--line)] p-2.5">
+          <summary className="cursor-pointer list-none text-[10.5px] font-extrabold text-[var(--sub-2)]">
+            에실로 착색 컬러 차트 <span className="ml-1 font-semibold">(매장 착색 주문용 · 눌러서 펼치기)</span>
+          </summary>
+          <div className="mt-2 grid gap-2">
+            {[
+              {
+                group: '부드러운 색',
+                items: [
+                  ['Cherry Pink', 'CPKP', '#d95b86', '10F · 15G · 25G'],
+                  ['Sunny Orange', 'SNO', '#e98a3c', ''],
+                  ['Shadow Orange', 'SDO', '#c4763a', ''],
+                  ['Rose Wine', 'RWN', '#8f3a4e', ''],
+                ],
+              },
+              {
+                group: '자연스러운 색',
+                items: [
+                  ['Camel Brown', 'CMB', '#8f6a45', ''],
+                  ['Leaf Green', 'LGN', '#5c7a4a', ''],
+                  ['Cocoa Brown', 'CCB', '#5a3c2c', ''],
+                ],
+              },
+              {
+                group: '재치있는 색',
+                items: [
+                  ['Rose Gray', 'RGY', '#a8878c', ''],
+                  ['City Blue', 'CBLP', '#4a6b8f', ''],
+                  ['Ice Gray', 'IGY', '#8f9aa3', ''],
+                ],
+              },
+              {
+                group: '찬란하게 아름다운 색',
+                items: [
+                  ['Mellow Purple', 'MLP', '#7a5a96', ''],
+                  ['Aqua Blue', 'ABL', '#3d8fa3', ''],
+                  ['Blue Violet', 'BLV', '#4a4f9e', ''],
+                ],
+              },
+              {
+                group: '강렬한 색 (선글라스용)',
+                items: [
+                  ['Matt Black', 'MBK', '#22242a', '70F · 90F · 70G'],
+                  ['Bistre Brown', 'BTBR', '#4a3527', '80F · 80G'],
+                  ['Shiny Yellow', 'SYL', '#c9a227', '50F · 50G'],
+                  ['Shiny Blue', 'SBL', '#2f5aa8', '10F · 15G · 25G'],
+                  ['Shiny Green', 'SGN', '#2f6b4a', '80F · 90F · 80G'],
+                  ['Shiny Gray', 'SGY', '#5d636b', '80F · 80G'],
+                ],
+              },
+            ].map((g) => (
+              <div key={g.group}>
+                <div className="text-[9.5px] font-extrabold text-[var(--sub-2)]">{g.group}</div>
+                <div className="mt-1 flex flex-wrap gap-x-2.5 gap-y-1.5">
+                  {g.items.map(([name, code, hex, opt]) => (
+                    <div key={code as string} className="flex items-center gap-1.5">
+                      <span
+                        className="h-[20px] w-[30px] shrink-0 rounded-[5px]"
+                        style={{ background: hex as string, boxShadow: 'inset 0 1px 2px rgba(255,255,255,.35), 0 1px 2px rgba(16,20,28,.16)' }}
+                      />
+                      <div className="leading-tight">
+                        <div className="text-[9.5px] font-extrabold text-[var(--ink-2)]">{name}</div>
+                        <div className="text-[8.5px] font-semibold text-[var(--sub-2)]">{code}{opt ? ` · ${opt}` : ''}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 rounded-[8px] bg-[var(--card-2)] px-2.5 py-2">
+            <div className="text-[9.5px] font-extrabold text-[var(--sub-2)]">주문 가능 농도 (플러스 국내 주문)</div>
+            <div className="mt-1 grid gap-[3px] text-[9.5px] leading-[1.5] text-[var(--sub)]">
+              <div><b className="text-[var(--ink-2)]">단색 F</b> — CPKP·SNO 10~50% · SDO·RWN 10~70% · CMB·CCB·RGY·IGY 10~90% · BTBR·SGY·SGN·MBK 70~90% · SYL 50%</div>
+              <div><b className="text-[var(--ink-2)]">그라데이션 G</b> — 15~90%, 진한 그라데이션(40/10 ~ 90/30) 일부 가능</div>
+            </div>
+          </div>
+          <div className="mt-2 rounded-[8px] border border-[var(--line)] px-2.5 py-2">
+            <div className="text-[9.5px] font-extrabold text-[var(--sub-2)]">기능별 착색 추천</div>
+            <div className="mt-1 grid gap-[3px] text-[9.5px] leading-[1.5] text-[var(--sub)]">
+              {[
+                ['IGY 15~30%', '사무실·디지털 작업 — 안정·피로 감소'],
+                ['CCB 25~30%', '독서·장시간 근거리 — 눈 피로 감소, 대비·선명도 향상'],
+                ['MLP 25%', '눈 수술 후·저조도 — 저조도 시야, 눈부심 억제'],
+                ['MBK 75~90%', '광 과민증·수술 직후 — 극단적 빛 차단'],
+                ['MGY 15~25%', '사무실·집중 업무(아큐트) — 색감 왜곡 최소화'],
+                ['SHR·TOU·MAS·APA·DRCO', '스포츠 — 고도·스키 / 하이킹·등반 / 골프·테니스 / 양궁·사냥 / 주간·야간운전'],
+              ].map(([k, v]) => (
+                <div key={k} className="flex gap-2">
+                  <span className="w-[108px] shrink-0 font-extrabold text-[var(--ink-2)]">{k}</span>
+                  <span className="min-w-0 flex-1">{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-[8px] bg-[var(--card-2)] px-2.5 py-2">
+              <div className="text-[9.5px] font-extrabold text-[var(--sub-2)]">아큐트 — 국내 주문 15색</div>
+              <div className="mt-1 grid gap-[2px] text-[9.5px] leading-[1.5] text-[var(--sub)]">
+                <div>CPK·CPP·CBL 5~50%</div>
+                <div>GPK·GPP·GBL 10~70%</div>
+                <div>WBR·NBR·SBR·GGY·MGY·CGY 10~90%</div>
+                <div>DBR·DGY·DGN 70~90%</div>
+              </div>
+            </div>
+            <div className="rounded-[8px] bg-[var(--card-2)] px-2.5 py-2">
+              <div className="text-[9.5px] font-extrabold text-[var(--sub-2)]">스포츠 솔루션 5종</div>
+              <div className="mt-1 grid gap-[2px] text-[9.5px] leading-[1.5] text-[var(--sub)]">
+                <div><b className="text-[var(--ink-2)]">SHR 세르파 95%</b> — 고도 높은 곳·스키</div>
+                <div><b className="text-[var(--ink-2)]">TOU 투아렉 88%</b> — 하이킹·등반</div>
+                <div><b className="text-[var(--ink-2)]">MAS 마스터 76%</b> — 골프·테니스</div>
+                <div><b className="text-[var(--ink-2)]">APA 아파치 63%</b> — 양궁·사냥 등 과녁 종목</div>
+                <div><b className="text-[var(--ink-2)]">DRCO 드라이빙 컬러 15%</b> — 주간·야간운전</div>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-2 text-[9.5px] leading-relaxed text-[var(--sub-2)]">
+            F는 단색, G는 그라데이션입니다. 고도근시는 가장자리가 두꺼워 더 진하게 보일 수 있고, 한 조는 같은 재질로 맞추는 것을 권합니다.
+          </p>
+        </details>
+
+        <div className="mt-3 rounded-[10px] border border-[var(--line)] p-2.5">
+          <div className="text-[10.5px] font-extrabold text-[var(--sub-2)]">컬러별 추천 — 상담 멘트</div>
+          <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
+            {[
+              ['#a9761e', 'GEN S 앰버', '골프', '잔디를 더 선명하게 구분'],
+              ['#6f4a2b', 'XTRACTIVE 브라운', '눈 보호', '라식·라섹·백내장 수술 후 눈부심 감소'],
+              ['#3b4046', 'POLARIZED 그레이', '낚시·물가', '난반사광 차단, 수면 내부 시인성'],
+              ['#46603f', 'GEN S 그린', '야외 스포츠', '자연색에 가까워 장시간 야외 활동 눈 피로 감소'],
+              ['#2a4a86', 'GEN S 사파이어', '스타일', '스타일 균형을 깨지 않는 세련된 매력'],
+              ['#8b2b47', 'GEN S 루비', '빛에 민감', '트렌디한 컬러 + 광반사 완화로 피로 감소'],
+            ].map(([dot, name, who, why]) => (
+              <div key={name} className="flex items-start gap-1.5 rounded-[8px] bg-[var(--card-2)] px-2 py-1.5">
+                <span className="mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full border border-black/10" style={{ background: dot }} />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span className="text-[10.5px] font-extrabold text-[var(--ink-2)]">{name}</span>
+                    <span className="rounded-full bg-[var(--brand-soft)] px-1.5 text-[9px] font-extrabold text-[var(--brand-ink)]">{who}</span>
+                  </div>
+                  <div className="text-[10px] leading-snug text-[var(--sub)]">{why}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--card-2)] px-3 py-2">
@@ -703,13 +853,6 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
 
   const scene = <div>{tab === 'glasses' ? glassesView : tab === 'scene' ? sceneView : tab === 'palette' ? palette : compareView}</div>
 
-  const extra = (
-    <div>
-      {techStrip}
-      {products}
-    </div>
-  )
-
   /* -------------------------------- 컨트롤 -------------------------------- */
   const chipRow = (label: string, list: ColorDef[]) => (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -850,7 +993,6 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       go={go}
       scene={scene}
       controls={controls}
-      extra={extra}
       facts={[
         { label: '착색', value: `CAT ${cat}` },
         { label: '투과율', value: TRANS_OF[cat].replace('약 ', '') },
@@ -859,7 +1001,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       notes={[
         {
           title: 'GEN SPEED™ · 2분이면 투명',
-          body: '자외선을 받으면 25초 만에 CAT 3(선글라스 수준)까지 짙어지고, 실내로 들어오면 2분 이내에 투명으로 돌아옵니다. 온도가 낮을수록 짙게, 높을수록 옅게 변합니다.',
+          body: '25초 만에 선글라스처럼 어두워지고, 실내로 들어오면 2분 이내 투명으로 돌아옵니다. Gen 8보다 최대 2배 빠른 탈색입니다. 온도가 낮을수록 짙게, 높을수록 옅게 변합니다.',
           tone: 'brand',
         },
         {
@@ -868,7 +1010,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         },
         {
           title: 'GEN SMART™ · 대비감',
-          body: '밝은 곳에서 어두운 곳으로 옮겨 갈 때, 탈색 중 시야 회복이 이전 세대보다 40% 빠르고 대비감이 약 39.5% 좋아졌습니다. 그만큼 눈부심 뒤에 사물이 빨리 또렷해집니다.',
+          body: '강렬한 빛에서 시야 회복이 39% 빠르고, 탈색 중에는 이전 세대보다 40% 빠릅니다. 대비 민감도도 39.5% 좋아져 눈부심 뒤에 사물이 빨리 또렷해집니다.',
         },
         {
           title: '차 안에서는',
@@ -877,6 +1019,63 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         },
       ]}
       footnote="사양: 니콘 렌즈웨어·Transitions Optical 공식 자료(2025~2026). GEN S는 UVA·UVB를 100% 막고 바이올렛 블루라이트를 실내 최대 32%, 야외 최대 85% 걸러냅니다. 25초 착색·2분 이내 탈색·투과율은 그레이 폴리카보네이트/CR39, 23℃ 기준이며 온도·도수·재질·컬러에 따라 달라집니다. 니콘 NL·내추럴·프레지오·시맥스 등에 적용됩니다."
+      extra={
+        <>
+          {techStrip}
+          {products}
+          <div className="mt-2 rounded-[14px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">TRANSITIONS SINGLE VISION</div>
+                <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">트랜지션스 단초점 가격표</div>
+              </div>
+              <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">* 태국 주문 8~9일</span>
+            </div>
+            {[
+              {
+                title: '프리미엄 변색 (RX)',
+                rows: [
+                  ['씨맥스 INF GEN S', '1.67 77만 · 1.60 67만 · 1.50 57만'],
+                  ['라이트 뷰핏 GEN S', '1.67 62만 · 1.60 52만 · 1.50 42만'],
+                  ['라이트 뷰핏 엑스트라액티브', '1.67 65만* · 1.60 55만* · 1.50 45만*'],
+                  ['라이트 뷰핏 엑스트라액티브 편광', '1.67 70만* · 1.60 60만* · 1.50 50만*'],
+                ],
+              },
+              {
+                title: '변색 단초점 (RX)',
+                rows: [
+                  ['GEN S ECC', '1.60 구면 40만 · 1.50 구면 30만'],
+                  ['GEN S SEE+UV', '1.74 95만* · 1.67 75만* · 1.60 43만 · 1.50 33만'],
+                  ['엑스트라액티브 (Crizal Rock)', '1.60 43만* · 1.50 33만* (스타일미러 1.60 46만*)'],
+                  ['엑스트라액티브 편광', '1.60 48만* · 1.50 38만*'],
+                ],
+              },
+              {
+                title: '변색 단초점 (여벌)',
+                rows: [
+                  ['GEN S ECC', '1.60 비구면 35만 (그레이/브라운) · 1.56 비구면 25만 (그레이)'],
+                  ['트랜지션스 클래식 ECCUV', '1.60 비구면 22만 (그레이/브라운) · 1.56 비구면 15만'],
+                ],
+              },
+            ].map((g) => (
+              <div key={g.title} className="mt-2.5">
+                <div className="text-[10.5px] font-extrabold text-[var(--sub-2)]">{g.title}</div>
+                <div className="mt-1 grid gap-[3px]">
+                  {g.rows.map(([name, price]) => (
+                    <div key={name} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[8px] bg-[var(--card-2)] px-2.5 py-1.5">
+                      <span className="w-[150px] shrink-0 text-[10.5px] font-extrabold text-[var(--ink-2)]">{name}</span>
+                      <span className="text-[10.5px] font-semibold text-[var(--sub)]">{price}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <p className="mt-2 text-[10px] leading-relaxed text-[var(--sub-2)]">
+              매장 판매 단가 기준. 도수·코팅·옵션에 따라 달라지며, 정확한 금액은 단가표에서 확인하세요.
+            </p>
+          </div>
+        </>
+      }
       priceHref="#/prices?kind=function"
       priceLabel="변색 렌즈 가격"
     />

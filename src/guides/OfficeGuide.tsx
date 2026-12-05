@@ -2,10 +2,29 @@ import { useState } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { applyLens, lensBase, makeCanvas } from '../lib/imaging'
-import { Seg } from '../ui'
+import { Icon, Seg } from '../ui'
 import { asset } from '../lib/asset'
 
 type Mode = 'room' | 'near'
+
+/** 실내·오피스 렌즈 4종의 시야 범위 (카탈로그 기준 3단계) */
+const ZONES = [
+  { name: '누진다초점', sub: '근거리 ~ 원거리', far: 3, mid: 2, near: 1, hi: false, note: '모든 거리를 볼 수 있지만, 장시간 중·근거리에서는 자세가 불편합니다.' },
+  { name: '홈&오피스', sub: '실내 전용', far: 1, mid: 3, near: 2, hi: true, note: '실내 생활에 필요한 넓은 중간거리와 충분한 근거리.' },
+  { name: '솔테스 와이드', sub: '데스크 전용', far: 0, mid: 2, near: 3, hi: true, note: '데스크 업무 최적화. 일반 돋보기보다 넓은 시야와 명시거리.' },
+  { name: '근용 렌즈', sub: '근거리 전용', far: 0, mid: 0, near: 3, hi: false, note: '근거리만 가능. 돋보기 대용입니다.' },
+]
+
+const OFFICE_PICKS = [
+  {
+    title: '홈&오피스 추천',
+    items: ['집 안에서 주로 생활하는 주부', '카페·식당·부동산·병원·미용실 등 한정된 실내에서 일하는 고객', '회의실 안에서 동료와 회의가 잦은 고객'],
+  },
+  {
+    title: '솔테스 추천',
+    items: ['장시간 데스크 업무가 많은 고객', '돋보기·누진으로 데스크 시야가 답답한 고객', '바느질·수술·공예·네일아트 등 가까운 거리에서 오래 작업하는 고객', '여러 디지털 기기를 동시에 쓰는 고객 (솔테스 프로)'],
+  },
+]
 
 export default function OfficeGuide({ go }: { go: (p: string) => void }) {
   const [mode, setMode] = useState<Mode>('room')
@@ -162,6 +181,122 @@ export default function OfficeGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
+      extra={
+        <div className="grid gap-2">
+          <div className="rounded-[16px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">E-LIFE · FIELD OF VIEW</div>
+                <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">렌즈 종류별 시야와 명시거리</div>
+              </div>
+              <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">● 많을수록 그 거리를 넓게 봅니다</span>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-4">
+              {ZONES.map((z) => (
+                <div
+                  key={z.name}
+                  className={`rounded-[12px] border p-2.5 ${z.hi ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line)] bg-[var(--card-2)]'}`}
+                >
+                  <div className="text-[12px] font-extrabold leading-tight">{z.name}</div>
+                  <div className="text-[9.5px] font-bold text-[var(--sub-2)]">{z.sub}</div>
+                  <div className="mt-2 grid gap-1">
+                    {([
+                      ['원', z.far],
+                      ['중', z.mid],
+                      ['근', z.near],
+                    ] as [string, number][]).map(([label, n]) => (
+                      <div key={label} className="flex items-center gap-1.5">
+                        <span className="w-3 text-[9.5px] font-extrabold text-[var(--sub-2)]">{label}</span>
+                        <span className="flex gap-[3px]">
+                          {[0, 1, 2].map((i) => (
+                            <span
+                              key={i}
+                              className="h-[7px] w-[7px] rounded-full"
+                              style={{ background: i < n ? 'var(--brand)' : '#dfe3e8' }}
+                            />
+                          ))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[10px] leading-[1.45] text-[var(--sub)]">{z.note}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2.5 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+              누진은 원거리까지 되지만 중간 구역이 좁아 모니터 앞에서 목을 젖히게 됩니다. 실내 전용은 그 중간·근거리를 넓힌 대신 운전·야외에는 맞지 않습니다.
+            </p>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            {OFFICE_PICKS.map((p) => (
+              <div key={p.title} className="rounded-[14px] border border-[var(--line)] bg-white p-3">
+                <div className="text-[12px] font-extrabold">{p.title}</div>
+                <ul className="mt-1.5 grid gap-1">
+                  {p.items.map((it) => (
+                    <li key={it} className="flex items-start gap-1.5 text-[11px] leading-snug text-[var(--sub)]">
+                      <Icon name="check" size={12} className="mt-[2px] shrink-0 text-[var(--brand)]" />
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <details className="rounded-[14px] border border-[var(--line)] bg-white p-3">
+            <summary className="cursor-pointer list-none text-[12px] font-extrabold">
+              솔테스 시리즈 처방·피팅 가이드 <span className="ml-1 text-[10.5px] font-semibold text-[var(--sub-2)]">안경사용 · 눌러서 펼치기</span>
+            </summary>
+            <div className="mt-2 grid gap-1.5 sm:grid-cols-4">
+              {[
+                ['타입 1', '상부 −1.00D', '아이포인트 −0.50'],
+                ['타입 2', '상부 −1.50D', '아이포인트 −0.75'],
+                ['타입 3', '상부 −2.00D', '아이포인트 −1.00'],
+                ['타입 4', '상부 −2.50D', '아이포인트 −1.25'],
+              ].map(([k, a, b]) => (
+                <div key={k} className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+                  <div className="text-[10.5px] font-extrabold text-[var(--brand-ink)]">{k}</div>
+                  <div className="mt-0.5 text-[10px] font-semibold text-[var(--sub)]">{a}</div>
+                  <div className="text-[10px] font-semibold text-[var(--sub)]">{b}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+              <div className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2 text-[10.5px] leading-relaxed text-[var(--sub)]">
+                <b className="text-[var(--ink)]">처방 Tip</b> — 작업거리 가입도와 근용 가입도의 차이 값이 가상 원용아이포인트(•)에 오도록 타입을 고릅니다.
+              </div>
+              <div className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2 text-[10.5px] leading-relaxed text-[var(--sub)]">
+                <b className="text-[var(--ink)]">피팅 Tip</b> — 원용 동공중심에 가상 원용아이포인트(•)를 맞춥니다. 원용 PD·OH를 쓰고 <b className="text-warn">십자포인트(+)는 쓰지 않습니다.</b>
+              </div>
+            </div>
+          </details>
+
+          <div className="rounded-[14px] border border-[var(--line)] bg-white p-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="tag tag-blue">바리락스</span>
+              <span className="text-[13px] font-extrabold">이머시아 · 이머시아 Fit</span>
+              <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">실내 전용 · Mid ~1.5m / Room ~3m</span>
+            </div>
+            <p className="mt-1.5 text-[11.5px] leading-[1.6] text-[var(--sub)]">
+              근거리·디지털 기기 사용에 최적화된 실내 전용 렌즈입니다. AI 디지털 트윈으로 실생활을 시뮬레이션해 성능을 검증하고, W.A.V.E 2.0이 동공 크기를 반영해 화면 밝기가 바뀌어도 안정적인 시각 품질을 지킵니다. 대화 거리·작업 거리·스마트폰 거리 세 가지를 기준으로 3D 환경의 중·근거리를 설계합니다.
+            </p>
+            <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
+              {[
+                ['Mid 타입', '~1.5m · 듀얼모니터·노트북·태블릿 등 정적인 근거리'],
+                ['Room 타입', '~3m · 회의·사무실 이동, 멀티포컬 보조'],
+                ['Fit', '누진대 7~11mm 자동 지정 · 개인맞춤'],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+                  <div className="text-[10px] font-extrabold text-[var(--brand-ink)]">{k}</div>
+                  <div className="mt-0.5 text-[10.5px] leading-snug text-[var(--sub)]">{v}</div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-[10.5px] font-semibold text-[var(--sub-2)]">일반 누진렌즈 대비 최대 76% 더 넓고 선명한 근거리 시야 (소비자 이점, 이미지 기준)</p>
+          </div>
+        </div>
+      }
       priceHref="#/prices?kind=office"
       priceLabel="오피스 렌즈 가격"
     />

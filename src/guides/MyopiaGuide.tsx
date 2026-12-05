@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GuideShell } from '../components/GuideShell'
-import { Seg } from '../ui'
+import { Icon, Seg } from '../ui'
 
 type Mode = 'single' | 'control'
 type Pattern = 'dims' | 'halt' | 'care'
@@ -281,6 +281,79 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
         },
       ]}
       footnote="억제율은 각 사 임상시험(2년) 기준이며 착용 시간·유전·환경에 따라 달라집니다. 식약처 허가·적응증과 처방은 제조사 자료와 검안 결과를 따릅니다."
+      extra={
+        <div className="rounded-[16px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">WHY IT MATTERS</div>
+              <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">근시 관리가 필요한 이유</div>
+            </div>
+            <span className="tag tag-warn">-6.00D 이상 고도근시</span>
+          </div>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            고도근시(-6.00D 이상)에서는 안구가 길어지면서 황반변성·망막박리·백내장·녹내장 위험이 기하급수적으로 커집니다. 근시는 안경으로 교정되는 굴절 이상이지만, 진행은 눈 건강의 문제입니다.
+          </p>
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {[
+              ['황반변성', '근시성'],
+              ['망막박리', '일반인 대비 8배'],
+              ['백내장', '조기 발생'],
+              ['녹내장', '개방각'],
+            ].map(([name, sub]) => (
+              <div key={name} className="rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+                <div className="text-[11.5px] font-extrabold">{name}</div>
+                <div className="mt-0.5 text-[10px] font-semibold text-[var(--sub-2)]">{sub}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3">
+            <div className="text-[10.5px] font-extrabold text-[var(--sub-2)]">근시 1디옵터 늘 때 위험도</div>
+            <div className="mt-1.5 grid gap-1.5">
+              {[
+                ['근시성 황반변성', 58],
+                ['망막박리', 30],
+                ['백내장', 21],
+                ['개방각 녹내장', 20],
+              ].map(([name, pct]) => (
+                <div key={name as string} className="flex items-center gap-2">
+                  <span className="w-[86px] shrink-0 text-[10.5px] font-bold text-[var(--sub)]">{name}</span>
+                  <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#eef1f5]">
+                    <span className="block h-full rounded-full bg-[var(--brand)]" style={{ width: `${(pct as number) * 1.5}%` }} />
+                  </span>
+                  <span className="mono w-[42px] text-right text-[11px] font-extrabold text-[var(--ink)]">+{pct}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-[var(--sub-2)]">
+            Bullimore 등 근시 역학 연구 기준. 근시 1D 증가마다 위험이 함께 올라가므로, 진행 중인 어린이는 지금 관리하는 편이 좋습니다.
+          </p>
+
+          <div className="mt-3 rounded-[12px] border border-[var(--line)] bg-[var(--card-2)] p-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="tag tag-blue">에실로 스텔리스트</span>
+              <span className="text-[11.5px] font-extrabold">H.A.L.T. — 근시 진행 2년 평균 71% 억제</span>
+            </div>
+            <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
+              {[
+                ['가격', '스텔리스트 52만 · 프리벤시아 57만* (PC 1.59)'],
+                ['도수 범위', '구면 0.00~-12.00D · 난시 0.00~-4.00D'],
+                ['근시억제존', '11개 링 · 약 57.1mm · 마이크로렌즈 1,021개'],
+                ['인증', '식약처 임상 심사 완료 · 미국 FDA 승인'],
+                ['프리벤시아', 'Crizal Prevencia · Light Scan E-SPF 35'],
+              ].map(([k, v]) => (
+                <div key={k} className="flex gap-1.5 text-[10.5px] leading-snug">
+                  <span className="w-[58px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
+                  <span className="font-semibold text-[var(--sub)]">{v}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--sub-2)]">
+              중심 약 9mm는 단초점으로 선명하게, 11개 링의 고도화 비구면 마이크로렌즈는 망막 앞에 억제 신호를 만들어 안축장 성장을 늦춥니다.
+            </p>
+          </div>
+        </div>
+      }
       priceHref="#/prices?tab=brand&kind=myopia"
       priceLabel="근시억제 렌즈 가격 보기"
     />
