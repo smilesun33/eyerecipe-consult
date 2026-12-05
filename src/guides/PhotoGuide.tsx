@@ -9,8 +9,8 @@ import { asset } from '../lib/asset'
 /**
  * 변색렌즈 가이드 — 니콘 트랜지션스® GEN S™
  *
- * 인물 사진 대신 브랜드 톤(피치 → 코랄 → 라일락 → 스카이)의 안경 제품 컷을 쓰고,
- * 같은 컷에서 렌즈 영역만 자외선 농도·컬러에 따라 물들입니다.
+ * 아이웨어 캠페인 톤의 스튜디오 모델 컷(뉴트럴 그레이 배경 · 얇은 샴페인골드 메탈 테 · 큰 투명 렌즈)을 쓰고,
+ * 같은 컷에서 두 렌즈 영역만 자외선 농도·컬러에 따라 물들입니다.
  *
  * GEN SPEED™(2분 이내 탈색) · GEN STYLE™(루비 추가, 8가지 컬러) · GEN SMART™(탈색 시 40% 더 빠른 시야 회복)와
  * 기본 3색·스타일 5색, 투명→옅음→중간→진함 4단계 농도는 니콘 트랜지션스 공식 팔레트 이미지 기준입니다.
@@ -48,10 +48,11 @@ const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<Color
 const BASIC = COLORS.filter((c) => c.group === 'basic')
 const STYLE = COLORS.filter((c) => c.group === 'style')
 
-/** gen-s-frame.jpg 안의 두 렌즈 안쪽 (이미지 기준 비율) */
+/** gen-s-model.jpg 안의 두 렌즈 안쪽 (이미지 기준 비율) — 금속 테 안쪽에 딱 맞춘 좌표.
+ *  rT·rB는 위·아래 모서리 반지름을 렌즈 높이에 대한 비율로 둡니다(아래쪽이 조금 더 둥글다). */
 const LENS_BOXES = [
-  { x0: 0.1592, x1: 0.4505, y0: 0.3623, y1: 0.6943 },
-  { x0: 0.5521, x1: 0.8477, y0: 0.3623, y1: 0.6943 },
+  { x0: 0.2805, x1: 0.4705, y0: 0.3038, y1: 0.5060, rT: 0.23, rB: 0.30 },
+  { x0: 0.5442, x1: 0.7295, y0: 0.3105, y1: 0.5120, rT: 0.23, rB: 0.30 },
 ]
 
 /** 투명 → 옅음 → 중간 → 진함. 단계가 곧 CAT 등급입니다. */
@@ -229,12 +230,32 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
       const w = (b.x1 - b.x0) * dw
       const h = (b.y1 - b.y0) * dh
       // 테(림) 안쪽에 딱 맞도록 — 조금만 넓혀 테 밑으로 숨깁니다.
-      return { x: dx + b.x0 * dw - w * 0.003, y: dy + b.y0 * dh - h * 0.003, w: w * 1.006, h: h * 1.006, r: Math.min(w, h) * 0.4 }
+      return {
+        x: dx + b.x0 * dw - w * 0.004,
+        y: dy + b.y0 * dh - h * 0.004,
+        w: w * 1.008,
+        h: h * 1.008,
+        rT: h * b.rT,
+        rB: h * b.rB,
+      }
     })
-    const path = (ctx2: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number; r: number }) => {
+    /* 렌즈 모양 그대로 — 위는 조금 편평하고 아래로 갈수록 둥근 사각형 */
+    const path = (ctx2: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number; rT: number; rB: number }) => {
+      const rt = Math.min(b.w / 2, b.h / 2, b.rT)
+      const rb = Math.min(b.w / 2, b.h / 2, b.rB)
+      const x1 = b.x + b.w
+      const y1 = b.y + b.h
       ctx2.beginPath()
-      if (typeof ctx2.roundRect === 'function') ctx2.roundRect(b.x, b.y, b.w, b.h, b.r)
-      else ctx2.rect(b.x, b.y, b.w, b.h)
+      ctx2.moveTo(b.x + rt, b.y)
+      ctx2.lineTo(x1 - rt, b.y)
+      ctx2.arcTo(x1, b.y, x1, b.y + rt, rt)
+      ctx2.lineTo(x1, y1 - rb)
+      ctx2.arcTo(x1, y1, x1 - rb, y1, rb)
+      ctx2.lineTo(b.x + rb, y1)
+      ctx2.arcTo(b.x, y1, b.x, y1 - rb, rb)
+      ctx2.lineTo(b.x, b.y + rt)
+      ctx2.arcTo(b.x, b.y, b.x + rt, b.y, rt)
+      ctx2.closePath()
     }
 
     // 렌즈를 통과한 빛처럼 채널을 곱해 어둡게 — 하이라이트는 그대로 남습니다.
@@ -256,8 +277,8 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     layer.ctx.restore()
     // 테에 닿는 렌즈 가장자리의 얇은 그늘 — 유리가 테 안쪽에 앉은 느낌을 줍니다.
     layer.ctx.save()
-    layer.ctx.strokeStyle = 'rgba(16,19,26,0.34)'
-    layer.ctx.lineWidth = Math.max(1.6, W * 0.004)
+    layer.ctx.strokeStyle = 'rgba(16,19,26,0.22)'
+    layer.ctx.lineWidth = Math.max(1.2, W * 0.0022)
     for (const b of boxes) {
       path(layer.ctx, b)
       layer.ctx.stroke()
@@ -642,13 +663,13 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         >
           {/* 왼쪽(아래) = 투명, 오른쪽(위) = 선택한 컬러·농도 */}
           <div className="media-layer">
-            <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="clear" />
+            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="clear" />
           </div>
           <div
             className="media-layer"
             style={{ clipPath: `polygon(${split}% 0%, 100% 0%, 100% 100%, ${split - DIAG}% 100%)` }}
           >
-            <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />
+            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />
           </div>
           <svg className="pointer-events-none absolute inset-0 z-[4] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line x1={split} y1={0} x2={split - DIAG} y2={100} stroke="rgba(255,255,255,0.92)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
@@ -675,13 +696,13 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         <div className="grid gap-2 sm:grid-cols-2">
       {[
         {
-          node: <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(c.mul, 0)} version="clear" />,
+          node: <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, 0)} version="clear" />,
           label: '실내 · UV 0%',
           sub: '투명',
           tone: 'clear' as const,
         },
         {
-          node: <SceneCanvas src={asset('images/gen-s-frame.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />,
+          node: <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />,
           label: uv === 0 ? '실내 · UV 0%' : `UV ${uv}% · ${c.label}`,
           sub: uv === 0 ? '투명' : `CAT ${cat}`,
           tone: 'tinted' as const,
