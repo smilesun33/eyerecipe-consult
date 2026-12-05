@@ -27,7 +27,17 @@ const OFFICE_PICKS = [
 ]
 
 export default function OfficeGuide({ go }: { go: (p: string) => void }) {
-  const [mode, setMode] = useState<Mode>('room')
+  const [distance, setDistance] = useState<1 | 2 | 3 | 4>(4)
+  const mode: Mode = distance === 1 ? 'near' : 'room'
+  const setMode = (m: Mode) => setDistance(m === 'near' ? 1 : 4)
+
+  /** 명시거리 원뿔 — 눈(화면 아래)에서 선택한 거리까지 뻗는 부채꼴 */
+  const CONE: Record<1 | 2 | 3 | 4, { y: number; half: number; label: string }> = {
+    1: { y: 0.8, half: 0.4, label: '1m · Near' },
+    2: { y: 0.64, half: 0.33, label: '2m' },
+    3: { y: 0.5, half: 0.27, label: '3m' },
+    4: { y: 0.37, half: 0.22, label: '4m · Room' },
+  }
 
   const render = (kind: 'progressive' | Mode) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
     const base = applyLens(lensBase(img, W, H), { contrast: 1.04, saturate: 1.02, brightness: 1.02 })
@@ -128,6 +138,42 @@ export default function OfficeGuide({ go }: { go: (p: string) => void }) {
             afterLabel={mode === 'room' ? '오피스 Room' : '오피스 Near'}
             footnote={mode === 'room' ? '책상 위 4m까지 한 초점으로, 모니터를 볼 때 목을 젖히지 않습니다.' : '1m 안쪽 문서·키보드에 맞춘 설계. 그 밖은 흐려집니다.'}
           />
+          <svg
+            className="pointer-events-none absolute inset-0 z-[3] h-full w-full"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="coneGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.42" />
+                <stop offset="70%" stopColor="#60a5fa" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.06" />
+              </linearGradient>
+            </defs>
+            <polygon
+              points={`50,100 ${50 - CONE[distance].half * 100},${CONE[distance].y * 100} ${50 + CONE[distance].half * 100},${CONE[distance].y * 100}`}
+              fill="url(#coneGrad)"
+              style={{ transition: 'all .45s ease' }}
+            />
+            <line
+              x1={50 - CONE[distance].half * 100}
+              y1={CONE[distance].y * 100}
+              x2={50 + CONE[distance].half * 100}
+              y2={CONE[distance].y * 100}
+              stroke="#bfdbfe"
+              strokeWidth="0.5"
+              strokeDasharray="1.6 1.4"
+              vectorEffect="non-scaling-stroke"
+              style={{ transition: 'all .45s ease' }}
+            />
+          </svg>
+          <div
+            className="pointer-events-none absolute left-1/2 z-[4] -translate-x-1/2 rounded-full bg-[#1d4ed8]/85 px-2.5 py-1 text-[10.5px] font-extrabold text-white backdrop-blur"
+            style={{ top: `${CONE[distance].y * 100}%`, transform: 'translate(-50%,-140%)', transition: 'top .45s ease' }}
+          >
+            {CONE[distance].label}
+          </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
             <div className="mt-2 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#7dd3fc]" />
@@ -147,12 +193,14 @@ export default function OfficeGuide({ go }: { go: (p: string) => void }) {
       controls={
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Seg
-            value={mode}
-            onChange={setMode}
-            label="오피스 설계"
+            value={String(distance) as '1' | '2' | '3' | '4'}
+            onChange={(v) => setDistance(Number(v) as 1 | 2 | 3 | 4)}
+            label="명시거리"
             options={[
-              { value: 'room', label: 'Room 4m' },
-              { value: 'near', label: 'Near 1m' },
+              { value: '1', label: '1m Near' },
+              { value: '2', label: '2m' },
+              { value: '3', label: '3m' },
+              { value: '4', label: '4m Room' },
             ]}
           />
           <div className="text-[11.5px] leading-relaxed text-[var(--sub)]">

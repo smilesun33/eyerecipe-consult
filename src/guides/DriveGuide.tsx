@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SceneCanvas, SplitStage } from '../components/Scene'
+import { DragLensStage, SceneCanvas } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { applyLens, lensBase, type ScenePreset } from '../lib/imaging'
 import { Slider, Seg } from '../ui'
@@ -14,7 +14,7 @@ const IMG: Record<Scene, string> = {
 }
 
 export default function DriveGuide({ go }: { go: (p: string) => void }) {
-  const [scene, setScene] = useState<Scene>('day')
+  const [scene, setScene] = useState<Scene>('night')
   const [boost, setBoost] = useState(60)
 
   const k = boost / 100
@@ -23,7 +23,7 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
     scene === 'day'
       ? { contrast: 0.98, saturate: 0.94, veiling: 0.09, bloomStrength: 0.5, bloomThreshold: 0.82, brightness: 1.02 }
       : scene === 'night'
-        ? { contrast: 0.98, saturate: 0.92, veiling: 0.2, bloomStrength: 1.1, bloomThreshold: 0.5, brightness: 1.0 }
+        ? { contrast: 0.96, saturate: 0.9, veiling: 0.26, bloomStrength: 1.45, bloomThreshold: 0.46, bloomRadius: 26, brightness: 1.0 }
         : { contrast: 0.9, saturate: 0.62, veiling: 0.3, bloomStrength: 0.7, bloomThreshold: 0.7, soften: { amount: 0.35, radius: 2.2 }, brightness: 0.98 }
 
   const after: ScenePreset =
@@ -75,12 +75,13 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
       id="drive"
       go={go}
       scene={
-        <SplitStage
-          before={<SceneCanvas src={asset(IMG[scene])} render={render(before)} version={`b-${scene}`} />}
+        <DragLensStage
+          before={<SceneCanvas src={asset(IMG[scene])} render={render(before)} version={`b-${scene}-${boost}`} />}
           after={<SceneCanvas src={asset(IMG[scene])} render={render(after)} version={`a-${scene}-${boost}`} />}
-          beforeLabel="일반 렌즈"
+          beforeLabel="맨눈 · 눈부심"
           afterLabel="드라이브 렌즈"
-          footnote={`${copy[scene].label} · ${copy[scene].note}`}
+          hint="렌즈 창을 끌어 차량·차선 위에 올려 보세요"
+          footprint={`${copy[scene].label} · ${copy[scene].note}`}
         />
       }
       controls={

@@ -518,6 +518,8 @@ export type BasicGroup = {
   extras?: { label: string; value: string }[]
   /** 카드 상단 브랜드 라벨 */
   brandLabel?: string
+  /** 표 셀에 금액 대신 보여 줄 문구 (예: '8~12만') */
+  priceText?: Record<number, string>
 }
 
 /**
@@ -628,6 +630,51 @@ export const BASIC_GROUPS: BasicGroup[] = [
       { label: '변색', value: 'Transitions GEN S +17만원 (기본·스타일 컬러)' },
       { label: '편광', value: 'Xperio +12만원 (SEEBLUE 불가)' },
       { label: '코팅', value: 'SEE+UV 기본 · PURE BLUE UV 선택' },
+    ],
+  },
+
+  {
+    key: 'photo',
+    name: '기본 변색',
+    short: '변색',
+    kind: 'function',
+    design: 'aspheric',
+    family: 'single',
+    brandLabel: '변색',
+    desc: '실내에서는 투명, 야외에서는 짙게. 자외선은 100% 막습니다.',
+    tags: ['변색'],
+    fit: ['outdoor'],
+    memo: '국산(ARION) 변색은 1.56 POTI 5컬러(그레이·브라운·핑크·퍼플·블루) 8만, 1.56 PHOTO 청광차단 12만, 1.60 POTOSPIN 15만·TRANSPIN 20만, 1.67 TRANSPIN 25만입니다. 1.50·1.74는 취급하지 않습니다.',
+    visual: 'photochromic',
+    prices: { 1.56: 120_000, 1.6: 200_000, 1.67: 250_000 },
+    priceText: { 1.56: '8~12만', 1.6: '15~20만', 1.67: '25만' },
+    extras: [
+      { label: '1.56', value: 'POTI 5컬러 8만 · PHOTO 청광차단 12만' },
+      { label: '1.60', value: 'POTOSPIN 15만 · TRANSPIN 20만' },
+      { label: '1.67', value: 'TRANSPIN 25만 (그레이)' },
+      { label: '1.50·1.74', value: '취급 없음' },
+    ],
+  },
+
+  {
+    key: 'photo-asahi',
+    name: '아사히 변색',
+    short: '아사히 변색',
+    kind: 'function',
+    design: 'aspheric',
+    family: 'single',
+    brandLabel: '아사히',
+    desc: '아사히 프리미엄 소재의 변색. 틴트 9컬러부터 스핀코팅 청광 변색까지.',
+    tags: ['변색', '프리미엄'],
+    fit: ['outdoor'],
+    memo: '1.56 TT7 SP 틴트 9컬러 10만 · 1.60 RS9 SP 스핀코팅 청광 25만 · 1.67 RS9 ASP 30만 · 1.74 RS9 ASP 50만. 선실크 1.60 비구면 선글라스(GRAY 85)는 10만입니다.',
+    visual: 'photochromic',
+    prices: { 1.56: 100_000, 1.6: 250_000, 1.67: 300_000, 1.74: 500_000 },
+    extras: [
+      { label: '1.56', value: 'TT7 SP 틴트 9컬러 10만' },
+      { label: '1.60', value: 'RS9 SP 스핀코팅 청광 25만' },
+      { label: '1.67 / 1.74', value: 'RS9 ASP 30만 / 50만' },
+      { label: '선글라스', value: '선실크 1.60 비구면 GRAY 85 · 10만' },
     ],
   },
 
@@ -768,35 +815,7 @@ export const BASIC_GROUPS: BasicGroup[] = [
     ],
   },
 
-  /* ------------------------ 누진 · 오피스 · 변색 · 청광 ------------------------ */
-  {
-    key: 'blue',
-    name: '기본 청광차단',
-    short: '청광',
-    kind: 'single',
-    design: 'aspheric',
-    family: 'multi',
-    desc: '모니터·스마트폰의 청광(415~455nm)을 덜어냅니다.',
-    tags: ['청광'],
-    fit: ['monitor'],
-    memo: '흡수형은 노란 기운이 살짝 있습니다. 반사형과 비교해 보여 주세요.',
-    visual: 'blue',
-    prices: { 1.56: 70_000, 1.6: 85_000, 1.67: 120_000, 1.74: 190_000 },
-  },
-  {
-    key: 'photo',
-    name: '기본 변색',
-    short: '변색',
-    kind: 'function',
-    design: 'aspheric',
-    family: 'multi',
-    desc: '실내에서는 투명, 야외에서는 짙게. 자외선은 100% 막습니다.',
-    tags: ['변색'],
-    fit: ['outdoor'],
-    memo: '기본 3색(그레이·브라운·그린)과 스타일 5색(앰버·퍼플·에메랄드·사파이어·루비), 4단계 농도와 실내 복귀 속도를 확인해 드립니다. 차 안에서는 잘 변하지 않습니다.',
-    visual: 'photochromic',
-    prices: { 1.56: 120_000, 1.6: 150_000, 1.67: 200_000, 1.74: 280_000 },
-  },
+  /* ----------------------------- 누진 · 오피스 · 근적외선 ----------------------------- */
   {
     key: 'prog1',
     name: '누진 입문',

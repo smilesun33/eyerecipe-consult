@@ -7,7 +7,7 @@ import { Slider, Seg } from '../ui'
 import { asset } from '../lib/asset'
 
 type Design = 'spherical' | 'aspheric' | 'double'
-type Tab = 'edge' | 'eye' | 'thick' | 'triple'
+type Tab = 'edge' | 'grid' | 'eye' | 'thick' | 'triple'
 
 const DESIGN_LABEL: Record<Design, string> = { spherical: '구면', aspheric: '비구면', double: '양면비구면' }
 const K: Record<Design, number> = { spherical: 0.34, aspheric: 0.19, double: 0.09 }
@@ -73,6 +73,64 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
     for (const r of FACE_REGIONS) lensSheen(ctx, W, H, r, 0.07)
   }
 
+  /* --------------------------------- grid ---------------------------------- */
+  const gridRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number) => {
+    const cx = W / 2
+    const cy = H / 2
+    const R = Math.min(W, H) * 0.45
+    ctx.fillStyle = '#0b0e13'
+    ctx.fillRect(0, 0, W, H)
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(cx, cy, R, 0, Math.PI * 2)
+    ctx.clip()
+    const bg = ctx.createRadialGradient(cx, cy - R * 0.2, R * 0.1, cx, cy, R)
+    bg.addColorStop(0, '#1c2431')
+    bg.addColorStop(1, '#0b0e13')
+    ctx.fillStyle = bg
+    ctx.fillRect(0, 0, W, H)
+
+    // 구면은 가장자리로 갈수록 격자가 안쪽으로 휘고, 양면비구면은 거의 곧게 유지됩니다.
+    const k = d === 'spherical' ? 0.42 : d === 'aspheric' ? 0.12 : 0.04
+    const warp = (x: number, y: number): [number, number] => {
+      const dx = x - cx
+      const dy = y - cy
+      const r = Math.hypot(dx, dy) / R
+      const f = 1 - k * Math.pow(Math.min(1, r), 3)
+      return [cx + dx * f, cy + dy * f]
+    }
+    const step = W * 0.062
+    ctx.strokeStyle = 'rgba(147,197,253,.9)'
+    ctx.lineWidth = Math.max(1, W * 0.0016)
+    for (let x = cx - R - step; x <= cx + R + step; x += step) {
+      ctx.beginPath()
+      for (let y = cy - R; y <= cy + R; y += R / 26) {
+        const [px, py] = warp(x, y)
+        if (y <= cy - R + 0.1) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+      ctx.stroke()
+    }
+    for (let y = cy - R - step; y <= cy + R + step; y += step) {
+      ctx.beginPath()
+      for (let x = cx - R; x <= cx + R; x += R / 26) {
+        const [px, py] = warp(x, y)
+        if (x <= cx - R + 0.1) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+      ctx.stroke()
+    }
+    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(cx, cy, R, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'
+    ctx.lineWidth = Math.max(2, W * 0.004)
+    ctx.stroke()
+    ctx.fillStyle = 'rgba(255,255,255,.7)'
+    ctx.font = `800 ${Math.round(W * 0.022)}px -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+    ctx.fillText(d === 'spherical' ? '구면 — 가장자리로 갈수록 휨' : `${DESIGN_LABEL[d]} — 끝까지 곧게`, W * 0.03, H * 0.955)
+  }
+
   const eyeBefore = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender('spherical')} version={`eye-b-${power}-${index}`} />
   const eyeAfter = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender(design)} version={`eye-a-${version}`} />
 
@@ -89,6 +147,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
           label="비교 항목"
           options={[
             { value: 'edge', label: '주변부 왜곡' },
+            { value: 'grid', label: '격자 왜곡' },
             { value: 'eye', label: '눈 크기' },
             { value: 'thick', label: '두께' },
             { value: 'triple', label: '3단 비교' },
@@ -185,6 +244,14 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
               </text>
             </svg>
           </div>
+        ) : tab === 'grid' ? (
+          <SplitStage
+            before={<SceneCanvas src={asset('images/lines.jpg')} render={gridRender('spherical')} version="grid-s" />}
+            after={<SceneCanvas src={asset('images/lines.jpg')} render={gridRender(design)} version={`grid-${version}`} />}
+            beforeLabel="구면렌즈"
+            afterLabel={DESIGN_LABEL[design]}
+            footnote="같은 격자를 렌즈로 봤을 때 — 구면은 가장자리 격자가 안쪽으로 휘고, 양면비구면은 끝까지 곧게 남습니다."
+          />
         ) : tab === 'edge' ? (
           <SplitStage
             before={<SceneCanvas src={asset('images/lines.jpg')} render={edgeRender('spherical')} version={`edge-b-${power}`} />}

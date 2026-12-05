@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GuideShell } from '../components/GuideShell'
+import MyopiaProjection from '../components/MyopiaProjection'
 import { Icon, Seg } from '../ui'
 
 type Mode = 'single' | 'control'
@@ -282,6 +283,8 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
       ]}
       footnote="억제율은 각 사 임상시험(2년) 기준이며 착용 시간·유전·환경에 따라 달라집니다. 식약처 허가·적응증과 처방은 제조사 자료와 검안 결과를 따릅니다."
       extra={
+        <div className="grid gap-2">
+        <MyopiaProjection />
         <div className="rounded-[16px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
@@ -352,6 +355,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
               중심 약 9mm는 단초점으로 선명하게, 11개 링의 고도화 비구면 마이크로렌즈는 망막 앞에 억제 신호를 만들어 안축장 성장을 늦춥니다.
             </p>
           </div>
+        </div>
         </div>
       }
       priceHref="#/prices?tab=brand&kind=myopia"

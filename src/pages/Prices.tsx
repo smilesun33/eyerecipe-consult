@@ -115,8 +115,8 @@ export default function Prices({ go }: { go: (p: string) => void }) {
     {
       key: 'single',
       tag: '단초점',
-      title: '단초점 라인업 6',
-      sub: '국산 · 아사히 · 니콘 마이옵시 · 씨맥스 INF — 1.50부터 1.74까지',
+      title: '단초점 라인업 8',
+      sub: '국산·아사히·마이옵시·씨맥스 INF · 기본 변색(국산 ARION / 아사히 ASAHI-LITE) — 1.50부터 1.74까지',
       groups: BASIC_GROUPS.filter((g) => g.family === 'single'),
       indices: BASIC_INDICES_ALL,
     },
@@ -138,9 +138,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
     },
     {
       key: 'multi',
-      tag: '누진·변색',
-      title: '누진 · 변색 · 청광',
-      sub: '누진 입문~프리미엄 · 기본 변색 · 청광차단 · 근적외선',
+      tag: '누진·오피스',
+      title: '누진 · 오피스 · 근적외선',
+      sub: '누진 입문~프리미엄 · 오피스 · 근적외선 차단',
       groups: BASIC_GROUPS.filter((g) => g.family === 'multi'),
       indices: BASIC_INDICES,
     },
@@ -225,7 +225,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                   >
                     <span className={`block text-[10px] font-bold ${idx === i ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>{i.toFixed(2)}</span>
                     <span className={`mono block text-[11.5px] font-extrabold ${idx === i ? 'text-white' : 'text-[var(--ink-2)]'}`}>
-                      {ipPrice != null ? Math.round(ipPrice / 1000).toLocaleString('ko-KR') : '—'}
+                      {g.priceText?.[i] ?? (ipPrice != null ? Math.round(ipPrice / 1000).toLocaleString('ko-KR') : '—')}
                     </span>
                   </button>
                 )

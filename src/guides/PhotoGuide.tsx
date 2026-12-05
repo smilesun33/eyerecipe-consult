@@ -19,7 +19,7 @@ import { asset } from '../lib/asset'
 
 type Color = 'gray' | 'brown' | 'green' | 'amber' | 'purple' | 'emerald' | 'sapphire' | 'ruby'
 type Tab = 'glasses' | 'scene' | 'palette' | 'compare'
-type Compare = 'diagonal' | 'side'
+type Compare = 'diagonal' | 'side' | 'both'
 
 type ColorDef = {
   key: Color
@@ -34,28 +34,51 @@ type ColorDef = {
 }
 
 const COLORS: ColorDef[] = [
-  { key: 'gray', label: '그레이', en: 'GREY', group: 'basic', dot: '#4b5157', mul: [0.26, 0.27, 0.29], scene: [0.46, 0.47, 0.5] },
-  { key: 'brown', label: '브라운', en: 'BROWN', group: 'basic', dot: '#6f4a2b', mul: [0.33, 0.22, 0.13], scene: [0.52, 0.4, 0.26] },
-  { key: 'green', label: '그린', en: 'GRAPHITE GREEN', group: 'basic', dot: '#46603f', mul: [0.24, 0.29, 0.22], scene: [0.42, 0.52, 0.4] },
-  { key: 'amber', label: '앰버', en: 'AMBER', group: 'style', dot: '#a9761e', mul: [0.4, 0.26, 0.08], scene: [0.58, 0.44, 0.2] },
-  { key: 'purple', label: '퍼플', en: 'AMETHYST', group: 'style', dot: '#6b4478', mul: [0.28, 0.15, 0.34], scene: [0.5, 0.34, 0.62] },
-  { key: 'emerald', label: '에메랄드', en: 'EMERALD', group: 'style', dot: '#245c47', mul: [0.1, 0.3, 0.22], scene: [0.28, 0.56, 0.44] },
-  { key: 'sapphire', label: '사파이어', en: 'SAPPHIRE', group: 'style', dot: '#2a4a86', mul: [0.12, 0.2, 0.4], scene: [0.3, 0.42, 0.68] },
-  { key: 'ruby', label: '루비', en: 'RUBY', group: 'style', dot: '#8b2b47', mul: [0.34, 0.1, 0.18], scene: [0.56, 0.28, 0.36], isNew: true },
+  { key: 'gray', label: '그레이', en: 'GREY', group: 'basic', dot: '#4b5157', mul: [0.37, 0.38, 0.40], scene: [0.46, 0.47, 0.5] },
+  { key: 'brown', label: '브라운', en: 'BROWN', group: 'basic', dot: '#6f4a2b', mul: [0.44, 0.31, 0.21], scene: [0.52, 0.4, 0.26] },
+  { key: 'green', label: '그린', en: 'GRAPHITE GREEN', group: 'basic', dot: '#46603f', mul: [0.34, 0.40, 0.32], scene: [0.42, 0.52, 0.4] },
+  { key: 'amber', label: '앰버', en: 'AMBER', group: 'style', dot: '#a9761e', mul: [0.50, 0.35, 0.16], scene: [0.58, 0.44, 0.2] },
+  { key: 'purple', label: '퍼플', en: 'AMETHYST', group: 'style', dot: '#6b4478', mul: [0.40, 0.24, 0.45], scene: [0.5, 0.34, 0.62] },
+  { key: 'emerald', label: '에메랄드', en: 'EMERALD', group: 'style', dot: '#245c47', mul: [0.22, 0.41, 0.32], scene: [0.28, 0.56, 0.44] },
+  { key: 'sapphire', label: '사파이어', en: 'SAPPHIRE', group: 'style', dot: '#2a4a86', mul: [0.24, 0.33, 0.52], scene: [0.3, 0.42, 0.68] },
+  { key: 'ruby', label: '루비', en: 'RUBY', group: 'style', dot: '#8b2b47', mul: [0.46, 0.20, 0.29], scene: [0.56, 0.28, 0.36], isNew: true },
 ]
 
 const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<Color, ColorDef>
 const BASIC = COLORS.filter((c) => c.group === 'basic')
 const STYLE = COLORS.filter((c) => c.group === 'style')
 
-/** gen-s-model.jpg 안의 두 렌즈 안쪽 (이미지 기준 비율) — 금속 테 안쪽에 딱 맞춘 좌표.
- *  rT·rB는 위·아래 모서리 반지름을 렌즈 높이에 대한 비율로 둡니다(아래쪽이 조금 더 둥글다). */
-const LENS_BOXES = [
-  { x0: 0.2805, x1: 0.4705, y0: 0.3038, y1: 0.5060, rT: 0.23, rB: 0.30 },
-  { x0: 0.5442, x1: 0.7295, y0: 0.3105, y1: 0.5120, rT: 0.23, rB: 0.30 },
+/** gen-s-model.jpg 안의 두 렌즈 윤곽 (이미지 기준 비율) — 금속 테 안쪽 경계를
+ *  이미지에서 픽셀 단위로 추적해 뽑은 다점 경로입니다. [x0,y0,x1,y1,...] (0~1).
+ *  테 안쪽에 정확히 앉도록 착색은 이 경로 안쪽에서만 칠하고, 테 자체는 원본 픽셀로
+ *  다시 덮어 그립니다(renderRim) — 그래서 착색이 테를 1px도 넘지 않습니다. */
+const LENS_TRACE: number[][] = [
+  [0.4712,0.4047,0.4681,0.4119,0.4639,0.4184,0.4598,0.4243,0.4577,0.4305,0.4559,0.4364,0.4531,0.4417,0.4515,0.4481,0.4508,0.4552,0.4488,0.4610,0.4479,0.4689,0.4486,0.4795,0.4468,0.4878,0.4428,0.4936,0.4385,0.4990,0.4340,0.5044,0.4289,0.5088,0.4231,0.5109,0.4169,0.5113,0.4108,0.5113,0.4051,0.5124,0.3995,0.5141,0.3938,0.5148,0.3882,0.5120,0.3828,0.5082,0.3770,0.5088,0.3712,0.5104,0.3655,0.5090,0.3604,0.5055,0.3554,0.5019,0.3498,0.4997,0.3440,0.4976,0.3383,0.4946,0.3328,0.4908,0.3279,0.4860,0.3237,0.4800,0.3199,0.4736,0.3163,0.4670,0.3133,0.4599,0.3107,0.4525,0.3085,0.4449,0.3064,0.4372,0.3048,0.4293,0.3038,0.4212,0.3029,0.4131,0.3020,0.4049,0.3012,0.3965,0.3009,0.3880,0.3009,0.3793,0.3010,0.3704,0.3010,0.3611,0.3011,0.3515,0.3030,0.3426,0.3064,0.3345,0.3102,0.3267,0.3146,0.3196,0.3201,0.3138,0.3264,0.3095,0.3333,0.3068,0.3403,0.3051,0.3471,0.3040,0.3536,0.3032,0.3599,0.3029,0.3659,0.3027,0.3717,0.3023,0.3773,0.3020,0.3828,0.3021,0.3882,0.3026,0.3936,0.3030,0.3989,0.3031,0.4043,0.3038,0.4097,0.3046,0.4151,0.3053,0.4209,0.3059,0.4268,0.3069,0.4326,0.3085,0.4391,0.3097,0.4460,0.3111,0.4517,0.3148,0.4569,0.3199,0.4623,0.3252,0.4674,0.3308,0.4721,0.3371,0.4761,0.3445,0.4782,0.3530,0.4790,0.3621,0.4803,0.3707,0.4800,0.3795,0.4766,0.3887,0.4734,0.3972],
+  [0.7273,0.4110,0.7262,0.4192,0.7250,0.4272,0.7236,0.4351,0.7219,0.4428,0.7200,0.4505,0.7179,0.4580,0.7154,0.4654,0.7127,0.4726,0.7096,0.4796,0.7061,0.4863,0.7020,0.4924,0.6975,0.4979,0.6923,0.5024,0.6868,0.5057,0.6809,0.5081,0.6750,0.5098,0.6692,0.5111,0.6635,0.5121,0.6579,0.5128,0.6524,0.5135,0.6469,0.5138,0.6415,0.5138,0.6361,0.5140,0.6306,0.5145,0.6251,0.5146,0.6195,0.5140,0.6140,0.5128,0.6087,0.5106,0.6042,0.5062,0.6008,0.4992,0.5967,0.4940,0.5914,0.4918,0.5859,0.4893,0.5807,0.4858,0.5758,0.4816,0.5710,0.4767,0.5666,0.4712,0.5633,0.4646,0.5607,0.4574,0.5584,0.4501,0.5568,0.4424,0.5558,0.4346,0.5548,0.4268,0.5533,0.4189,0.5517,0.4109,0.5506,0.4027,0.5492,0.3940,0.5475,0.3850,0.5469,0.3758,0.5472,0.3665,0.5484,0.3573,0.5507,0.3485,0.5541,0.3405,0.5585,0.3333,0.5638,0.3272,0.5699,0.3224,0.5764,0.3188,0.5832,0.3163,0.5898,0.3144,0.5963,0.3131,0.6026,0.3121,0.6086,0.3115,0.6144,0.3111,0.6200,0.3108,0.6255,0.3105,0.6308,0.3103,0.6362,0.3103,0.6414,0.3107,0.6467,0.3111,0.6520,0.3112,0.6575,0.3114,0.6630,0.3120,0.6687,0.3125,0.6747,0.3131,0.6809,0.3141,0.6874,0.3152,0.6942,0.3167,0.7008,0.3195,0.7070,0.3235,0.7128,0.3286,0.7178,0.3346,0.7220,0.3417,0.7252,0.3498,0.7274,0.3584,0.7287,0.3673,0.7293,0.3764,0.7293,0.3854,0.7289,0.3941,0.7282,0.4027],
 ]
 
-/** 투명 → 옅음 → 중간 → 진함. 단계가 곧 CAT 등급입니다. */
+type LensPath = { pts: [number, number][]; x: number; y: number; w: number; h: number }
+
+/** 비율 좌표 → 캔버스 좌표. */
+const lensPaths = (dw: number, dh: number, dx: number, dy: number): LensPath[] =>
+  LENS_TRACE.map((flat) => {
+    const pts: [number, number][] = []
+    for (let i = 0; i < flat.length; i += 2) pts.push([dx + flat[i] * dw, dy + flat[i + 1] * dh])
+    const xs = pts.map((p) => p[0])
+    const ys = pts.map((p) => p[1])
+    const x = Math.min(...xs)
+    const y = Math.min(...ys)
+    return { pts, x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+  })
+
+/** 다점 경로를 그립니다. */
+const tracePath = (ctx2: CanvasRenderingContext2D, pts: [number, number][]) => {
+  ctx2.beginPath()
+  ctx2.moveTo(pts[0][0], pts[0][1])
+  for (let i = 1; i < pts.length; i++) ctx2.lineTo(pts[i][0], pts[i][1])
+  ctx2.closePath()
+}
+
 const STEPS = [
   { uv: 0, label: '투명', cat: 0 },
   { uv: 25, label: '옅음', cat: 1 },
@@ -168,6 +191,37 @@ const COMPARE_ROWS = [
   { key: 'fade', label: '탈색 속도' },
 ] as const
 
+/** 트랜지션스 단초점 가격표 — 변색 단초점(RX) 표. null은 '–'(취급 없음). */
+type PriceCellData = { v: string; cap?: string } | null
+const SINGLE_RX_ROWS: { name: string; rows: { coat: string; cells: PriceCellData[] }[] }[] = [
+  {
+    name: 'GEN S',
+    rows: [
+      { coat: 'ECC', cells: [null, null, { v: '40', cap: '기본+스타일' }, { v: '30', cap: '기본+스타일' }] },
+      {
+        coat: 'SEE+UV',
+        cells: [
+          { v: '95*', cap: '그레이·브라운' },
+          { v: '75*', cap: '그레이·브라운' },
+          { v: '43*' },
+          { v: '33*' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'XTRACTIVE',
+    rows: [
+      { coat: 'Crizal Rock', cells: [null, null, { v: '43*' }, { v: '33*' }] },
+      { coat: '스타일미러', cells: [null, null, { v: '46*', cap: 'Crizal Rock' }, null] },
+    ],
+  },
+  {
+    name: 'XTRACTIVE POLARIZED',
+    rows: [{ coat: 'Crizal Rock', cells: [null, null, { v: '48*' }, { v: '38*' }] }],
+  },
+]
+
 /** 스타일 미러 — XTRACTIVE 전용 컬러차트 */
 const MIRRORS = [
   {
@@ -226,37 +280,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     if (amount <= 0.02) return
 
     const { dx, dy, dw, dh } = fitCover(img.naturalWidth, img.naturalHeight, W, H)
-    const boxes = LENS_BOXES.map((b) => {
-      const w = (b.x1 - b.x0) * dw
-      const h = (b.y1 - b.y0) * dh
-      // 테(림) 안쪽에 딱 맞도록 — 조금만 넓혀 테 밑으로 숨깁니다.
-      return {
-        x: dx + b.x0 * dw - w * 0.004,
-        y: dy + b.y0 * dh - h * 0.004,
-        w: w * 1.008,
-        h: h * 1.008,
-        rT: h * b.rT,
-        rB: h * b.rB,
-      }
-    })
-    /* 렌즈 모양 그대로 — 위는 조금 편평하고 아래로 갈수록 둥근 사각형 */
-    const path = (ctx2: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number; rT: number; rB: number }) => {
-      const rt = Math.min(b.w / 2, b.h / 2, b.rT)
-      const rb = Math.min(b.w / 2, b.h / 2, b.rB)
-      const x1 = b.x + b.w
-      const y1 = b.y + b.h
-      ctx2.beginPath()
-      ctx2.moveTo(b.x + rt, b.y)
-      ctx2.lineTo(x1 - rt, b.y)
-      ctx2.arcTo(x1, b.y, x1, b.y + rt, rt)
-      ctx2.lineTo(x1, y1 - rb)
-      ctx2.arcTo(x1, y1, x1 - rb, y1, rb)
-      ctx2.lineTo(b.x + rb, y1)
-      ctx2.arcTo(b.x, y1, b.x, y1 - rb, rb)
-      ctx2.lineTo(b.x, b.y + rt)
-      ctx2.arcTo(b.x, b.y, b.x + rt, b.y, rt)
-      ctx2.closePath()
-    }
+    const lenses = lensPaths(dw, dh, dx, dy)
 
     // 렌즈를 통과한 빛처럼 채널을 곱해 어둡게 — 하이라이트는 그대로 남습니다.
     const stained = tint(base, mul)
@@ -265,40 +289,55 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     // 어두워진 유리에도 남는 반사광
     layer.ctx.save()
     layer.ctx.globalCompositeOperation = 'screen'
-    for (const b of boxes) {
+    for (const b of lenses) {
       const g = layer.ctx.createLinearGradient(b.x, b.y, b.x + b.w * 0.4, b.y + b.h)
-      g.addColorStop(0, 'rgba(255,255,255,0.17)')
-      g.addColorStop(0.42, 'rgba(255,255,255,0.04)')
+      g.addColorStop(0, 'rgba(255,255,255,0.16)')
+      g.addColorStop(0.42, 'rgba(255,255,255,0.035)')
       g.addColorStop(1, 'rgba(255,255,255,0)')
       layer.ctx.fillStyle = g
-      path(layer.ctx, b)
+      tracePath(layer.ctx, b.pts)
       layer.ctx.fill()
     }
     layer.ctx.restore()
-    // 테에 닿는 렌즈 가장자리의 얇은 그늘 — 유리가 테 안쪽에 앉은 느낌을 줍니다.
+
+    // 실제 변색렌즈처럼 눈매가 은은히 비치도록 원본을 아주 얇게 얹습니다.
     layer.ctx.save()
-    layer.ctx.strokeStyle = 'rgba(16,19,26,0.22)'
-    layer.ctx.lineWidth = Math.max(1.2, W * 0.0022)
-    for (const b of boxes) {
-      path(layer.ctx, b)
-      layer.ctx.stroke()
-    }
+    layer.ctx.globalCompositeOperation = 'source-over'
+    layer.ctx.globalAlpha = 0.1 + 0.06 * (1 - strength)
+    layer.ctx.drawImage(base, 0, 0)
     layer.ctx.restore()
 
-    // 렌즈 안쪽 모양대로 마스크를 만들어 테 아래로 자연스럽게 잠기게 합니다.
+    // 렌즈 안쪽 모양대로 마스크 — 착색은 테 안쪽까지만 칠합니다.
     const mask = makeCanvas(W, H)
     mask.ctx.save()
-    mask.ctx.filter = `blur(${Math.max(0.5, W * 0.0008)}px)`
+    mask.ctx.filter = `blur(${Math.max(0.4, W * 0.0006)}px)`
     mask.ctx.fillStyle = '#fff'
-    for (const b of boxes) {
-      path(mask.ctx, b)
+    for (const b of lenses) {
+      tracePath(mask.ctx, b.pts)
       mask.ctx.fill()
     }
     mask.ctx.restore()
 
     layer.ctx.globalCompositeOperation = 'destination-in'
     layer.ctx.drawImage(mask.c, 0, 0)
+
+    // 테(림)를 원본 픽셀로 되살립니다 — 착색이 테 위로 새지 않고 테가 선명하게 남습니다.
+    const rim = makeCanvas(W, H)
+    rim.ctx.drawImage(base, 0, 0)
+    const ring = makeCanvas(W, H)
+    ring.ctx.save()
+    ring.ctx.strokeStyle = '#fff'
+    ring.ctx.lineJoin = 'round'
+    ring.ctx.lineWidth = Math.max(4, W * 0.0075)
+    for (const b of lenses) {
+      tracePath(ring.ctx, b.pts)
+      ring.ctx.stroke()
+    }
+    ring.ctx.restore()
+    rim.ctx.globalCompositeOperation = 'destination-in'
+    rim.ctx.drawImage(ring.c, 0, 0)
     layer.ctx.globalCompositeOperation = 'source-over'
+    layer.ctx.drawImage(rim.c, 0, 0)
 
     ctx.save()
     ctx.globalAlpha = amount
@@ -692,7 +731,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
             </span>
           )}
         </div>
-      ) : (
+      ) : compare === 'side' ? (
         <div className="grid gap-2 sm:grid-cols-2">
       {[
         {
@@ -722,6 +761,24 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         </div>
       ))}
         </div>
+      ) : (
+        <div className="media-stage relative overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
+          <div className="media-layer">
+            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="both-clear" />
+          </div>
+          <div className="media-layer" style={{ opacity: strength, transition: 'opacity .7s ease' }}>
+            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, 1)} version={`both-${uv}-${color}`} />
+          </div>
+          <span className="media-tag" style={{ left: 12 }}>
+            {uv === 0 ? '실내 · 양쪽 투명' : `UV ${uv}% · ${c.label}`}
+          </span>
+          <span className="media-tag" style={{ right: 12 }}>
+            {uv === 0 ? 'UV 0%' : `CAT ${cat} · UV ${uv}%`}
+          </span>
+          <span className="pointer-events-none absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 rounded-full bg-black/55 px-3.5 py-1.5 text-[11.5px] font-bold text-white/95 backdrop-blur">
+            UV 0%(실내)·85%(야외)를 눌러 양쪽이 함께 변하는 모습을 보세요
+          </span>
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="rounded-full bg-[#f0f2f6] px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.02em] text-[var(--sub)]">NIKON LENSWEAR</span>
@@ -734,6 +791,9 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           </button>
           <button onClick={() => setCompare('side')} data-on={compare === 'side'} className="chip focus-ring" aria-pressed={compare === 'side'}>
             나란히
+          </button>
+          <button onClick={() => setCompare('both')} data-on={compare === 'both'} className="chip focus-ring" aria-pressed={compare === 'both'}>
+            양쪽 변색
           </button>
         </div>
       </div>
@@ -1050,50 +1110,189 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
                 <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">TRANSITIONS SINGLE VISION</div>
                 <div className="mt-0.5 text-[15px] font-extrabold tracking-tight">트랜지션스 단초점 가격표</div>
               </div>
-              <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">* 태국 주문 8~9일</span>
+              <span className="text-[10.5px] font-semibold text-[var(--sub-2)]">단위 만원 · VAT 포함</span>
             </div>
-            {[
-              {
-                title: '프리미엄 변색 (RX)',
-                rows: [
-                  ['씨맥스 INF GEN S', '1.67 77만 · 1.60 67만 · 1.50 57만'],
-                  ['라이트 뷰핏 GEN S', '1.67 62만 · 1.60 52만 · 1.50 42만'],
-                  ['라이트 뷰핏 엑스트라액티브', '1.67 65만* · 1.60 55만* · 1.50 45만*'],
-                  ['라이트 뷰핏 엑스트라액티브 편광', '1.67 70만* · 1.60 60만* · 1.50 50만*'],
-                ],
-              },
-              {
-                title: '변색 단초점 (RX)',
-                rows: [
-                  ['GEN S ECC', '1.60 구면 40만 · 1.50 구면 30만'],
-                  ['GEN S SEE+UV', '1.74 95만* · 1.67 75만* · 1.60 43만 · 1.50 33만'],
-                  ['엑스트라액티브 (Crizal Rock)', '1.60 43만* · 1.50 33만* (스타일미러 1.60 46만*)'],
-                  ['엑스트라액티브 편광', '1.60 48만* · 1.50 38만*'],
-                ],
-              },
-              {
-                title: '변색 단초점 (여벌)',
-                rows: [
-                  ['GEN S ECC', '1.60 비구면 35만 (그레이/브라운) · 1.56 비구면 25만 (그레이)'],
-                  ['트랜지션스 클래식 ECCUV', '1.60 비구면 22만 (그레이/브라운) · 1.56 비구면 15만'],
-                ],
-              },
-            ].map((g) => (
-              <div key={g.title} className="mt-2.5">
-                <div className="text-[10.5px] font-extrabold text-[var(--sub-2)]">{g.title}</div>
-                <div className="mt-1 grid gap-[3px]">
-                  {g.rows.map(([name, price]) => (
-                    <div key={name} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[8px] bg-[var(--card-2)] px-2.5 py-1.5">
-                      <span className="w-[150px] shrink-0 text-[10.5px] font-extrabold text-[var(--ink-2)]">{name}</span>
-                      <span className="text-[10.5px] font-semibold text-[var(--sub)]">{price}</span>
-                    </div>
-                  ))}
+
+            {/* ① 프리미엄 변색 단초점 (RX) */}
+            <div className="mt-3">
+              <div className="flex items-center gap-1.5">
+                <span className="h-3.5 w-1 rounded-full" style={{ background: 'linear-gradient(180deg,#4b6ea8,#2f4a7a)' }} />
+                <span className="text-[11.5px] font-extrabold text-[var(--ink)]">프리미엄 변색 단초점 (RX)</span>
+              </div>
+              <div className="mt-1.5 overflow-x-auto rounded-[10px] border border-[var(--line)]">
+                <table className="w-full border-collapse text-[10.5px]" style={{ minWidth: 480 }}>
+                  <thead>
+                    <tr className="bg-[#f3f6fa] text-[var(--sub)]">
+                      <th className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left font-extrabold" style={{ width: 96 }}>제품 · 코팅</th>
+                      <th colSpan={3} className="border-b border-l border-[var(--line)] px-2 py-1.5 text-center font-extrabold text-[var(--ink-2)]">씨맥스 INF</th>
+                      <th colSpan={3} className="border-b border-l border-[var(--line)] px-2 py-1.5 text-center font-extrabold text-[var(--ink-2)]">라이트 뷰핏</th>
+                    </tr>
+                    <tr className="bg-[#f8fafc] text-[var(--sub-2)]">
+                      <th className="border-b border-[var(--line)] px-2 py-1 text-left text-[9.5px] font-bold">굴절률</th>
+                      {['1.67', '1.60', '1.50', '1.67', '1.60', '1.50'].map((v, i) => (
+                        <th key={i} className={`border-b border-[var(--line)] px-1.5 py-1 text-right text-[9.5px] font-bold ${i === 0 || i === 3 ? 'border-l' : ''}`}>{v}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[
+                      { name: 'GEN S', cells: ['77', '67', '57', '62', '52', '42'], cap: '기본+스타일컬러' },
+                      { name: 'XTRACTIVE', cells: ['–', '–', '–', '65*', '55*', '45*'], cap: '기본+스타일미러' },
+                      { name: 'XTRACTIVE POLARIZED', cells: ['–', '–', '–', '70*', '60*', '50*'] },
+                    ].map((r, ri) => (
+                      <tr key={r.name} className={ri % 2 ? 'bg-[#fbfcfd]' : ''}>
+                        <th scope="row" className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left align-middle text-[10px] font-extrabold text-[var(--ink-2)]">{r.name}</th>
+                        {r.cells.map((v, i) => (
+                          <td key={i} className={`border-b border-[var(--line)] px-1.5 py-1.5 text-right align-middle ${i === 0 || i === 3 ? 'border-l' : ''} ${v === '–' ? 'text-[var(--sub-2)]' : 'mono font-extrabold text-[var(--ink)]'}`}>
+                            {v === '–' ? '–' : `${v}만`}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                    <tr className="bg-[#f8fafc]">
+                      <th scope="row" className="px-2 py-1.5 text-left text-[9.5px] font-extrabold text-[var(--sub)]">마킹</th>
+                      {['π4', 'π3', 'π1', '∪4', '∪3', '∪1'].map((v, i) => (
+                        <td key={i} className={`px-1.5 py-1.5 text-right text-[10px] font-bold text-[var(--sub)] ${i === 0 || i === 3 ? 'border-l border-[var(--line)]' : ''}`}>{v}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* ② 변색 단초점 (RX) */}
+            <div className="mt-3.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-3.5 w-1 rounded-full" style={{ background: 'linear-gradient(180deg,#6f8fbf,#43608c)' }} />
+                <span className="text-[11.5px] font-extrabold text-[var(--ink)]">변색 단초점 (RX)</span>
+              </div>
+              <div className="mt-1.5 overflow-x-auto rounded-[10px] border border-[var(--line)]">
+                <table className="w-full border-collapse text-[10.5px]" style={{ minWidth: 560 }}>
+                  <thead>
+                    <tr className="bg-[#f3f6fa] text-[var(--sub)]">
+                      <th className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left font-extrabold" style={{ width: 92 }}>제품</th>
+                      <th className="whitespace-nowrap border-b border-l border-[var(--line)] px-2 py-1.5 text-left font-extrabold" style={{ width: 104 }}>코팅</th>
+                      {['1.74 비구면', '1.67 비구면', '1.60 구면', '1.50 구면'].map((v, i) => (
+                        <th key={v} className={`whitespace-nowrap border-b border-[var(--line)] px-1.5 py-1.5 text-right font-extrabold ${i === 0 ? 'border-l' : ''}`}>{v}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SINGLE_RX_ROWS.map((g, gi) =>
+                      g.rows.map((r, ri) => (
+                        <tr key={`${g.name}-${r.coat}`} className={gi % 2 ? 'bg-[#fbfcfd]' : ''}>
+                          {ri === 0 && (
+                            <th
+                              scope="row"
+                              rowSpan={g.rows.length}
+                              className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left align-middle text-[9.5px] font-extrabold leading-tight text-[var(--ink-2)]"
+                            >
+                              {g.name}
+                            </th>
+                          )}
+                          <td className="whitespace-nowrap border-b border-l border-[var(--line)] px-2 py-1.5 text-left align-middle text-[9.5px] font-bold text-[var(--sub)]">
+                            {r.coat}
+                          </td>
+                          {r.cells.map((c, i) => (
+                            <td
+                              key={i}
+                              className={`border-b border-[var(--line)] px-1.5 py-1 text-right align-middle ${i === 0 ? 'border-l' : ''}`}
+                            >
+                              {c ? (
+                                <>
+                                  <span className="mono block text-[11px] font-extrabold text-[var(--ink)]">{c.v}만</span>
+                                  {c.cap && <span className="block text-[8px] font-semibold text-[var(--sub-2)]">{c.cap}</span>}
+                                </>
+                              ) : (
+                                <span className="text-[var(--sub-2)]">–</span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      )),
+                    )}
+                    <tr className="bg-[#f8fafc]">
+                      <th scope="row" className="px-2 py-1.5 text-left text-[9.5px] font-extrabold text-[var(--sub)]">마킹</th>
+                      <td className="border-l border-[var(--line)] px-2 py-1.5" />
+                      {['N5', 'N4', '∪3', 'N1·N2'].map((v, i) => (
+                        <td key={i} className={`px-1.5 py-1.5 text-right text-[10px] font-bold text-[var(--sub)] ${i === 0 ? 'border-l border-[var(--line)]' : ''}`}>{v}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* ③ 변색 단초점 (여벌) */}
+            <div className="mt-3.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-3.5 w-1 rounded-full" style={{ background: 'linear-gradient(180deg,#9aa8bb,#7a8798)' }} />
+                <span className="text-[11.5px] font-extrabold text-[var(--ink)]">변색 단초점 (여벌)</span>
+              </div>
+              <div className="mt-1.5 overflow-x-auto rounded-[10px] border border-[var(--line)]">
+                <table className="w-full border-collapse text-[10.5px]" style={{ minWidth: 420 }}>
+                  <thead>
+                    <tr className="bg-[#f3f6fa] text-[var(--sub)]">
+                      <th className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left font-extrabold" style={{ width: 90 }}>제품 · 코팅</th>
+                      <th colSpan={2} className="border-b border-l border-[var(--line)] px-2 py-1.5 text-center font-extrabold text-[var(--ink-2)]">GEN S ECC</th>
+                      <th colSpan={2} className="border-b border-l border-[var(--line)] px-2 py-1.5 text-center font-extrabold text-[var(--ink-2)]">클래식 ECCUV</th>
+                    </tr>
+                    <tr className="bg-[#f8fafc] text-[var(--sub-2)]">
+                      <th className="border-b border-[var(--line)] px-2 py-1 text-left text-[9.5px] font-bold">굴절률</th>
+                      {['1.60 비구면', '1.56 비구면', '1.60 비구면', '1.56 비구면'].map((v, i) => (
+                        <th key={i} className={`border-b border-[var(--line)] px-1.5 py-1 text-right text-[9.5px] font-bold ${i === 0 || i === 2 ? 'border-l' : ''}`}>{v}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row" className="border-b border-[var(--line)] px-2 py-1.5 text-left text-[10px] font-extrabold text-[var(--ink-2)]">여벌 가격</th>
+                      {[
+                        ['35', '그레이·브라운'],
+                        ['25', '그레이'],
+                        ['22', '그레이·브라운'],
+                        ['15', '그레이·브라운'],
+                      ].map(([v, cap], i) => (
+                        <td key={i} className={`border-b border-[var(--line)] px-1.5 py-1 text-right ${i === 0 || i === 2 ? 'border-l' : ''}`}>
+                          <span className="mono block text-[11px] font-extrabold text-[var(--ink)]">{v}만</span>
+                          <span className="block text-[8px] font-semibold text-[var(--sub-2)]">{cap}</span>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="bg-[#f8fafc]">
+                      <th scope="row" className="px-2 py-1.5 text-left text-[9.5px] font-extrabold text-[var(--sub)]">마킹</th>
+                      {['N3', 'N2', 'N3C', 'N2C'].map((v, i) => (
+                        <td key={i} className={`px-1.5 py-1.5 text-right text-[10px] font-bold text-[var(--sub)] ${i === 0 || i === 2 ? 'border-l border-[var(--line)]' : ''}`}>{v}</td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* 국산·아사히 참고 단가 — 니콘과 바로 비교 설명 */}
+            <div className="mt-3 rounded-[10px] border border-[var(--line)] bg-[var(--card-2)] p-2.5">
+              <div className="text-[10px] font-extrabold tracking-[0.06em] text-[var(--sub-2)]">국산 · 아사히 기본 변색 참고 단가</div>
+              <div className="mt-1.5 grid gap-1 text-[10px] font-semibold text-[var(--sub)] sm:grid-cols-2">
+                <div className="flex items-baseline justify-between gap-2 rounded-[7px] bg-white px-2 py-1">
+                  <span className="font-extrabold text-[var(--ink-2)]">국산 ARION</span>
+                  <span className="mono text-[10px]">1.56 8~12만 · 1.60 15~20만 · 1.67 25만</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 rounded-[7px] bg-white px-2 py-1">
+                  <span className="font-extrabold text-[var(--ink-2)]">아사히 ASAHI-LITE</span>
+                  <span className="mono text-[10px]">1.56 10만 · 1.60 25만 · 1.67 30만 · 1.74 50만</span>
                 </div>
               </div>
-            ))}
-            <p className="mt-2 text-[10px] leading-relaxed text-[var(--sub-2)]">
-              매장 판매 단가 기준. 도수·코팅·옵션에 따라 달라지며, 정확한 금액은 단가표에서 확인하세요.
-            </p>
+              <div className="mt-1 text-[9px] leading-relaxed text-[var(--sub-2)]">
+                위 표는 니콘 트랜지션스 기준입니다. 국산·아사히는 예산에 맞춘 대안으로, 선실크 1.60 비구면 선글라스(GRAY 85)는 10만입니다.
+              </div>
+            </div>
+            <ul className="mt-2.5 grid gap-0.5 text-[9.5px] leading-relaxed text-[var(--sub-2)]">
+              <li>* 태국 주문: 기본 납기 8~9일 · 스타일미러 13~14일</li>
+              <li>※ GEN S 스타일컬러는 씨맥스 INF는 SEE+UV, 라이트 뷰핏은 Crizal Rock 코팅으로 제공</li>
+              <li>※ XTRACTIVE 스타일미러는 지정 컬러만: 블루·포레스트그린(그레이 변색), 바이올렛·골드핑크·실버·브론즈(브라운 변색)</li>
+              <li>매장 판매 단가 기준(VAT 포함). 도수·코팅·옵션에 따라 달라지며, 정확한 금액은 단가표에서 확인하세요.</li>
+            </ul>
           </div>
         </>
       }

@@ -57,6 +57,145 @@ export function SceneCanvas({
   )
 }
 
+export function DragLensStage({
+  before,
+  after,
+  aspect = 4 / 3,
+  beforeLabel = '맨눈',
+  afterLabel = '렌즈',
+  hint = '렌즈 창을 손가락으로 끌어 옮겨 보세요',
+  badge,
+  footprint,
+  className = '',
+}: {
+  before: React.ReactNode
+  after: React.ReactNode
+  aspect?: number
+  beforeLabel?: string
+  afterLabel?: string
+  hint?: string
+  badge?: React.ReactNode
+  footprint?: string
+  className?: string
+}) {
+  const stage = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  /** 자유롭게 움직일 수 있는 여백 대비 위치 (0~1) */
+  const [pos, setPos] = useState({ x: 0.16, y: 0.2 })
+  const [touched, setTouched] = useState(false)
+  const grab = useRef<{ dx: number; dy: number } | null>(null)
+
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight })
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const winW = size.w * 0.44
+  const winH = size.h * 0.5
+  const freeX = Math.max(1, size.w - winW)
+  const freeY = Math.max(1, size.h - winH)
+  const left = pos.x * freeX
+  const top = pos.y * freeY
+
+  const move = (clientX: number, clientY: number) => {
+    const el = stage.current
+    const g = grab.current
+    if (!el || !g) return
+    const r = el.getBoundingClientRect()
+    const nx = (clientX - r.left - g.dx) / Math.max(1, r.width - winW)
+    const ny = (clientY - r.top - g.dy) / Math.max(1, r.height - winH)
+    setPos({ x: Math.min(1, Math.max(0, nx)), y: Math.min(1, Math.max(0, ny)) })
+  }
+
+  return (
+    <div className={className}>
+      <div
+        ref={stage}
+        className="media-stage focus-ring w-full select-none"
+        style={{
+          aspectRatio: String(aspect),
+          touchAction: 'none',
+          cursor: 'grab',
+          boxShadow: '0 18px 50px -30px rgba(10,13,18,.55)',
+        }}
+        role="slider"
+        tabIndex={0}
+        aria-label={`${beforeLabel}와 ${afterLabel} 비교 — 렌즈 창 이동`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(pos.x * 100)}
+        onPointerDown={(e) => {
+          const el = stage.current
+          if (!el) return
+          const r = el.getBoundingClientRect()
+          const px = e.clientX - r.left
+          const py = e.clientY - r.top
+          const inside = px > left - 24 && px < left + winW + 24 && py > top - 24 && py < top + winH + 24
+          grab.current = { dx: inside ? px - left : winW / 2, dy: inside ? py - top : winH / 2 }
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setTouched(true)
+          move(e.clientX, e.clientY)
+        }}
+        onPointerMove={(e) => {
+          if (grab.current) move(e.clientX, e.clientY)
+        }}
+        onPointerUp={() => {
+          grab.current = null
+        }}
+        onPointerCancel={() => {
+          grab.current = null
+        }}
+        onKeyDown={(e) => {
+          const step = 0.08
+          if (e.key === 'ArrowLeft') setPos((p) => ({ ...p, x: Math.max(0, p.x - step) }))
+          if (e.key === 'ArrowRight') setPos((p) => ({ ...p, x: Math.min(1, p.x + step) }))
+          if (e.key === 'ArrowUp') setPos((p) => ({ ...p, y: Math.max(0, p.y - step) }))
+          if (e.key === 'ArrowDown') setPos((p) => ({ ...p, y: Math.min(1, p.y + step) }))
+          if (e.key.startsWith('Arrow')) setTouched(true)
+        }}
+      >
+        <div className="media-layer">{before}</div>
+        <div
+          className="absolute z-[2] overflow-hidden"
+          style={{
+            left,
+            top,
+            width: winW,
+            height: winH,
+            borderRadius: '36% 36% 38% 38% / 32% 32% 36% 36%',
+            boxShadow: 'inset 0 0 0 3px rgba(255,255,255,.94), inset 0 0 22px rgba(255,255,255,.22), 0 16px 40px -14px rgba(0,0,0,.7)',
+            transition: 'box-shadow .2s',
+          }}
+        >
+          <div style={{ position: 'absolute', left: -left, top: -top, width: size.w, height: size.h }}>{after}</div>
+        </div>
+        <span className="media-tag" style={{ left: 12 }}>
+          {beforeLabel}
+        </span>
+        <span className="media-tag" style={{ right: 12 }}>
+          {afterLabel}
+        </span>
+        {badge && <div className="absolute bottom-3 left-3 z-[3]">{badge}</div>}
+        {!touched && (
+          <div className="pointer-events-none absolute bottom-3 left-1/2 z-[3] -translate-x-1/2 rounded-full bg-black/55 px-3.5 py-1.5 text-[11.5px] font-bold text-white/95 backdrop-blur">
+            {hint}
+          </div>
+        )}
+        {footprint && (
+          <div className="pointer-events-none absolute bottom-3 right-3 z-[3] rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur">
+            {footprint}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function SplitStage({
   before,
   after,
