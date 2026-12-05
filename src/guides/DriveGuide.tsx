@@ -23,7 +23,20 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
     scene === 'day'
       ? { contrast: 0.98, saturate: 0.94, veiling: 0.09, bloomStrength: 0.5, bloomThreshold: 0.82, brightness: 1.02 }
       : scene === 'night'
-        ? { contrast: 0.96, saturate: 0.9, veiling: 0.26, bloomStrength: 1.45, bloomThreshold: 0.46, bloomRadius: 26, brightness: 1.0 }
+        ? {
+            contrast: 0.94,
+            saturate: 0.88,
+            veiling: 0.3,
+            bloomStrength: 1.6,
+            bloomThreshold: 0.42,
+            bloomRadius: 30,
+            brightness: 1.0,
+            lights: [
+              { x: 0.355, y: 0.555, r: 0.16, s: 1.5, rays: 7 },
+              { x: 0.44, y: 0.55, r: 0.14, s: 1.3, rays: 6 },
+              { x: 0.5, y: 0.5, r: 0.1, s: 0.7, rays: 4 },
+            ],
+          }
         : { contrast: 0.9, saturate: 0.62, veiling: 0.3, bloomStrength: 0.7, bloomThreshold: 0.7, soften: { amount: 0.35, radius: 2.2 }, brightness: 0.98 }
 
   const after: ScenePreset =
@@ -48,6 +61,10 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
             sharpen: { amount: 0.3 + k * 0.6 },
             bloomStrength: 0.9 - k * 0.5,
             bloomThreshold: 0.55 + k * 0.15,
+            lights: [
+              { x: 0.355, y: 0.555, r: 0.07, s: 0.35, rays: 3 },
+              { x: 0.44, y: 0.55, r: 0.06, s: 0.3, rays: 2 },
+            ],
           }
         : {
             contrast: 1.02 + k * 0.44,

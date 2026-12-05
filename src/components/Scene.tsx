@@ -168,11 +168,19 @@ export function DragLensStage({
             width: winW,
             height: winH,
             borderRadius: '36% 36% 38% 38% / 32% 32% 36% 36%',
-            boxShadow: 'inset 0 0 0 3px rgba(255,255,255,.94), inset 0 0 22px rgba(255,255,255,.22), 0 16px 40px -14px rgba(0,0,0,.7)',
-            transition: 'box-shadow .2s',
+            boxShadow: '0 16px 40px -14px rgba(0,0,0,.7)',
           }}
         >
           <div style={{ position: 'absolute', left: -left, top: -top, width: size.w, height: size.h }}>{after}</div>
+          {/* 렌즈 테 — 내용 위에 따로 그려야 흰 테두리가 가려지지 않습니다. */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              borderRadius: '36% 36% 38% 38% / 32% 32% 36% 36%',
+              border: '3px solid rgba(255,255,255,.95)',
+              boxShadow: 'inset 0 0 16px rgba(255,255,255,.28)',
+            }}
+          />
         </div>
         <span className="media-tag" style={{ left: 12 }}>
           {beforeLabel}
