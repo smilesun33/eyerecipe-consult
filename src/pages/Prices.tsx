@@ -251,7 +251,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                   {i.toFixed(2)}
                 </th>
               ))}
-              <th style={{ width: 84 }} />
+              <th style={{ width: 104 }} />
             </tr>
           </thead>
           <tbody>
@@ -298,7 +298,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                     <button
                       onClick={() => p && toggleQuote(p.id)}
                       disabled={!p}
-                      className={`focus-ring flex h-8 w-full items-center justify-center gap-1 rounded-full text-[11.5px] font-bold ${
+                      className={`focus-ring flex h-8 w-full items-center justify-center gap-1 whitespace-nowrap rounded-full text-[10.5px] font-bold ${
                         p && inQuote(p.id) ? 'bg-[var(--brand)] text-white' : 'border border-[var(--line-2)] text-[var(--sub)]'
                       }`}
                     >
