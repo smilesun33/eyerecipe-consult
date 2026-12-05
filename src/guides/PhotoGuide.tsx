@@ -1144,7 +1144,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
                         <th scope="row" className="whitespace-nowrap border-b border-[var(--line)] px-2 py-1.5 text-left align-middle text-[10px] font-extrabold text-[var(--ink-2)]">{r.name}</th>
                         {r.cells.map((v, i) => (
                           <td key={i} className={`border-b border-[var(--line)] px-1.5 py-1.5 text-right align-middle ${i === 0 || i === 3 ? 'border-l' : ''} ${v === '–' ? 'text-[var(--sub-2)]' : 'mono font-extrabold text-[var(--ink)]'}`}>
-                            {v === '–' ? '–' : `${v}만`}
+                            {v === '–' ? '–' : v.endsWith('*') ? `${v.slice(0, -1)}만*` : `${v}만`}
                           </td>
                         ))}
                       </tr>
@@ -1200,7 +1200,9 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
                             >
                               {c ? (
                                 <>
-                                  <span className="mono block text-[11px] font-extrabold text-[var(--ink)]">{c.v}만</span>
+                                  <span className="mono block text-[11px] font-extrabold text-[var(--ink)]">
+                                    {c.v.endsWith('*') ? `${c.v.slice(0, -1)}만*` : `${c.v}만`}
+                                  </span>
                                   {c.cap && <span className="block text-[8px] font-semibold text-[var(--sub-2)]">{c.cap}</span>}
                                 </>
                               ) : (
