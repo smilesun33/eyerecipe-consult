@@ -95,7 +95,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
             <div className="text-[10px] font-bold text-[var(--sub-2)]">노면 대비</div>
             <div className="mono text-[15px] font-extrabold text-[var(--ok)]">+38%</div>
           </div>
-          <div className="absolute -right-2 bottom-[26%] hidden rounded-[14px] border border-[var(--line)] bg-white px-3 py-2 shadow-[var(--shadow)] md:block">
+          <div className="absolute -right-2 top-1/2 hidden -translate-y-1/2 rounded-[14px] border border-[var(--line)] bg-white px-3 py-2 shadow-[var(--shadow)] md:block">
             <div className="text-[10px] font-bold text-[var(--sub-2)]">전조등 번짐</div>
             <div className="mono text-[15px] font-extrabold text-[var(--brand)]">-62%</div>
           </div>
