@@ -81,7 +81,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
               r.product.kind === 'myopia'
                 ? 'myopia'
                 : r.product.fit.includes('night')
-                  ? 'night'
+                  ? 'drive'
                   : r.product.kind === 'office' || r.product.fit.includes('monitor')
                     ? 'office'
                     : r.product.fit.includes('outdoor')
@@ -403,7 +403,7 @@ export default function Consult({ go }: { go: (p: string) => void }) {
             <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">바로 보여줄 비교샷</div>
             <div className="mt-2 grid gap-1">
               {[
-                ['night', '야간운전 글레어'],
+                ['drive', '주·야간 대비감도'],
                 ['photochromic', '변색 농도'],
                 ['surface', '구면 vs 양면비구면'],
               ].map(([id, label]) => (

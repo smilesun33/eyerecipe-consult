@@ -1,11 +1,26 @@
 import { useState } from 'react'
-import { SceneCanvas, SplitStage } from '../components/Scene'
+import { Stage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
-import { applyLens, lensBase, makeCanvas } from '../lib/imaging'
-import { Icon, Seg } from '../ui'
+import { Icon } from '../ui'
 import { asset } from '../lib/asset'
 
-type Mode = 'room' | 'near'
+type Meter = 2 | 3 | 4
+
+/** 사진(1448×1086)에서 잰 안경(눈) 위치 — 부채꼴의 꼭짓점 */
+const EYE = { x: 25.3, y: 41.5 }
+
+/** 거리별 시야 부채꼴 — 사진 위에서 잰 좌표(%)와 바깥 흐림 정도. */
+const CONE: Record<Meter, { edge: [{ x: number; y: number }, { x: number; y: number }]; blur: number }> = {
+  2: { edge: [{ x: 45.8, y: 73.6 }, { x: 54.2, y: 58.4 }], blur: 1.6 },
+  3: { edge: [{ x: 62.7, y: 73.5 }, { x: 69.3, y: 50.5 }], blur: 1.1 },
+  4: { edge: [{ x: 84.9, y: 79.3 }, { x: 91.1, y: 46.7 }], blur: 0.8 },
+}
+
+/** 눈 → 선택한 거리까지 뻗는 시야 부채꼴 */
+function conePath(m: Meter) {
+  const { edge } = CONE[m]
+  return `polygon(${EYE.x}% ${EYE.y}%, ${edge[0].x}% ${edge[0].y}%, ${edge[1].x}% ${edge[1].y}%)`
+}
 
 /** 실내·오피스 렌즈 4종의 시야 범위 (카탈로그 기준 3단계) */
 const ZONES = [
@@ -27,189 +42,86 @@ const OFFICE_PICKS = [
 ]
 
 export default function OfficeGuide({ go }: { go: (p: string) => void }) {
-  const [distance, setDistance] = useState<1 | 2 | 3 | 4>(4)
-  const mode: Mode = distance === 1 ? 'near' : 'room'
-  const setMode = (m: Mode) => setDistance(m === 'near' ? 1 : 4)
-
-  /** 명시거리 원뿔 — 눈(화면 아래)에서 선택한 거리까지 뻗는 부채꼴 */
-  const CONE: Record<1 | 2 | 3 | 4, { y: number; half: number; label: string }> = {
-    1: { y: 0.8, half: 0.4, label: '1m · Near' },
-    2: { y: 0.64, half: 0.33, label: '2m' },
-    3: { y: 0.5, half: 0.27, label: '3m' },
-    4: { y: 0.37, half: 0.22, label: '4m · Room' },
-  }
-
-  const render = (kind: 'progressive' | Mode) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
-    const base = applyLens(lensBase(img, W, H), { contrast: 1.04, saturate: 1.02, brightness: 1.02 })
-    ctx.drawImage(base, 0, 0)
-
-    const blur = (strength: number) => {
-      const b = makeCanvas(W, H)
-      b.ctx.filter = `blur(${Math.max(1, W * strength)}px)`
-      b.ctx.drawImage(base, 0, 0)
-      b.ctx.filter = 'none'
-      return b
-    }
-
-    const maskBand = (y0: number, y1: number, feather: number) => {
-      const m = makeCanvas(W, H)
-      const g = m.ctx.createLinearGradient(0, H * y0, 0, H * y1)
-      g.addColorStop(0, 'rgba(0,0,0,0)')
-      g.addColorStop(feather, 'rgba(0,0,0,1)')
-      g.addColorStop(1 - feather, 'rgba(0,0,0,1)')
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      m.ctx.fillStyle = g
-      m.ctx.fillRect(0, H * y0, W, H * (y1 - y0))
-      return m
-    }
-
-    if (kind === 'progressive') {
-      // 모니터가 중간거리 구역에 걸려 살짝 흐려지고, 목을 젖혀야 맞는 상황
-      const b = blur(0.012)
-      const m = maskBand(0.3, 0.62, 0.22)
-      b.ctx.globalCompositeOperation = 'destination-in'
-      b.ctx.drawImage(m.c, 0, 0)
-      ctx.globalAlpha = 0.88
-      ctx.drawImage(b.c, 0, 0)
-      ctx.globalAlpha = 1
-    } else if (kind === 'room') {
-      // 4m 밖(창가·복도)은 흐리고, 책상 위는 선명
-      const b = blur(0.016)
-      const m = makeCanvas(W, H)
-      const g = m.ctx.createLinearGradient(0, 0, 0, H * 0.42)
-      g.addColorStop(0, 'rgba(0,0,0,1)')
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      m.ctx.fillStyle = g
-      m.ctx.fillRect(0, 0, W, H * 0.42)
-      b.ctx.globalCompositeOperation = 'destination-in'
-      b.ctx.drawImage(m.c, 0, 0)
-      ctx.globalAlpha = 0.9
-      ctx.drawImage(b.c, 0, 0)
-      ctx.globalAlpha = 1
-    } else {
-      // 1m 안쪽(문서·키보드)만 선명, 그 밖은 흐림
-      const b = blur(0.02)
-      const m = makeCanvas(W, H)
-      const g = m.ctx.createLinearGradient(0, H * 0.5, 0, H * 0.78)
-      g.addColorStop(0, 'rgba(0,0,0,1)')
-      g.addColorStop(0.4, 'rgba(0,0,0,0.9)')
-      g.addColorStop(1, 'rgba(0,0,0,0)')
-      m.ctx.fillStyle = g
-      m.ctx.fillRect(0, 0, W, H)
-      b.ctx.globalCompositeOperation = 'destination-in'
-      b.ctx.drawImage(m.c, 0, 0)
-      ctx.globalAlpha = 0.9
-      ctx.drawImage(b.c, 0, 0)
-      ctx.globalAlpha = 1
-    }
-
-    // distance guides
-    const rows = [
-      { y: 0.16, label: '4m · 회의실·창가' },
-      { y: 0.44, label: '2m · 모니터' },
-      { y: 0.72, label: '1m · 문서' },
-    ]
-    ctx.save()
-    ctx.font = `700 ${Math.round(W * 0.0125)}px -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
-    for (const r of rows) {
-      ctx.strokeStyle = 'rgba(255,255,255,.22)'
-      ctx.setLineDash([4, 6])
-      ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.moveTo(0, H * r.y)
-      ctx.lineTo(W, H * r.y)
-      ctx.stroke()
-      ctx.fillStyle = 'rgba(255,255,255,.72)'
-      ctx.fillText(r.label, W * 0.02, H * r.y - 6)
-    }
-    ctx.restore()
-  }
-
+  const [distance, setDistance] = useState<Meter>(4)
+  const cone = CONE[distance]
   return (
     <GuideShell
       id="office"
       go={go}
       scene={
-        <div className="relative">
-          <SplitStage
-            before={<SceneCanvas src={asset('images/office-night.jpg')} render={render('progressive')} version="prog" />}
-            after={<SceneCanvas src={asset('images/office-night.jpg')} render={render(mode)} version={mode} />}
-            beforeLabel="누진다초점"
-            afterLabel={mode === 'room' ? '오피스 Room' : '오피스 Near'}
-            footnote={mode === 'room' ? '책상 위 4m까지 한 초점으로, 모니터를 볼 때 목을 젖히지 않습니다.' : '1m 안쪽 문서·키보드에 맞춘 설계. 그 밖은 흐려집니다.'}
-          />
-          <svg
-            className="pointer-events-none absolute inset-0 z-[3] h-full w-full"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="coneGrad" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.42" />
-                <stop offset="70%" stopColor="#60a5fa" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.06" />
-              </linearGradient>
-            </defs>
-            <polygon
-              points={`50,100 ${50 - CONE[distance].half * 100},${CONE[distance].y * 100} ${50 + CONE[distance].half * 100},${CONE[distance].y * 100}`}
-              fill="url(#coneGrad)"
-              style={{ transition: 'all .45s ease' }}
+        <div>
+          <Stage aspect={4 / 3}>
+            {/* 부채꼴 밖은 흐리게 — 볼 거리가 멀수록 덜 흐려집니다 */}
+            <img
+              src={asset('images/office-room.jpg')}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{
+                filter: `blur(${cone.blur}px) saturate(1.02)`,
+                transform: 'scale(1.03)',
+                transition: 'filter .5s ease',
+              }}
             />
-            <line
-              x1={50 - CONE[distance].half * 100}
-              y1={CONE[distance].y * 100}
-              x2={50 + CONE[distance].half * 100}
-              y2={CONE[distance].y * 100}
-              stroke="#bfdbfe"
-              strokeWidth="0.5"
-              strokeDasharray="1.6 1.4"
-              vectorEffect="non-scaling-stroke"
-              style={{ transition: 'all .45s ease' }}
+            {/* 시야 부채꼴 안쪽만 선명한 원본 */}
+            <img
+              src={asset('images/office-room.jpg')}
+              alt="회의실에서 노트북을 보는 안경 착용자"
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{
+                clipPath: conePath(distance),
+                transition: 'clip-path .5s cubic-bezier(.4,0,.2,1)',
+              }}
             />
-          </svg>
-          <div
-            className="pointer-events-none absolute left-1/2 z-[4] -translate-x-1/2 rounded-full bg-[#1d4ed8]/85 px-2.5 py-1 text-[10.5px] font-extrabold text-white backdrop-blur"
-            style={{ top: `${CONE[distance].y * 100}%`, transform: 'translate(-50%,-140%)', transition: 'top .45s ease' }}
-          >
-            {CONE[distance].label}
-          </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center">
-            <div className="mt-2 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#7dd3fc]" />
-              {mode === 'room' ? '모니터·회의실까지 한 켤레' : '문서·독서 전용'}
+            {/* 반투명 파란 시야 부채꼴 */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                clipPath: conePath(distance),
+                transition: 'clip-path .5s cubic-bezier(.4,0,.2,1)',
+                background:
+                  'linear-gradient(90deg, rgba(37,99,235,0.16) 0%, rgba(37,99,235,0.24) 45%, rgba(59,130,246,0.46) 88%, rgba(147,197,253,0.38) 100%)',
+              }}
+            />
+            <div className="absolute right-3 top-3 z-[4] flex gap-1.5">
+              {([2, 3, 4] as Meter[]).map((m) => {
+                const on = distance === m
+                return (
+                  <button
+                    key={m}
+                    onClick={() => setDistance(m)}
+                    aria-pressed={on}
+                    className={`focus-ring rounded-full px-3 py-1.5 text-[11.5px] font-extrabold backdrop-blur transition-colors ${
+                      on
+                        ? 'bg-[var(--brand)] text-white shadow-[0_3px_12px_rgba(10,13,18,.28)]'
+                        : 'bg-white/85 text-[#14161a] hover:bg-white'
+                    }`}
+                  >
+                    {m}미터
+                  </button>
+                )
+              })}
             </div>
-          </div>
-          <div className="pointer-events-none absolute bottom-3 left-3 flex flex-col gap-1.5">
-            <span className="rounded-full bg-black/60 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur">
-              누진 · 모니터 볼 때 목을 15° 젖힘
-            </span>
-            <span className="rounded-full bg-[var(--brand)] px-2.5 py-1 text-[10.5px] font-bold text-white">
-              {mode === 'room' ? '오피스 Room · 자세 그대로' : '오피스 Near · 자세 그대로'}
-            </span>
+          </Stage>
+          <div className="mt-2.5 px-1 text-center text-[11px] leading-relaxed text-[var(--sub-2)]">
+            위 사진은 소비자의 이해를 돕기 위한 이미지입니다. 실제 시야 범위는 도수와 제품에 따라 차이가 있을 수 있습니다.
           </div>
         </div>
       }
       controls={
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Seg
-            value={String(distance) as '1' | '2' | '3' | '4'}
-            onChange={(v) => setDistance(Number(v) as 1 | 2 | 3 | 4)}
-            label="명시거리"
-            options={[
-              { value: '1', label: '1m Near' },
-              { value: '2', label: '2m' },
-              { value: '3', label: '3m' },
-              { value: '4', label: '4m Room' },
-            ]}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="text-[12px] font-bold text-[var(--sub)]">
+            <span className="text-[var(--ink)]">2m</span> 노트북 · <span className="text-[var(--ink)]">3m</span> 회의 테이블 ·{' '}
+            <span className="text-[var(--ink)]">4m</span> 회의실 안쪽
+          </div>
           <div className="text-[11.5px] leading-relaxed text-[var(--sub)]">
             누진으로 목이 아팠던 분께는 <b className="text-[var(--ink)]">Room</b>, 독서·서류가 많으면 <b className="text-[var(--ink)]">Near</b>.
           </div>
         </div>
       }
       facts={[
-        { label: '편한 거리', value: mode === 'room' ? '~4m' : '~1m' },
+        { label: '편한 거리', value: `~${distance}m` },
         { label: '자세', value: '그대로' },
         { label: '실외', value: '부적합' },
       ]}

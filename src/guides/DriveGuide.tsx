@@ -147,8 +147,8 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
-      priceHref="#/prices?brand=zeiss&kind=single"
-      priceLabel="드라이브세이프 가격"
+      priceHref="#/prices?kind=single"
+      priceLabel="단초점 가격 보기"
     />
   )
 }

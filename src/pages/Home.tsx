@@ -38,7 +38,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
           </div>
           <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
             {[
-              ['8', '특수렌즈 비교 가이드'],
+              [`${GUIDES.length}`, '특수렌즈 비교 가이드'],
               ['8', '취급 브랜드'],
               [`${priced}+`, '브랜드별 가격'],
               ['20', '숨김마킹 브랜드'],
@@ -66,23 +66,22 @@ export default function Home({ go }: { go: (p: string) => void }) {
             <img src={asset('images/drive-night.jpg')} alt="야간 도로 비교 장면" className="aspect-[4/3] w-full object-cover opacity-95" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/25" />
             <div className="absolute left-4 top-4 flex gap-1.5">
-              <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-extrabold text-[#14161a]">가디언</span>
-              <span className="rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur">야간운전</span>
+              <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10.5px] font-extrabold text-[#14161a]">야간운전</span>
             </div>
             <div className="absolute inset-x-4 bottom-4">
               <div className="rounded-[14px] border border-white/60 bg-white p-3.5">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-[10.5px] font-extrabold tracking-wide text-[var(--brand)]">상담 카드</div>
-                    <div className="mt-0.5 text-[13.5px] font-extrabold">자이스 드라이브세이프 1.60</div>
+                    <div className="mt-0.5 text-[13.5px] font-extrabold">자이스 수퍼브 1.60</div>
                   </div>
                   <div className="text-right">
-                    <div className="mono text-[14px] font-extrabold text-[var(--brand)]">215,000원</div>
-                    <div className="text-[10px] font-semibold text-[var(--sub-2)] line-through">430,000원</div>
+                    <div className="mono text-[14px] font-extrabold text-[var(--brand)]">225,000원</div>
+                    <div className="text-[10px] font-semibold text-[var(--sub-2)] line-through">450,000원</div>
                   </div>
                 </div>
                 <div className="mt-2 flex gap-1.5">
-                  {['야간운전', '빛번짐 억제', '1.60'].map((t) => (
+                  {['양면 프리폼', '주변부 선명', '1.60'].map((t) => (
                     <span key={t} className="tag tag-gray">
                       {t}
                     </span>
@@ -92,12 +91,12 @@ export default function Home({ go }: { go: (p: string) => void }) {
             </div>
           </div>
           <div className="absolute -left-3 top-[38%] hidden rounded-[14px] border border-[var(--line)] bg-white px-3 py-2 shadow-[var(--shadow)] md:block">
-            <div className="text-[10px] font-bold text-[var(--sub-2)]">노면 대비</div>
-            <div className="mono text-[15px] font-extrabold text-[var(--ok)]">+38%</div>
+            <div className="text-[10px] font-bold text-[var(--sub-2)]">대비감도</div>
+            <div className="mono text-[15px] font-extrabold text-[var(--ok)]">+25%</div>
           </div>
           <div className="absolute -right-2 top-1/2 hidden -translate-y-1/2 rounded-[14px] border border-[var(--line)] bg-white px-3 py-2 shadow-[var(--shadow)] md:block">
-            <div className="text-[10px] font-bold text-[var(--sub-2)]">전조등 번짐</div>
-            <div className="mono text-[15px] font-extrabold text-[var(--brand)]">-62%</div>
+            <div className="text-[10px] font-bold text-[var(--sub-2)]">번짐 제거</div>
+            <div className="mono text-[15px] font-extrabold text-[var(--brand)]">중심부</div>
           </div>
         </div>
       </section>

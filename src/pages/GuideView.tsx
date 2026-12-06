@@ -1,4 +1,3 @@
-import NightGuide from '../guides/NightGuide'
 import PolarGuide from '../guides/PolarGuide'
 import DriveGuide from '../guides/DriveGuide'
 import PhotoGuide from '../guides/PhotoGuide'
@@ -10,7 +9,6 @@ import NirGuide from '../guides/NirGuide'
 import MyopiaGuide from '../guides/MyopiaGuide'
 
 const MAP: Record<string, (p: { go: (p: string) => void }) => JSX.Element> = {
-  night: NightGuide,
   drive: DriveGuide,
   photochromic: PhotoGuide,
   surface: SurfaceGuide,
@@ -23,6 +21,6 @@ const MAP: Record<string, (p: { go: (p: string) => void }) => JSX.Element> = {
 }
 
 export default function GuideView({ id, go }: { id: string; go: (p: string) => void }) {
-  const Cmp = MAP[id] || NightGuide
+  const Cmp = MAP[id] || DriveGuide
   return <Cmp go={go} />
 }
