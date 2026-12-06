@@ -90,7 +90,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'polar',
-    no: '09',
+    no: '08',
     brand: '편광 · Polarized',
     title: '편광렌즈',
     lead: '수면·노면·설면의 난반사를 걷어 물속과 경계를 또렷하게. 렌즈 창을 끌어 차이를 확인합니다.',
@@ -101,7 +101,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: 'myopia',
-    no: '10',
+    no: '09',
     brand: 'HOYA · Essilor · ZEISS',
     title: '근시억제',
     lead: '일반 단초점과 근시억제 렌즈의 주변부 초점 차이를 눈 단면으로 비교합니다.',
