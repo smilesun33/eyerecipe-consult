@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Keep previous assets
+        run: |
+          PREV=$(mktemp -d)
+          if git clone -q --depth 1 --branch gh-pages \
+              "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$PREV" 2>/dev/null; then
+            mkdir -p dist/assets
+            for f in "$PREV"/assets/*; do
+              [ -f "$f" ] || continue
+              base=$(basename "$f")
+              [ -f "dist/assets/$base" ] || cp "$f" "dist/assets/$base"
+            done
+          fi
+          rm -rf "$PREV"
+
+      - name: Publish gh-pages
+        run: |
+          touch dist/.nojekyll
+          cd dist
+          git init -q
+          git checkout -q -b gh-pages
+          git add -A
+          git -c user.email=github-actions[bot]@users.noreply.github.com \
+              -c user.name=github-actions[bot] \
+              commit -q -m "deploy ${{ github.sha }}"
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
