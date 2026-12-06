@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { applyLens, fitCover, lensBase, makeCanvas, tint } from '../lib/imaging'
+import { PHOTO_LENSES, type Poly } from '../data/lensShapes'
 import { Icon, Slider } from '../ui'
 import { asset } from '../lib/asset'
 
@@ -19,7 +20,6 @@ import { asset } from '../lib/asset'
 
 type Color = 'gray' | 'brown' | 'green' | 'amber' | 'purple' | 'emerald' | 'sapphire' | 'ruby'
 type Tab = 'glasses' | 'scene' | 'palette' | 'compare'
-type Compare = 'diagonal' | 'side' | 'both'
 
 type ColorDef = {
   key: Color
@@ -48,35 +48,16 @@ const BY_KEY = Object.fromEntries(COLORS.map((c) => [c.key, c])) as Record<Color
 const BASIC = COLORS.filter((c) => c.group === 'basic')
 const STYLE = COLORS.filter((c) => c.group === 'style')
 
-/** gen-s-model.jpg 안의 두 렌즈 윤곽 (이미지 기준 비율) — 금속 테 안쪽 경계를
- *  이미지에서 픽셀 단위로 추적해 뽑은 다점 경로입니다. [x0,y0,x1,y1,...] (0~1).
- *  테 안쪽에 정확히 앉도록 착색은 이 경로 안쪽에서만 칠하고, 테 자체는 원본 픽셀로
- *  다시 덮어 그립니다(renderRim) — 그래서 착색이 테를 1px도 넘지 않습니다. */
-const LENS_TRACE: number[][] = [
-  [0.4725,0.4047,0.4694,0.4120,0.4652,0.4186,0.4610,0.4246,0.4589,0.4310,0.4571,0.4370,0.4542,0.4423,0.4526,0.4489,0.4519,0.4561,0.4498,0.4620,0.4488,0.4700,0.4495,0.4807,0.4476,0.4890,0.4435,0.4949,0.4392,0.5004,0.4346,0.5058,0.4294,0.5102,0.4235,0.5125,0.4173,0.5129,0.4111,0.5129,0.4053,0.5140,0.3996,0.5157,0.3938,0.5164,0.3882,0.5137,0.3826,0.5099,0.3768,0.5104,0.3709,0.5120,0.3651,0.5106,0.3600,0.5071,0.3548,0.5034,0.3491,0.5011,0.3433,0.4989,0.3375,0.4959,0.3320,0.4920,0.3270,0.4871,0.3228,0.4811,0.3189,0.4746,0.3153,0.4679,0.3122,0.4607,0.3096,0.4532,0.3073,0.4454,0.3052,0.4376,0.3036,0.4296,0.3026,0.4214,0.3017,0.4132,0.3007,0.4049,0.3000,0.3964,0.2997,0.3877,0.2997,0.3790,0.2998,0.3700,0.2998,0.3606,0.3000,0.3508,0.3019,0.3418,0.3053,0.3336,0.3091,0.3257,0.3136,0.3185,0.3192,0.3126,0.3256,0.3083,0.3325,0.3055,0.3396,0.3037,0.3465,0.3026,0.3531,0.3017,0.3595,0.3014,0.3655,0.3011,0.3714,0.3007,0.3770,0.3004,0.3826,0.3005,0.3881,0.3010,0.3936,0.3013,0.3990,0.3015,0.4045,0.3021,0.4100,0.3030,0.4155,0.3037,0.4214,0.3044,0.4274,0.3054,0.4332,0.3071,0.4398,0.3083,0.4467,0.3098,0.4525,0.3136,0.4578,0.3188,0.4632,0.3242,0.4685,0.3299,0.4732,0.3362,0.4772,0.3437,0.4794,0.3523,0.4801,0.3615,0.4815,0.3703,0.4813,0.3792,0.4778,0.3885,0.4747,0.3970],
-  [0.7285,0.4110,0.7275,0.4193,0.7263,0.4274,0.7248,0.4354,0.7231,0.4433,0.7212,0.4510,0.7190,0.4587,0.7165,0.4661,0.7137,0.4735,0.7106,0.4806,0.7070,0.4874,0.7029,0.4936,0.6983,0.4991,0.6931,0.5037,0.6875,0.5071,0.6815,0.5096,0.6755,0.5113,0.6696,0.5126,0.6638,0.5136,0.6582,0.5145,0.6526,0.5151,0.6471,0.5155,0.6416,0.5154,0.6361,0.5157,0.6305,0.5162,0.6249,0.5162,0.6192,0.5156,0.6136,0.5146,0.6080,0.5128,0.6031,0.5090,0.5993,0.5026,0.5948,0.4978,0.5892,0.4956,0.5836,0.4928,0.5782,0.4890,0.5732,0.4845,0.5683,0.4793,0.5641,0.4733,0.5608,0.4663,0.5582,0.4589,0.5560,0.4512,0.5546,0.4433,0.5536,0.4352,0.5527,0.4272,0.5515,0.4191,0.5504,0.4109,0.5493,0.4026,0.5479,0.3938,0.5463,0.3847,0.5457,0.3753,0.5461,0.3660,0.5473,0.3567,0.5496,0.3478,0.5530,0.3396,0.5575,0.3323,0.5629,0.3262,0.5690,0.3212,0.5756,0.3176,0.5824,0.3150,0.5891,0.3130,0.5957,0.3116,0.6020,0.3106,0.6081,0.3100,0.6140,0.3095,0.6197,0.3092,0.6253,0.3088,0.6307,0.3086,0.6361,0.3087,0.6415,0.3090,0.6468,0.3095,0.6523,0.3096,0.6578,0.3098,0.6634,0.3105,0.6692,0.3110,0.6753,0.3116,0.6815,0.3126,0.6881,0.3138,0.6949,0.3154,0.7016,0.3183,0.7079,0.3225,0.7137,0.3276,0.7188,0.3337,0.7230,0.3409,0.7263,0.3490,0.7285,0.3577,0.7299,0.3667,0.7305,0.3759,0.7305,0.3850,0.7301,0.3939,0.7294,0.4025],
-]
+/** 정규화 윤곽 → 캔버스 좌표 (fitCover 변환 적용). */
+const polyOnCanvas = (poly: Poly, dw: number, dh: number, dx: number, dy: number): [number, number][] =>
+  poly.map(([x, y]) => [dx + x * dw, dy + y * dh])
 
-type LensPath = { pts: [number, number][]; x: number; y: number; w: number; h: number }
-
-/** 비율 좌표 → 캔버스 좌표. */
-const lensPaths = (dw: number, dh: number, dx: number, dy: number): LensPath[] =>
-  LENS_TRACE.map((flat) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i < flat.length; i += 2) pts.push([dx + flat[i] * dw, dy + flat[i + 1] * dh])
-    const xs = pts.map((p) => p[0])
-    const ys = pts.map((p) => p[1])
-    const x = Math.min(...xs)
-    const y = Math.min(...ys)
-    return { pts, x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
-  })
-
-/** 다점 경로를 그립니다. */
-const tracePath = (ctx2: CanvasRenderingContext2D, pts: [number, number][]) => {
-  ctx2.beginPath()
-  ctx2.moveTo(pts[0][0], pts[0][1])
-  for (let i = 1; i < pts.length; i++) ctx2.lineTo(pts[i][0], pts[i][1])
-  ctx2.closePath()
+/** 윤곽선을 경로로 잡습니다. */
+const tracePoly = (c: CanvasRenderingContext2D, pts: [number, number][]) => {
+  c.beginPath()
+  c.moveTo(pts[0][0], pts[0][1])
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1])
+  c.closePath()
 }
 
 const STEPS = [
@@ -130,7 +111,6 @@ const PRODUCTS = [
 ]
 
 /** 대각선 분할선이 기우는 폭(가로 %). */
-const DIAG = 22
 
 /* ------------------- 나에게 맞는 트랜지션스 3종 비교 (브로슈어) ------------------- */
 
@@ -246,23 +226,6 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
   const [uv, setUv] = useState(85)
   const [color, setColor] = useState<Color>('gray')
   const [tab, setTab] = useState<Tab>('glasses')
-  const [compare, setCompare] = useState<Compare>('diagonal')
-  const [split, setSplit] = useState(58)
-  const [touched, setTouched] = useState(false)
-  const stage = useRef<HTMLDivElement>(null)
-  const dragging = useRef(false)
-
-  /* 대각선 분할선을 좌우로 끌어 투명/착색 비율을 바꿉니다. */
-  const moveSplit = (clientX: number) => {
-    const el = stage.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    if (r.width < 10) return
-    const p = ((clientX - r.left) / r.width) * 100
-    setSplit(Math.max(18, Math.min(88, p)))
-    setTouched(true)
-  }
-
   const cat = CAT_OF(uv)
   const strength = strengthOf(uv)
   const c = BY_KEY[color]
@@ -273,29 +236,36 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     if (step !== undefined) setUv(STEPS[step].uv)
   }
 
-  /* ------------------------- 같은 안경, 렌즈만 물드는 모습 ------------------------- */
-  const glassesRender = (mul: [number, number, number], amount: number) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
+  /* ------------------ 같은 안경, 실내 ↔ 야외 (배경과 렌즈가 함께 바뀝니다) ------------------ */
+  const photoRender = (mul: [number, number, number], amount: number) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
     const base = lensBase(img, W, H)
     ctx.drawImage(base, 0, 0)
     if (amount <= 0.02) return
 
     const { dx, dy, dw, dh } = fitCover(img.naturalWidth, img.naturalHeight, W, H)
-    const lenses = lensPaths(dw, dh, dx, dy)
+    const lenses = PHOTO_LENSES.map((poly) => polyOnCanvas(poly, dw, dh, dx, dy))
 
-    // 렌즈를 통과한 빛처럼 채널을 곱해 어둡게 — 하이라이트는 그대로 남습니다.
+    // 렌즈를 통과한 빛처럼 채널을 곱해 어둡게 — 눈매와 하이라이트는 그대로 남습니다.
     const stained = tint(base, mul)
     const layer = makeCanvas(W, H)
     layer.ctx.drawImage(stained, 0, 0)
+
     // 어두워진 유리에도 남는 반사광
     layer.ctx.save()
     layer.ctx.globalCompositeOperation = 'screen'
     for (const b of lenses) {
-      const g = layer.ctx.createLinearGradient(b.x, b.y, b.x + b.w * 0.4, b.y + b.h)
-      g.addColorStop(0, 'rgba(255,255,255,0.16)')
-      g.addColorStop(0.42, 'rgba(255,255,255,0.035)')
+      const xs = b.map((q) => q[0])
+      const ys = b.map((q) => q[1])
+      const x0 = Math.min(...xs)
+      const y0 = Math.min(...ys)
+      const w = Math.max(...xs) - x0
+      const h = Math.max(...ys) - y0
+      const g = layer.ctx.createLinearGradient(x0, y0, x0 + w * 0.55, y0 + h)
+      g.addColorStop(0, 'rgba(255,255,255,0.15)')
+      g.addColorStop(0.45, 'rgba(255,255,255,0.035)')
       g.addColorStop(1, 'rgba(255,255,255,0)')
       layer.ctx.fillStyle = g
-      tracePath(layer.ctx, b.pts)
+      tracePoly(layer.ctx, b)
       layer.ctx.fill()
     }
     layer.ctx.restore()
@@ -303,41 +273,25 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     // 실제 변색렌즈처럼 눈매가 은은히 비치도록 원본을 아주 얇게 얹습니다.
     layer.ctx.save()
     layer.ctx.globalCompositeOperation = 'source-over'
-    layer.ctx.globalAlpha = 0.1 + 0.06 * (1 - strength)
+    layer.ctx.globalAlpha = 0.12 + 0.07 * (1 - amount)
     layer.ctx.drawImage(base, 0, 0)
     layer.ctx.restore()
 
     // 렌즈 안쪽 모양대로 마스크 — 착색은 테 안쪽까지만 칠합니다.
     const mask = makeCanvas(W, H)
     mask.ctx.save()
-    mask.ctx.filter = `blur(${Math.max(0.4, W * 0.0006)}px)`
+    mask.ctx.filter = `blur(${Math.max(0.7, W * 0.0013)}px)`
     mask.ctx.fillStyle = '#fff'
     for (const b of lenses) {
-      tracePath(mask.ctx, b.pts)
+      tracePoly(mask.ctx, b)
       mask.ctx.fill()
     }
     mask.ctx.restore()
-
     layer.ctx.globalCompositeOperation = 'destination-in'
     layer.ctx.drawImage(mask.c, 0, 0)
 
-    // 테(림)를 원본 픽셀로 되살립니다 — 착색이 테 위로 새지 않고 테가 선명하게 남습니다.
-    const rim = makeCanvas(W, H)
-    rim.ctx.drawImage(base, 0, 0)
-    const ring = makeCanvas(W, H)
-    ring.ctx.save()
-    ring.ctx.strokeStyle = '#fff'
-    ring.ctx.lineJoin = 'round'
-    ring.ctx.lineWidth = Math.max(3, W * 0.0052)
-    for (const b of lenses) {
-      tracePath(ring.ctx, b.pts)
-      ring.ctx.stroke()
-    }
-    ring.ctx.restore()
-    rim.ctx.globalCompositeOperation = 'destination-in'
-    rim.ctx.drawImage(ring.c, 0, 0)
+    // 테(림) 안쪽 경계에서 1px만 부드럽게 잇습니다 — 틈도 넘침도 없습니다.
     layer.ctx.globalCompositeOperation = 'source-over'
-    layer.ctx.drawImage(rim.c, 0, 0)
 
     ctx.save()
     ctx.globalAlpha = amount
@@ -661,142 +615,70 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
     </div>
   )
 
+  const outdoor = uv > 0
+
   const glassesView = (
-    <div className="grid gap-2">
-      {compare === 'diagonal' ? (
-        <div
-          ref={stage}
-          className="media-stage focus-ring w-full select-none"
-          style={{ aspectRatio: '4 / 3', cursor: 'ew-resize', touchAction: 'pan-y', boxShadow: '0 18px 50px -30px rgba(10,13,18,.55)' }}
-          role="slider"
-          tabIndex={0}
-          aria-label="렌즈 착색 전후 비교"
-          aria-valuemin={18}
-          aria-valuemax={88}
-          aria-valuenow={Math.round(split)}
-          onPointerDown={(e) => {
-            dragging.current = true
-            e.currentTarget.setPointerCapture(e.pointerId)
-            moveSplit(e.clientX)
-          }}
-          onPointerMove={(e) => {
-            if (!dragging.current) return
-            moveSplit(e.clientX)
-          }}
-          onPointerUp={() => {
-            dragging.current = false
-          }}
-          onPointerCancel={() => {
-            dragging.current = false
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowLeft') {
-              setSplit((s) => Math.max(18, s - 4))
-              setTouched(true)
-            }
-            if (e.key === 'ArrowRight') {
-              setSplit((s) => Math.min(88, s + 4))
-              setTouched(true)
-            }
-          }}
-        >
-          {/* 왼쪽(아래) = 투명, 오른쪽(위) = 선택한 컬러·농도 */}
-          <div className="media-layer">
-            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="clear" />
-          </div>
-          <div
-            className="media-layer"
-            style={{ clipPath: `polygon(${split}% 0%, 100% 0%, 100% 100%, ${split - DIAG}% 100%)` }}
-          >
-            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />
-          </div>
-          <svg className="pointer-events-none absolute inset-0 z-[4] h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line x1={split} y1={0} x2={split - DIAG} y2={100} stroke="rgba(255,255,255,0.92)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-          </svg>
-          <div
-            className="pointer-events-none absolute z-[4] grid h-[38px] w-[38px] place-items-center rounded-full bg-white text-[var(--ink)]"
-            style={{ left: `${split - DIAG / 2}%`, top: '50%', transform: 'translate(-50%,-50%)', boxShadow: '0 2px 6px rgba(0,0,0,.25), 0 10px 24px -10px rgba(0,0,0,.6)' }}
-          >
-            <Icon name="drag" size={19} strokeWidth={1.9} />
-          </div>
-          <span className="media-tag" style={{ left: 12 }}>
-            투명 · UV 0%
-          </span>
-          <span className="media-tag" style={{ right: 12 }}>
-            {uv === 0 ? '같은 렌즈' : `${c.label} · CAT ${cat} · UV ${uv}%`}
-          </span>
-          {!touched && (
-            <span className="pointer-events-none absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 rounded-full bg-black/55 px-3.5 py-1.5 text-[11.5px] font-bold text-white/95 backdrop-blur">
-              대각선을 좌우로 밀어 비교하세요
-            </span>
-          )}
+    <div>
+      <div
+        className="media-stage relative select-none"
+        style={{ aspectRatio: '4 / 3', boxShadow: '0 18px 50px -30px rgba(10,13,18,.55)' }}
+      >
+        {/* 실내 — 렌즈는 투명 */}
+        <div className="media-layer">
+          <SceneCanvas src={asset('images/photochromic-indoor.jpg')} render={photoRender(c.mul, 0)} version={`in-${color}`} />
         </div>
-      ) : compare === 'side' ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-      {[
-        {
-          node: <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, 0)} version="clear" />,
-          label: '실내 · UV 0%',
-          sub: '투명',
-          tone: 'clear' as const,
-        },
-        {
-          node: <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, strength)} version={`${uv}-${color}`} />,
-          label: uv === 0 ? '실내 · UV 0%' : `UV ${uv}% · ${c.label}`,
-          sub: uv === 0 ? '투명' : `CAT ${cat}`,
-          tone: 'tinted' as const,
-        },
-      ].map((p) => (
-        <div key={p.label} className="relative overflow-hidden rounded-[16px] bg-[var(--media)]" style={{ aspectRatio: '4 / 3' }}>
-          {p.node}
-          <span className="media-tag" style={{ left: 12 }}>
-            {p.label}
-          </span>
-          <span
-            className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-extrabold"
-            style={{ background: p.tone === 'tinted' ? 'rgba(255,255,255,.92)' : 'rgba(10,13,18,.55)', color: p.tone === 'tinted' ? '#14161a' : '#fff' }}
-          >
-            {p.sub}
-          </span>
+        {/* 야외 — 배경과 렌즈 농도가 0.9초에 걸쳐 함께 바뀝니다 */}
+        <div className="media-layer" style={{ opacity: outdoor ? 1 : 0, transition: 'opacity .9s cubic-bezier(.4,0,.2,1)' }}>
+          <SceneCanvas src={asset('images/photochromic-outdoor.jpg')} render={photoRender(c.mul, strength)} version={`out-${color}-${uv}`} />
         </div>
-      ))}
-        </div>
-      ) : (
-        <div className="media-stage relative overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
-          <div className="media-layer">
-            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(BY_KEY[color].mul, 0)} version="both-clear" />
-          </div>
-          <div className="media-layer" style={{ opacity: strength, transition: 'opacity .7s ease' }}>
-            <SceneCanvas src={asset('images/gen-s-model.jpg')} render={glassesRender(c.mul, 1)} version={`both-${uv}-${color}`} />
-          </div>
-          <span className="media-tag" style={{ left: 12 }}>
-            {uv === 0 ? '실내 · 양쪽 투명' : `UV ${uv}% · ${c.label}`}
-          </span>
-          <span className="media-tag" style={{ right: 12 }}>
-            {uv === 0 ? 'UV 0%' : `CAT ${cat} · UV ${uv}%`}
-          </span>
-          <span className="pointer-events-none absolute bottom-3 left-1/2 z-[5] -translate-x-1/2 rounded-full bg-black/55 px-3.5 py-1.5 text-[11.5px] font-bold text-white/95 backdrop-blur">
-            UV 0%(실내)·85%(야외)를 눌러 양쪽이 함께 변하는 모습을 보세요
-          </span>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span className="rounded-full bg-[#f0f2f6] px-2.5 py-1 text-[10.5px] font-extrabold tracking-[0.02em] text-[var(--sub)]">NIKON LENSWEAR</span>
-        <span className="text-[11.5px] leading-relaxed text-[var(--sub-2)]">
-          안경테와 조명은 그대로 두고, 렌즈만 자외선을 받아 물드는 모습입니다. 같은 렌즈라도 자외선이 강할수록 짙어집니다.
+
+        <span className="media-tag" style={{ left: 12 }}>
+          {outdoor ? '야외' : '실내 · 투명'}
+          <span className="hidden sm:inline">{outdoor ? ` · ${c.label} · CAT ${cat}` : ''}</span>
         </span>
-        <div className="ml-auto flex items-center gap-1">
-          <button onClick={() => setCompare('diagonal')} data-on={compare === 'diagonal'} className="chip focus-ring" aria-pressed={compare === 'diagonal'}>
-            <Icon name="drag" size={12} /> 대각선 비교
-          </button>
-          <button onClick={() => setCompare('side')} data-on={compare === 'side'} className="chip focus-ring" aria-pressed={compare === 'side'}>
-            나란히
-          </button>
-          <button onClick={() => setCompare('both')} data-on={compare === 'both'} className="chip focus-ring" aria-pressed={compare === 'both'}>
-            양쪽 변색
-          </button>
+        <span className="media-tag" style={{ right: 12, opacity: 0.88 }}>
+          NIKON TRANSITIONS GEN S
+        </span>
+
+        {/* 하단 — 컬러 · 실내/야외 */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] flex flex-col items-stretch gap-1.5 bg-gradient-to-t from-black/45 via-black/10 to-transparent p-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:p-3.5">
+          <div className="pointer-events-auto flex items-center justify-between gap-0.5 self-start rounded-full bg-white/92 px-2 py-1.5 shadow-lg backdrop-blur sm:justify-start">
+            {COLORS.map((cc) => (
+              <button
+                key={cc.key}
+                onClick={() => setColor(cc.key)}
+                aria-pressed={color === cc.key}
+                aria-label={`${cc.label} 렌즈`}
+                className="focus-ring grid h-[26px] w-[26px] place-items-center rounded-full"
+                style={{ boxShadow: color === cc.key ? '0 0 0 2px #fff, 0 0 0 4px var(--brand)' : 'none' }}
+              >
+                <span className="h-[17px] w-[17px] rounded-full border border-black/10" style={{ background: cc.dot }} />
+              </button>
+            ))}
+          </div>
+          <div className="pointer-events-auto flex items-center gap-1 self-end rounded-full bg-white/92 p-1 shadow-lg backdrop-blur">
+            {[
+              { on: !outdoor, label: '실내', icon: 'home', uv: 0 },
+              { on: outdoor, label: '야외', icon: 'sun', uv: 85 },
+            ].map((st) => (
+              <button
+                key={st.label}
+                onClick={() => setUv(st.uv)}
+                aria-pressed={st.on}
+                className={`focus-ring flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[12.5px] font-extrabold transition-colors sm:px-3.5 ${
+                  st.on ? 'bg-[var(--ink)] text-white' : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <Icon name={st.icon} size={15} strokeWidth={2} />
+                {st.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+      <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+        위 사진은 소비자의 이해를 돕기 위한 이미지입니다. 변색 농도는 날씨 및 환경에 따라 차이가 있을 수 있습니다.
+      </p>
     </div>
   )
 

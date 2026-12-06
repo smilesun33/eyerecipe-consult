@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
-import { applyLens, distort, lensBase, lensMinify, lensSheen, peripheralSoften, type LensRegion } from '../lib/imaging'
-import { edgeThickness, eyeShrink, fieldOfView, minifyStrength, sagAt, surfaces, thicknessAt } from '../lib/optics'
+import { distort, fitCover, lensBase, makeCanvas } from '../lib/imaging'
+import { edgeThickness, eyeShrink, fieldOfView, sagAt, surfaces, thicknessAt } from '../lib/optics'
+import { EYE_LENS, type Poly } from '../data/lensShapes'
 import { Slider, Seg, Icon } from '../ui'
 import { asset } from '../lib/asset'
 
@@ -10,11 +11,52 @@ type Design = 'spherical' | 'aspheric' | 'double'
 type Tab = 'edge' | 'grid' | 'eye' | 'thick' | 'triple'
 
 const DESIGN_LABEL: Record<Design, string> = { spherical: '구면', aspheric: '비구면', double: '양면비구면' }
-const K: Record<Design, number> = { spherical: 0.34, aspheric: 0.19, double: 0.09 }
-const FACE_REGIONS: LensRegion[] = [
-  { cx: 0.3275, cy: 0.5147, rx: 0.0751, ry: 0.1201 },
-  { cx: 0.6267, cy: 0.504, rx: 0.0793, ry: 0.1269 },
-]
+
+/** 주변부·격자 휨 정도 (앞면 곡률만 다듬는 비구면, 앞뒤를 다듬는 양면비구면 순으로 줄어듭니다) */
+const K_EDGE: Record<Design, number> = { spherical: 0.40, aspheric: 0.22, double: 0.085 }
+/** 안경 안에서 눈·얼굴이 작아 보이는 정도 — 양면비구면은 가장자리까지 거의 그대로입니다. */
+const K_EYE: Record<Design, number> = { spherical: 0.22, aspheric: 0.11, double: 0.028 }
+
+/** 도시 사진 위에 얹는 안경 렌즈 두 개 (사진 기준 정규화 좌표) */
+const WIN_L = { cx: 0.292, cy: 0.5, rx: 0.183, ry: 0.244 }
+const WIN_R = { cx: 0.708, cy: 0.5, rx: 0.183, ry: 0.244 }
+
+type Ell = { cx: number; cy: number; rx: number; ry: number }
+type Pt = [number, number]
+
+const scalePoly = (poly: Poly, dw: number, dh: number, dx: number, dy: number): Pt[] =>
+  poly.map(([x, y]) => [dx + x * dw, dy + y * dh])
+
+const polyPath = (ctx: CanvasRenderingContext2D, pts: Pt[]) => {
+  ctx.beginPath()
+  ctx.moveTo(pts[0][0], pts[0][1])
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1])
+  ctx.closePath()
+}
+
+const ellPath = (ctx: CanvasRenderingContext2D, e: Ell, W: number, H: number) => {
+  ctx.beginPath()
+  ctx.ellipse(e.cx * W, e.cy * H, e.rx * W, e.ry * H, 0, 0, Math.PI * 2)
+}
+
+/** 원본 테(림)만 남긴 캔버스 — 왜곡한 뒤 테를 원본 픽셀로 되돌려 놓습니다. */
+const rimFrom = (base: HTMLCanvasElement, ptsList: Pt[][], width: number) => {
+  const { c, ctx } = makeCanvas(base.width, base.height)
+  ctx.drawImage(base, 0, 0)
+  const ring = makeCanvas(base.width, base.height)
+  ring.ctx.save()
+  ring.ctx.strokeStyle = '#fff'
+  ring.ctx.lineJoin = 'round'
+  ring.ctx.lineWidth = width
+  for (const pts of ptsList) {
+    polyPath(ring.ctx, pts)
+    ring.ctx.stroke()
+  }
+  ring.ctx.restore()
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.drawImage(ring.c, 0, 0)
+  return c
+}
 
 export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
   const [tab, setTab] = useState<Tab>('edge')
@@ -24,115 +66,199 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
 
   const version = `${tab}-${design}-${power}-${index}`
 
-  /* ------------------------------ edge distortion ------------------------------ */
-  const edgeRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
+  /* ------------------------------ 눈 크기 · 얼굴선 ------------------------------ */
+  /* 구면은 눈과 볼이 렌즈 안쪽으로 압축되어 테 안쪽에서 얼굴선이 계단처럼 꺾이고,
+     양면비구면은 가장자리까지 배율이 거의 같아 눈 크기와 얼굴선이 그대로 이어집니다. */
+  const eyeRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
     const base = lensBase(img, W, H)
-    const lit = applyLens(base, { contrast: 1.02, saturate: 1.02, bloomStrength: 0.18, bloomThreshold: 0.86 })
-    const k = K[d] * (Math.abs(power) / 6)
-    const warped = distort(lit, W, H, (u, v) => {
-      const dx = u - 0.5
-      const dy = v - 0.5
-      const r2 = dx * dx + dy * dy
-      const f = 1 + k * r2 * 3.2
-      return [0.5 + dx * f, 0.5 + dy * f]
-    })
-    ctx.drawImage(warped, 0, 0)
-    const soft = peripheralSoften(warped, Math.max(0.6, W * 0.016 * (K[d] / K.spherical)), 0.58)
-    ctx.globalAlpha = 0.9
-    ctx.drawImage(soft, 0, 0)
-    ctx.globalAlpha = 1
+    ctx.drawImage(base, 0, 0)
 
-    // corner brackets point at the lens periphery being compared
+    const { dx, dy, dw, dh } = fitCover(img.naturalWidth, img.naturalHeight, W, H)
+    const lens = scalePoly(EYE_LENS[0], dw, dh, dx, dy)
+    const xs = lens.map((q) => q[0])
+    const ys = lens.map((q) => q[1])
+    const b = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }
+    const cx = (b.x0 + b.x1) / 2
+    const cy = (b.y0 + b.y1) / 2
+    const R = Math.min(b.x1 - b.x0, b.y1 - b.y0) / 2
+    const k = K_EYE[d] * (Math.abs(power) / 6)
+
+    if (k > 0.004) {
+      // 테에서는 배율이 1, 가운데로 갈수록 압축 — 눈과 눈꺼풀·눈썹이 안쪽으로 몰립니다.
+      const warped = distort(base, W, H, (u, v) => {
+        const px = u * W
+        const py = v * H
+        const ddx = px - cx
+        const ddy = py - cy
+        const r = Math.hypot(ddx, ddy) / R
+        if (r >= 1) return [u, v]
+        const f = 1 + k * (1 - Math.pow(r, 1.6))
+        return [(cx + ddx * f) / W, (cy + ddy * f) / H]
+      })
+      ctx.save()
+      polyPath(ctx, lens)
+      ctx.clip()
+      ctx.drawImage(warped, 0, 0)
+      ctx.restore()
+    }
+
+    // 렌즈 유리 느낌의 얇은 반사광
     ctx.save()
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'
-    ctx.lineWidth = 1.4
-    const b = Math.round(W * 0.03)
-    const m = Math.round(W * 0.018)
-    const corners = [
-      [m, m, 1, 1],
-      [W - m, m, -1, 1],
-      [m, H - m, 1, -1],
-      [W - m, H - m, -1, -1],
-    ]
-    for (const [x, y, sx, sy] of corners) {
+    polyPath(ctx, lens)
+    ctx.clip()
+    const g = ctx.createLinearGradient(b.x0, b.y0, b.x1, b.y1)
+    g.addColorStop(0, 'rgba(255,255,255,0.08)')
+    g.addColorStop(0.42, 'rgba(255,255,255,0.015)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0)
+    ctx.restore()
+  }
+
+  /* ------------------------------ 주변부 왜곡 (도시) ------------------------------ */
+  /* 렌즈 안쪽에서만 바깥으로 갈수록 크게 확대해 샘플링합니다 — 도시의 수직선이 테 쪽으로 갈수록 휩니다. */
+  const edgeRender = (d: Design, solo = false) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
+    const base = lensBase(img, W, H)
+    ctx.drawImage(base, 0, 0)
+
+    const k = K_EDGE[d] * (Math.abs(power) / 6)
+    // 3단 비교에서는 한 패널에 렌즈 하나를 크게 놓아 휨이 잘 보이게 합니다.
+    const wins = solo ? [{ cx: 0.5, cy: 0.5, rx: 0.29, ry: 0.39 }] : [WIN_L, WIN_R]
+    const warped = distort(base, W, H, (u, v) => {
+      for (const e of wins) {
+        const dx2 = (u - e.cx) / e.rx
+        const dy2 = (v - e.cy) / e.ry
+        const r = Math.hypot(dx2, dy2)
+        if (r >= 1) continue
+        const f = 1 + k * Math.pow(r, 2.4)
+        return [e.cx + dx2 * f * e.rx, e.cy + dy2 * f * e.ry]
+      }
+      return [u, v]
+    })
+
+    // 렌즈 밖은 살짝 가라앉혀 렌즈 안쪽 비교가 눈에 들어오게
+    ctx.save()
+    ctx.fillStyle = 'rgba(8,11,16,0.42)'
+    ctx.beginPath()
+    ctx.rect(0, 0, W, H)
+    for (const e of wins) {
+      ctx.moveTo(e.cx * W + e.rx * W, e.cy * H)
+      ctx.ellipse(e.cx * W, e.cy * H, e.rx * W, e.ry * H, 0, 0, Math.PI * 2, true)
+    }
+    ctx.fill('evenodd')
+    ctx.restore()
+
+    ctx.save()
+    for (const e of wins) {
+      ellPath(ctx, e, W, H)
+      ctx.clip()
+      ctx.drawImage(warped, 0, 0)
+    }
+    ctx.restore()
+
+    // 테
+    ctx.save()
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'
+    ctx.lineWidth = Math.max(1.6, W * 0.0032)
+    for (const e of wins) {
+      ellPath(ctx, e, W, H)
+      ctx.stroke()
+    }
+    if (!solo) {
       ctx.beginPath()
-      ctx.moveTo(x + b * sx, y)
-      ctx.lineTo(x, y)
-      ctx.lineTo(x, y + b * sy)
+      ctx.moveTo((WIN_L.cx + WIN_L.rx) * W, WIN_L.cy * H)
+      ctx.lineTo((WIN_R.cx - WIN_R.rx) * W, WIN_R.cy * H)
+      ctx.stroke()
+    }
+    ctx.restore()
+
+    ctx.save()
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)'
+    ctx.lineWidth = Math.max(2.4, W * 0.006)
+    for (const e of wins) {
+      ellPath(ctx, e, W, H)
       ctx.stroke()
     }
     ctx.restore()
   }
 
-  /* --------------------------------- eye size --------------------------------- */
-  const eyeRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
+  /* --------------------------------- 격자 왜곡 --------------------------------- */
+  const gridRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
     const base = lensBase(img, W, H)
-    const k = minifyStrength(d, power, index) * 1.35
-    const warped = lensMinify(base, FACE_REGIONS, k)
-    ctx.drawImage(warped, 0, 0)
-    for (const r of FACE_REGIONS) lensSheen(ctx, W, H, r, 0.07)
-  }
+    ctx.drawImage(base, 0, 0)
 
-  /* --------------------------------- grid ---------------------------------- */
-  const gridRender = (d: Design) => (ctx: CanvasRenderingContext2D, W: number, H: number) => {
     const cx = W / 2
     const cy = H / 2
     const R = Math.min(W, H) * 0.45
-    ctx.fillStyle = '#0b0e13'
-    ctx.fillRect(0, 0, W, H)
+    const k = d === 'spherical' ? 0.44 : d === 'aspheric' ? 0.2 : 0.05
+    const kk = k * (Math.abs(power) / 6)
+
+    const warped = distort(base, W, H, (u, v) => {
+      const px = u * W
+      const py = v * H
+      const ddx = px - cx
+      const ddy = py - cy
+      const r = Math.hypot(ddx, ddy) / R
+      if (r >= 1) return [u, v]
+      const f = 1 + kk * Math.pow(r, 2.2)
+      return [(cx + ddx * f) / W, (cy + ddy * f) / H]
+    })
+
+    // 렌즈 밖은 어둡게
+    ctx.save()
+    ctx.fillStyle = 'rgba(8,11,16,0.5)'
+    ctx.beginPath()
+    ctx.rect(0, 0, W, H)
+    ctx.moveTo(cx + R, cy)
+    ctx.ellipse(cx, cy, R, R, 0, 0, Math.PI * 2, true)
+    ctx.fill('evenodd')
+    ctx.restore()
+
     ctx.save()
     ctx.beginPath()
     ctx.arc(cx, cy, R, 0, Math.PI * 2)
     ctx.clip()
-    const bg = ctx.createRadialGradient(cx, cy - R * 0.2, R * 0.1, cx, cy, R)
-    bg.addColorStop(0, '#1c2431')
-    bg.addColorStop(1, '#0b0e13')
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, W, H)
+    ctx.drawImage(warped, 0, 0)
 
-    // 구면은 가장자리로 갈수록 격자가 안쪽으로 휘고, 양면비구면은 거의 곧게 유지됩니다.
-    const k = d === 'spherical' ? 0.42 : d === 'aspheric' ? 0.12 : 0.04
-    const warp = (x: number, y: number): [number, number] => {
-      const dx = x - cx
-      const dy = y - cy
-      const r = Math.hypot(dx, dy) / R
-      const f = 1 - k * Math.pow(Math.min(1, r), 3)
-      return [cx + dx * f, cy + dy * f]
+    // 격자 — 같은 왜곡으로 함께 휩니다.
+    const warpPt = (x: number, y: number): Pt => {
+      const ddx = x - cx
+      const ddy = y - cy
+      const r = Math.hypot(ddx, ddy) / R
+      if (r >= 1) return [x, y]
+      const f = 1 + kk * Math.pow(r, 2.2)
+      return [cx + ddx * f, cy + ddy * f]
     }
-    const step = W * 0.062
-    ctx.strokeStyle = 'rgba(147,197,253,.9)'
-    ctx.lineWidth = Math.max(1, W * 0.0016)
-    for (let x = cx - R - step; x <= cx + R + step; x += step) {
+    const step = W * 0.078
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)'
+    ctx.lineWidth = Math.max(1, W * 0.0017)
+    for (let x = cx - R; x <= cx + R + 0.5; x += step) {
       ctx.beginPath()
-      for (let y = cy - R; y <= cy + R; y += R / 26) {
-        const [px, py] = warp(x, y)
-        if (y <= cy - R + 0.1) ctx.moveTo(px, py)
+      for (let y = cy - R; y <= cy + R; y += R / 30) {
+        const [px, py] = warpPt(x, y)
+        if (y <= cy - R + 0.01) ctx.moveTo(px, py)
         else ctx.lineTo(px, py)
       }
       ctx.stroke()
     }
-    for (let y = cy - R - step; y <= cy + R + step; y += step) {
+    for (let y = cy - R; y <= cy + R + 0.5; y += step) {
       ctx.beginPath()
-      for (let x = cx - R; x <= cx + R; x += R / 26) {
-        const [px, py] = warp(x, y)
-        if (x <= cx - R + 0.1) ctx.moveTo(px, py)
+      for (let x = cx - R; x <= cx + R; x += R / 30) {
+        const [px, py] = warpPt(x, y)
+        if (x <= cx - R + 0.01) ctx.moveTo(px, py)
         else ctx.lineTo(px, py)
       }
       ctx.stroke()
     }
     ctx.restore()
+
     ctx.beginPath()
     ctx.arc(cx, cy, R, 0, Math.PI * 2)
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'
     ctx.lineWidth = Math.max(2, W * 0.004)
     ctx.stroke()
-    ctx.fillStyle = 'rgba(255,255,255,.7)'
-    ctx.font = `800 ${Math.round(W * 0.022)}px -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
-    ctx.fillText(d === 'spherical' ? '구면 — 가장자리로 갈수록 휨' : `${DESIGN_LABEL[d]} — 끝까지 곧게`, W * 0.03, H * 0.955)
   }
 
-  const eyeBefore = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender('spherical')} version={`eye-b-${power}-${index}`} />
-  const eyeAfter = <SceneCanvas src={asset('images/myopsee-model.jpg')} render={eyeRender(design)} version={`eye-a-${version}`} />
 
   /* -------------------------------- thickness -------------------------------- */
   const edge = edgeThickness(design, power, index)
@@ -180,7 +306,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
           <div className="grid gap-2 sm:grid-cols-3">
             {(['spherical', 'aspheric', 'double'] as Design[]).map((d, i) => (
               <div key={d} className="relative overflow-hidden rounded-[14px] bg-[var(--media)]" style={{ aspectRatio: '4 / 3' }}>
-                <SceneCanvas src={asset('images/lines.jpg')} render={edgeRender(d)} version={`tri-${d}-${power}`} />
+                <SceneCanvas src={asset('images/skyline.jpg')} render={edgeRender(d, true)} version={`tri-${d}-${power}`} />
                 <span className="media-tag" style={{ left: 10 }}>
                   {DESIGN_LABEL[d]}
                 </span>
@@ -246,30 +372,47 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
           </div>
         ) : tab === 'grid' ? (
           <SplitStage
-            before={<SceneCanvas src={asset('images/lines.jpg')} render={gridRender('spherical')} version="grid-s" />}
-            after={<SceneCanvas src={asset('images/lines.jpg')} render={gridRender(design)} version={`grid-${version}`} />}
+            before={<SceneCanvas src={asset('images/corridor.jpg')} render={gridRender('spherical')} version="grid-s" />}
+            after={<SceneCanvas src={asset('images/corridor.jpg')} render={gridRender(design)} version={`grid-${version}`} />}
             beforeLabel="구면렌즈"
             afterLabel={DESIGN_LABEL[design]}
             footnote="같은 격자를 렌즈로 봤을 때 — 구면은 가장자리 격자가 안쪽으로 휘고, 양면비구면은 끝까지 곧게 남습니다."
           />
         ) : tab === 'edge' ? (
           <SplitStage
-            aspect={16 / 9}
-            before={<SceneCanvas src={asset('images/lines.jpg')} render={edgeRender('spherical')} version={`edge-b-${power}`} />}
-            after={<SceneCanvas src={asset('images/lines.jpg')} render={edgeRender(design)} version={`edge-a-${version}`} />}
+            before={<SceneCanvas src={asset('images/skyline.jpg')} render={edgeRender('spherical')} version={`edge-b-${power}`} />}
+            after={<SceneCanvas src={asset('images/skyline.jpg')} render={edgeRender(design)} version={`edge-a-${version}`} />}
             beforeLabel="구면"
             afterLabel={DESIGN_LABEL[design]}
             footnote="건물 라인이 렌즈 가장자리로 갈수록 휘고 흐려지는 정도를 비교합니다(과장된 시뮬레이션)."
           />
         ) : (
-          <SplitStage
-            before={eyeBefore}
-            after={eyeAfter}
-            beforeLabel="구면"
-            afterLabel={DESIGN_LABEL[design]}
-                aspect={4 / 3}
-            footnote={`같은 도수에서 눈과 볼이 렌즈 안쪽으로 눌려 보이는 정도 — 구면 ${eyeShrink('spherical', power, index)}% · ${DESIGN_LABEL[design]} ${eyeShrink(design, power, index)}% (시뮬레이션).`}
-          />
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              { d: 'spherical' as Design, tag: '구면' },
+              { d: design, tag: DESIGN_LABEL[design] },
+            ].map((p, i) => (
+              <div key={p.tag} className="relative overflow-hidden rounded-[16px] bg-[var(--media)]" style={{ aspectRatio: '4 / 3' }}>
+                <SceneCanvas src={asset('images/eye-model.jpg')} render={eyeRender(p.d)} version={`eye-${p.d}-${power}-`} />
+                <span className="media-tag" style={{ left: 12 }}>
+                  {p.tag}
+                </span>
+                <span
+                  className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[11px] font-extrabold"
+                  style={{
+                    background: i === 0 ? 'rgba(10,13,18,.55)' : 'rgba(255,255,255,.94)',
+                    color: i === 0 ? '#fff' : '#14161a',
+                  }}
+                >
+                  눈 축소 {eyeShrink(p.d, power, index)}%
+                </span>
+              </div>
+            ))}
+            <p className="text-[11px] leading-relaxed text-[var(--sub-2)] sm:col-span-2">
+              같은 도수·같은 사진입니다. 구면은 눈과 볼이 렌즈 안쪽으로 눌려 눈이 작아 보이고 테 안쪽에서 얼굴선이 꺾이며, {DESIGN_LABEL[design]}은 눈 크기와 얼굴선이 그대로
+              이어집니다 — 구면 {eyeShrink('spherical', power, index)}% · {DESIGN_LABEL[design]} {eyeShrink(design, power, index)}% (시뮬레이션).
+            </p>
+          </div>
         )
       }
       controls={controls}
