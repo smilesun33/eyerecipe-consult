@@ -113,7 +113,7 @@ export default function Markings({ go }: { go: (p: string) => void }) {
               <h2 className="h2 mt-1">브랜드별 마킹 {BRANDS.length}</h2>
             </div>
           </div>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 sm:grid-cols-2 lg:grid-cols-3">
             {BRANDS.map((b) => (
               <button key={b.key} onClick={() => setOpen(b)} className="card card-hover focus-ring p-4 text-left">
                 <div className="flex items-start justify-between gap-2">
