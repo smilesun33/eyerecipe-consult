@@ -554,3 +554,21 @@ body {
     border-radius: 0;
   }
 }
+
+
+/* ── 가로 스크롤 힌트: 옆에 더 있다는 걸 보이게 ── */
+.scroll-hint {
+  --hint-bg: #ffffff;
+  background:
+    linear-gradient(to right, var(--hint-bg) 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, var(--hint-bg) 30%, rgba(255, 255, 255, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(16, 20, 28, 0.14), transparent) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(16, 20, 28, 0.14), transparent) right center;
+  background-repeat: no-repeat;
+  background-size: 36px 100%, 36px 100%, 12px 100%, 12px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+/* 페이지 배경 위에 놓이는 줄(브랜드 필터) */
+.scroll-hint-on-bg {
+  --hint-bg: #f4f5f7;
+}
