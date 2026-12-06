@@ -240,7 +240,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
 
   const renderBasicTable = (groups: BasicGroup[], cols: number[]) => (
     <div className="mt-2.5 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
-      <div className="overflow-x-auto thin-scroll">
+      <div className="scroll-hint overflow-x-auto thin-scroll">
         <table className="tbl">
           <thead>
             <tr>
@@ -415,7 +415,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
       ) : (
         <>
           {/* brand strip */}
-          <div className="scroll-hint scroll-hint-on-bg mt-4 -mx-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          <div className="-mx-4 overflow-x-clip md:mx-0"><div className="scroll-hint scroll-hint-on-bg mt-4 overflow-x-auto px-4 pb-1 md:px-0">
             <div className="flex gap-1.5">
               <Chip on={brand === 'all'} onClick={() => setBrand('all')}>
                 전체 브랜드
@@ -426,6 +426,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                 </Chip>
               ))}
             </div>
+          </div>
           </div>
 
           {activeBrand && (
