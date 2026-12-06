@@ -26,7 +26,7 @@ export default function Guides({ go }: { go: (p: string) => void }) {
             className="card card-hover focus-ring group overflow-hidden text-left"
           >
             <div className="relative aspect-[4/3] overflow-hidden bg-[var(--media)]">
-              <img src={asset(g.image)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              <img src={asset(g.image)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-black/20" />
               <div className="absolute left-4 top-3.5 flex items-center gap-2">
                 <span className="mono text-[11px] font-extrabold text-white/75">{g.no}</span>
