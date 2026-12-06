@@ -29,7 +29,7 @@ export const GUIDES: Guide[] = [
     title: '변색렌즈',
     lead: '한낮에는 선글라스만큼 짙어지고, 실내에서는 2분 이내 투명으로. 기본 3색·스타일 5색을 4단계 농도로 함께 봅니다.',
     scene: '한낮의 거리',
-    image: 'images/sunny-street.jpg',
+    image: 'images/photo-main.jpg',
     chips: ['2분 내 투명', '8가지 컬러', '루비 NEW'],
     priceQuery: { brand: 'zeiss', kind: 'function' },
   },

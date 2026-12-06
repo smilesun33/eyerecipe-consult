@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { SceneCanvas, SplitStage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { distort, fitCover, lensBase, makeCanvas } from '../lib/imaging'
-import { edgeThickness, eyeShrink, fieldOfView, sagAt, surfaces, thicknessAt } from '../lib/optics'
+import { edgeThickness, eyeShrink, fieldOfView } from '../lib/optics'
 import { EYE_LENS, type Poly } from '../data/lensShapes'
 import { Slider, Seg, Icon } from '../ui'
 import { asset } from '../lib/asset'
@@ -263,6 +263,7 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
   /* -------------------------------- thickness -------------------------------- */
   const edge = edgeThickness(design, power, index)
   const edgeSphere = edgeThickness('spherical', power, index)
+  const edgeAspheric = edgeThickness('aspheric', power, index)
 
   const controls = (
     <div className="grid gap-4">
@@ -326,49 +327,39 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
             </p>
           </div>
         ) : tab === 'thick' ? (
-          <div className="rounded-[16px] bg-[#0f1319] p-4 md:p-6">
-            <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-white/60">
-              <span>렌즈 단면 (가로 68mm 기준)</span>
-              <span>도수 {power.toFixed(2)}D · {index.toFixed(2)}</span>
+          <div className="overflow-hidden rounded-[16px] bg-[#0f1319] ring-1 ring-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-3 pt-3.5 text-[11px] font-bold text-white/60 md:px-5">
+              <span>렌즈 단면 (가로 68mm 기준) — 구면 / 비구면 / 양면비구면</span>
+              <span>
+                도수 {power.toFixed(2)}D · 굴절률 {index.toFixed(2)}
+              </span>
             </div>
-            <svg viewBox="0 0 640 300" className="w-full" role="img" aria-label="렌즈 단면 두께 비교">
-              <defs>
-                <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#dbeafe" stopOpacity="0.85" />
-                  <stop offset="100%" stopColor="#93c5fd" stopOpacity="0.35" />
-                </linearGradient>
-                <linearGradient id="glass2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.3" />
-                </linearGradient>
-              </defs>
-              <Section
-                cx={170}
-                cy={130}
-                design="spherical"
-                power={power}
-                index={index}
-                fill="url(#glass)"
-                label="구면"
-                tone="#94a3b8"
-                edgeMm={edgeSphere}
-              />
-              <Section
-                cx={470}
-                cy={130}
-                design={design}
-                power={power}
-                index={index}
-                fill="url(#glass2)"
-                label={DESIGN_LABEL[design]}
-                tone="#7dd3fc"
-                edgeMm={edge}
-              />
-              <line x1="20" y1="265" x2="620" y2="265" stroke="rgba(255,255,255,.14)" />
-              <text x="20" y="286" fill="rgba(255,255,255,.55)" fontSize="11.5" fontWeight="700">
-                가장자리 두께 — 구면 {edgeSphere.toFixed(1)}mm · {DESIGN_LABEL[design]} {edge.toFixed(1)}mm
-              </text>
-            </svg>
+            <img
+              src={asset('images/surface-thickness.jpg')}
+              alt="구면·비구면·양면비구면 렌즈 단면 비교 — 비구면은 앞면(위)을, 양면비구면은 앞면과 뒷면을 함께 깎습니다"
+              width={1600}
+              height={1200}
+              className="block w-full select-none"
+              draggable={false}
+            />
+            <div className="grid gap-x-2 gap-y-1.5 px-4 pb-4 pt-3 sm:grid-cols-3 md:px-5">
+              {(['spherical', 'aspheric', 'double'] as Design[]).map((d) => {
+                const on = d === design
+                return (
+                  <div
+                    key={d}
+                    className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-extrabold"
+                    style={{ background: on ? 'rgba(255,255,255,.94)' : 'rgba(255,255,255,.07)', color: on ? '#14161a' : 'rgba(255,255,255,.66)' }}
+                  >
+                    <span>{DESIGN_LABEL[d]}</span>
+                    <span className="mono">{edgeThickness(d, power, index).toFixed(1)}mm</span>
+                  </div>
+                )
+              })}
+              <p className="text-[10.5px] leading-relaxed text-white/40 sm:col-span-3">
+                같은 도수·굴절률에서의 가장자리 두께입니다. 실제 두께는 렌즈 지름과 재질에 따라 달라집니다.
+              </p>
+            </div>
           </div>
         ) : tab === 'grid' ? (
           <SplitStage
@@ -539,67 +530,5 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
       priceHref="#/prices?kind=single"
       priceLabel="단초점 설계별 가격"
     />
-  )
-}
-
-/* ----------------------------------- SVG ----------------------------------- */
-
-function Section({
-  cx,
-  cy,
-  design,
-  power,
-  index,
-  fill,
-  label,
-  tone,
-  edgeMm,
-}: {
-  cx: number
-  cy: number
-  design: Design
-  power: number
-  index: number
-  fill: string
-  label: string
-  tone: string
-  edgeMm: number
-}) {
-  const xs = 3.1
-  const ys = 7.4
-  const half = 34
-  const { front } = surfaces(design, power)
-  const pts: [number, number][] = []
-  const back: [number, number][] = []
-  for (let x = -half; x <= half; x += 2) {
-    const sF = sagAt(front, index, Math.abs(x))
-    const t = thicknessAt(design, power, index, Math.abs(x))
-    pts.push([cx + x * xs, cy - sF * ys])
-    back.push([cx + x * xs, cy - sF * ys + t * ys])
-  }
-  const top = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
-  const bot = back
-    .slice()
-    .reverse()
-    .map((p) => `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
-    .join(' ')
-
-  const edgeY = back[back.length - 1][1]
-
-  return (
-    <g>
-      <path d={`${top} ${bot} Z`} fill={fill} stroke="rgba(255,255,255,.35)" strokeWidth="1" />
-      <line x1={cx - half * xs} y1={cy} x2={cx + half * xs} y2={cy} stroke="rgba(255,255,255,.18)" strokeDasharray="4 5" />
-      <line x1={cx + half * xs + 6} y1={cy} x2={cx + half * xs + 6} y2={edgeY} stroke={tone} strokeWidth="1.4" />
-      <text x={cx + half * xs + 11} y={(cy + edgeY) / 2 + 4} fill={tone} fontSize="11.5" fontWeight="800">
-        {edgeMm.toFixed(1)}mm
-      </text>
-      <text x={cx} y={cy + 92} textAnchor="middle" fill="rgba(255,255,255,.9)" fontSize="13" fontWeight="800">
-        {label}
-      </text>
-      <text x={cx} y={cy + 110} textAnchor="middle" fill="rgba(255,255,255,.45)" fontSize="11">
-        가장자리 기준
-      </text>
-    </g>
   )
 }

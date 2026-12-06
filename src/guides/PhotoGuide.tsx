@@ -10,8 +10,9 @@ import { asset } from '../lib/asset'
 /**
  * 변색렌즈 가이드 — 니콘 트랜지션스® GEN S™
  *
- * 아이웨어 캠페인 톤의 스튜디오 모델 컷(뉴트럴 그레이 배경 · 얇은 샴페인골드 메탈 테 · 큰 투명 렌즈)을 쓰고,
- * 같은 컷에서 두 렌즈 영역만 자외선 농도·컬러에 따라 물들입니다.
+ * 아이웨어 캠페인 톤의 모델 컷(따뜻한 실내 ↔ 초원 배경 · 블랙 아세테이트 웰링턴 뿔테 · 투명 렌즈)을 쓰고,
+ * 같은 컷에서 두 렌즈 영역만 자외선 농도·컬러에 따라 물들입니다. 실내·야외 컷은 같은 인물·같은 앉은
+ * 자리로 1px 이내로 맞춰 두어 전환할 때 얼굴이 흔들리지 않습니다.
  *
  * GEN SPEED™(2분 이내 탈색) · GEN STYLE™(루비 추가, 8가지 컬러) · GEN SMART™(탈색 시 40% 더 빠른 시야 회복)와
  * 기본 3색·스타일 5색, 투명→옅음→중간→진함 4단계 농도는 니콘 트랜지션스 공식 팔레트 이미지 기준입니다.
@@ -97,11 +98,42 @@ function swatchStyle(hex: string, level: number, on = false): CSSProperties {
   }
 }
 
-/** GEN S의 세 가지 기술 — 공식 이미지의 민트·블루·마젠타 톤을 그대로 씁니다. */
-const TECH = [
-  { tag: 'GEN SPEED™', color: '#0d7a6b', body: '2분 이내 탈색 · 25초면 선글라스처럼 · Gen 8 대비 최대 2배 빠른 탈색' },
-  { tag: 'GEN STYLE™', color: '#1b3fa6', body: '루비까지 8가지 생생한 색상 · 변색 과정에서도 일관된 색 톤' },
-  { tag: 'GEN SMART™', color: '#b0206a', body: '강렬한 빛에서 39% 빠른 시야 회복 · 탈색 중 40% · 대비 민감도 39.5% 개선' },
+/** GEN S의 세 가지 기술 — 트랜지션스 공식 인포그래픽의 문구·수치·컬러를 그대로 씁니다. */
+const TECH: {
+  tag: string
+  color: string
+  sub: string
+  pre?: string
+  big: string
+  unit: string
+  lines: string[]
+}[] = [
+  {
+    tag: 'GEN SPEED™',
+    color: '#2f8f5f',
+    sub: '빛에 즉각 반응하는 초고속 기술',
+    pre: '<',
+    big: '2',
+    unit: 'MINUTES',
+    lines: ['2분 이내에 탈색', 'Gen 8 대비 최대 2배 더 빠른 탈색', '25초 만에 선글라스처럼 어둡게 변색', '가장 빠르게 어두워지는 변색렌즈'],
+  },
+  {
+    tag: 'GEN STYLE™',
+    color: '#2b7fa8',
+    sub: '화려하고 다채로운 색감',
+    big: '8',
+    unit: 'COLORS',
+    lines: ['8가지 생생한 색상', '새롭게 추가된 루비 색상', '변색 과정에서 일관된 색상 톤 유지', '다양한 테와의 무궁무진한 조합'],
+  },
+  {
+    tag: 'GEN SMART™',
+    color: '#df8a3d',
+    sub: '일상에서 경험하는 HD 시야',
+    pre: 'UP TO',
+    big: '40',
+    unit: '%',
+    lines: ['39% 더 빠르게 강렬한 빛에서 시야 회복', '탈색 과정에서 40% 더 빠르게 시야 회복', '탈색 과정에서 39.5% 더 개선된 대비 민감도'],
+  },
 ]
 
 /** 브로슈어의 '적용 가능 제품' 안내 */
@@ -595,23 +627,70 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
 
   /* -------------------------------- 기술 3종 -------------------------------- */
   const techStrip = (
-    <div className="mt-2 grid gap-px overflow-hidden rounded-[14px] border border-[var(--line)] bg-[var(--line)] sm:grid-cols-3">
-      {TECH.map((t) => (
-        <div key={t.tag} className="bg-white px-3 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <span
-              className="grid h-[15px] w-[15px] shrink-0 place-items-center rounded-full"
-              style={{ background: rgba(t.color, 0.12), color: t.color }}
-            >
-              <Icon name="check" size={10} strokeWidth={3} />
-            </span>
-            <span className="text-[11px] font-extrabold tracking-[0.01em]" style={{ color: t.color }}>
-              {t.tag}
-            </span>
-          </div>
-          <p className="mt-1 text-[11.5px] leading-[1.5] text-[var(--sub)]">{t.body}</p>
+    <div className="mt-2 overflow-hidden rounded-[14px] border border-[var(--line)] bg-white">
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--line)] px-3.5 py-2.5">
+        <div>
+          <div className="text-[10px] font-extrabold tracking-[0.14em] text-[var(--sub-2)]">TRANSITIONS GEN S · GENIUS</div>
+          <div className="mt-0.5 text-[14px] font-extrabold tracking-tight">세 가지 기술로 완성한 변색렌즈</div>
         </div>
-      ))}
+        <span className="text-[10px] font-semibold text-[var(--sub-2)]">공식 인포그래픽 기준</span>
+      </div>
+
+      <div className="grid gap-px bg-[var(--line)] sm:grid-cols-3">
+        {TECH.map((t) => (
+          <div key={t.tag} className="bg-white px-3.5 py-3">
+            <div className="flex items-center gap-1.5">
+              <span
+                className="grid h-4 w-4 shrink-0 place-items-center rounded-full"
+                style={{ background: rgba(t.color, 0.13), color: t.color }}
+              >
+                <Icon name="check" size={9} strokeWidth={3.4} />
+              </span>
+              <span className="text-[11px] font-extrabold tracking-[0.01em]" style={{ color: t.color }}>
+                {t.tag}
+              </span>
+            </div>
+            <div className="mt-0.5 text-[10.5px] font-bold text-[var(--sub-2)]">{t.sub}</div>
+
+            <div className="mt-2 flex items-end gap-2">
+              <div>
+                {t.pre && (
+                  <div className="text-[9.5px] font-extrabold leading-none tracking-[0.06em]" style={{ color: t.color, opacity: 0.8 }}>
+                    {t.pre}
+                  </div>
+                )}
+                <div className="mono text-[32px] font-black leading-[0.95] tracking-[-0.03em]" style={{ color: t.color }}>
+                  {t.big}
+                </div>
+              </div>
+              <div className="pb-[3px] text-[9.5px] font-extrabold tracking-[0.1em]" style={{ color: t.color, opacity: 0.8 }}>
+                {t.unit}
+              </div>
+            </div>
+
+            <ul className="mt-2 grid gap-[3px]">
+              {t.lines.map((l) => (
+                <li key={l} className="flex items-start gap-1.5 text-[10.5px] font-semibold leading-[1.45] text-[var(--sub)]">
+                  <span className="mt-[5px] h-[3px] w-[3px] shrink-0 rounded-full" style={{ background: t.color }} />
+                  <span className="min-w-0">{l}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <details className="border-t border-[var(--line)] px-3.5 py-2">
+        <summary className="cursor-pointer list-none text-[10px] font-extrabold text-[var(--sub-2)]">
+          트랜지션스 공식 인포그래픽 원본 <span className="ml-1 font-semibold">(눌러서 펼치기)</span>
+        </summary>
+        <img
+          src={asset('images/gen-s-tech.jpg')}
+          alt="트랜지션스 GEN S 공식 인포그래픽 — GEN SPEED 2분 이내 탈색, GEN STYLE 8컬러, GEN SMART 최대 40%"
+          className="mx-auto mt-2 block w-full max-w-[380px] rounded-[10px]"
+          loading="lazy"
+        />
+      </details>
     </div>
   )
 
