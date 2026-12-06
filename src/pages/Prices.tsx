@@ -415,7 +415,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
       ) : (
         <>
           {/* brand strip */}
-          <div className="mt-4 -mx-4 overflow-x-auto px-4 pb-1 no-scrollbar md:mx-0 md:px-0">
+          <div className="scroll-hint scroll-hint-on-bg mt-4 -mx-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
             <div className="flex gap-1.5">
               <Chip on={brand === 'all'} onClick={() => setBrand('all')}>
                 전체 브랜드
@@ -546,7 +546,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             </div>
           ) : (
             <div className="mt-3 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
-              <div className="max-h-[calc(100svh-300px)] overflow-auto thin-scroll">
+              <div className="scroll-hint max-h-[calc(100svh-300px)] overflow-auto thin-scroll">
                 <table className="tbl">
                   <thead>
                     <tr>
