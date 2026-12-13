@@ -417,8 +417,8 @@ export function Sheet({
   if (!open) return null
   return (
     <>
-      <div className="sheet-backdrop fade" onClick={onClose} />
-      <div className={`sheet sheet-bottom rise ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
+      <div className="sheet-backdrop fade" data-swipe-guard onClick={onClose} />
+      <div className={`sheet sheet-bottom rise ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" data-swipe-guard>
         {(title || subtitle) && (
           <div className="flex items-start justify-between gap-4 border-b border-[var(--line)] px-5 pb-4 pt-5 md:px-7">
             <div className="min-w-0">
@@ -467,8 +467,8 @@ export function Modal({
   if (!open) return null
   return (
     <>
-      <div className="sheet-backdrop fade" onClick={onClose} />
-      <div className={`fixed inset-0 z-[61] grid place-items-center p-4 ${className}`}>
+      <div className="sheet-backdrop fade" data-swipe-guard onClick={onClose} />
+      <div className={`fixed inset-0 z-[61] grid place-items-center p-4 ${className}`} data-swipe-guard>
         <div className="fade max-h-[88svh] w-full max-w-[560px] overflow-hidden rounded-[22px] bg-white shadow-[var(--shadow-lg)]" role="dialog" aria-modal="true">
           {title && (
             <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-4">

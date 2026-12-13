@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useRoute } from './lib/hooks'
+import { useSwipeNav } from './lib/useSwipeNav'
 import { StoreProvider, useStore, quoteProducts } from './lib/store'
 import { Icon, Btn, Sheet, Switch, TextInput } from './ui'
 import { won, brandEn, brandName, KIND_LABEL } from './data/lenses'
@@ -185,9 +186,11 @@ function Shell() {
   }, [])
   const { settings, setSettings, quote } = useStore()
   const active = route.name === 'guide' ? 'guides' : route.name
+  // 메인 탭 5개를 좌우로 밀어서 넘깁니다(탭 버튼은 그대로).
+  const { contentRef } = useSwipeNav({ tabs: NAV.map((n) => n.path), go })
 
   return (
-    <div className="min-h-[100svh] bg-[var(--bg)] text-[var(--ink)]">
+    <div className="min-h-[100svh] overflow-x-clip bg-[var(--bg)] text-[var(--ink)]">
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[rgba(255,255,255,0.82)] backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] w-full max-w-[1240px] items-center gap-4 px-4 md:h-[66px] md:px-7">
           <button className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => go('#/')} aria-label="아이레시피 홈">
@@ -255,7 +258,7 @@ function Shell() {
         </div>
       </header>
 
-      <main className="pb-24 md:pb-16">
+      <main ref={contentRef} className="pb-24 md:pb-16">
         {route.name === 'home' && <Home go={go} />}
         {route.name === 'consult' && <Consult go={go} />}
         {route.name === 'guides' && <Guides go={go} />}

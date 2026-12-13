@@ -1,10 +1,28 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BRANDS, QUICK, READING, searchAll, type BrandEntry } from '../lib/markings'
 import { Icon, Chip, Empty } from '../ui'
 
+/** 홈의 숨김마킹 검색에서 넘어온 코드(#/markings?q=CV60)를 읽습니다. */
+function queryFromHash(): string {
+  const hash = window.location.hash
+  const qi = hash.indexOf('?')
+  if (qi < 0) return ''
+  return new URLSearchParams(hash.slice(qi + 1)).get('q') || ''
+}
+
 export default function Markings({ go }: { go: (p: string) => void }) {
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(queryFromHash)
   const [open, setOpen] = useState<BrandEntry | null>(null)
+
+  // 홈에서 코드를 들고 다시 넘어오면 그 코드로 검색합니다.
+  useEffect(() => {
+    const read = () => {
+      const next = queryFromHash()
+      if (next) setQ(next)
+    }
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [])
 
   const result = useMemo(() => searchAll(q), [q])
   const active = open
@@ -151,8 +169,8 @@ export default function Markings({ go }: { go: (p: string) => void }) {
       {/* detail */}
       {active && (
         <>
-          <div className="sheet-backdrop fade" onClick={() => setOpen(null)} />
-          <div className="fixed inset-x-0 bottom-0 z-[61] max-h-[88svh] overflow-hidden rounded-t-[22px] bg-white shadow-[var(--shadow-lg)] md:inset-x-auto md:left-1/2 md:bottom-6 md:w-[720px] md:-translate-x-1/2 md:rounded-[22px]">
+          <div className="sheet-backdrop fade" data-swipe-guard onClick={() => setOpen(null)} />
+          <div className="fixed inset-x-0 bottom-0 z-[61] max-h-[88svh] overflow-hidden rounded-t-[22px] bg-white shadow-[var(--shadow-lg)] md:inset-x-auto md:left-1/2 md:bottom-6 md:w-[720px] md:-translate-x-1/2 md:rounded-[22px]" data-swipe-guard>
             <div className="flex items-start justify-between border-b border-[var(--line)] px-5 py-4">
               <div>
                 <div className="text-[16px] font-extrabold">{active.name}</div>

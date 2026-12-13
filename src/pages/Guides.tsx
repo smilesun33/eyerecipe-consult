@@ -23,10 +23,10 @@ export default function Guides({ go }: { go: (p: string) => void }) {
           <button
             key={g.id}
             onClick={() => go(`#/guide/${g.id}`)}
-            className="card card-hover focus-ring group overflow-hidden text-left"
+            className="card card-hover focus-ring group flex h-full w-full flex-col overflow-hidden text-left"
           >
-            <div className="relative aspect-[4/3] overflow-hidden bg-[var(--media)]">
-              <img src={asset(g.image)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--media)]">
+              <img src={asset(g.image)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-black/20" />
               <div className="absolute left-4 top-3.5 flex items-center gap-2">
                 <span className="mono text-[11px] font-extrabold text-white/75">{g.no}</span>
@@ -37,7 +37,7 @@ export default function Guides({ go }: { go: (p: string) => void }) {
                 <div className="text-[11.5px] font-semibold text-white/80">{g.scene}</div>
               </div>
             </div>
-            <div className="flex items-start justify-between gap-3 p-4">
+            <div className="flex flex-1 items-start justify-between gap-3 p-4">
               <div>
                 <p className="text-[12.5px] leading-relaxed text-[var(--sub)]">{g.lead}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
