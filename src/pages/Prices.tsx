@@ -609,7 +609,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
 
                       <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
                         <div className="min-w-0">
-                          {(settings.discount > 0 || (list != null && list !== store)) && (
+                          {list != null && (settings.discount > 0 || list !== store) && (
                             <div className="flex items-baseline gap-1">
                               <span className="text-[10px] font-bold text-[var(--sub-2)]">정상가</span>
                               <span
@@ -622,7 +622,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                             </div>
                           )}
                           <div className="mt-0.5 flex items-baseline gap-1">
-                            <span className="text-[10px] font-bold text-[var(--sub-2)]">{settings.discount > 0 ? '할인가' : '매장가'}</span>
+                            <span className="text-[10px] font-bold text-[var(--sub-2)]">{list != null && settings.discount > 0 ? '할인가' : '매장가'}</span>
                             <button onClick={() => openEdit(p)} className="mono focus-ring block whitespace-nowrap rounded-md text-[17px] font-extrabold leading-none text-[var(--brand)]" title="가격 수정">
                               {won(store)}
                             </button>
@@ -697,7 +697,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                           </td>
                           <td className="mono text-[12.5px] font-bold">{p.index.toFixed(2)}</td>
                           {settings.discount > 0 && (
-                            <td className="mono hidden text-right text-[12px] text-[var(--sub)] line-through lg:table-cell">{won(list)}</td>
+                            <td className="mono hidden text-right text-[12px] text-[var(--sub)] line-through lg:table-cell">
+                              {list != null ? won(list) : '—'}
+                            </td>
                           )}
                           <td className="text-right">
                             <button
@@ -750,7 +752,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             <div className="card p-4">
               <div className="text-[11px] font-bold text-[var(--sub-2)]">가격 기준</div>
               <div className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
-                2026-12-13에 받은 카탈로그 가격표(니콘 · 바리락스 · 아사히라이트 · 토니폼)만 실었습니다. 표시가는 정상가이고, 위 할인율을 정하면 할인가(매장가)를 자동 계산합니다. 근시억제(스텔리스트·프리벤시아)는 정찰가 그대로입니다.
+                2026-12-13에 받은 카탈로그 가격표(니콘 · 바리락스 · 아사히라이트 · 토니폼)만 실었습니다. 표시가는 정상가이고, 위 할인율을 정하면 할인가(매장가)를 자동 계산합니다. 기본 단가표에서 그대로 가져온 니콘·아사히라이트 품목은 이미 매장가라 할인율을 적용하지 않고, 근시억제(스텔리스트·프리벤시아)는 정찰가 그대로입니다.
               </div>
             </div>
           </div>
