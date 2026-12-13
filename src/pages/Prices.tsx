@@ -65,7 +65,11 @@ export default function Prices({ go }: { go: (p: string) => void }) {
       if (t === 'basic' || t === 'brand') setTab(t)
       // 브랜드·종류로 들어온 링크(가이드·상담에서)는 브랜드 탭으로 엽니다.
       else if (b || k) setTab('brand')
-      if (b && BRANDS.some((x) => x.key === b)) setBrand(b as BrandKey)
+      if (b) {
+        if (BRANDS.some((x) => x.key === b)) setBrand(b as BrandKey)
+        // 취급하지 않는 브랜드(삭제된 브랜드)로 들어온 링크·옛 캐시는 '전체 브랜드'로 안전하게 되돌립니다.
+        else setBrand('all')
+      }
       if (k && ['single', 'progressive', 'office', 'function', 'myopia'].includes(k)) setKind(k as Kind)
     }
     read()

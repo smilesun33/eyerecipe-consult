@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useMemo } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react'
 import { useLocalState } from './hooks'
 import { ALL_PRODUCTS, type Product } from '../data/lenses'
 
@@ -52,6 +52,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [overrides, setOverrides] = useLocalState<Record<string, number>>('er.prices.v2', {})
   const [quote, setQuote] = useLocalState<QuoteItem[]>('er.quote.v2', [])
   const [consults, setConsults] = useLocalState<ConsultRecord[]>('er.consults.v2', [])
+
+  // 예전에 담아 둔 견적·직접 입력가 중 지금 가격표에 없는 품목(취급을 끝낸 브랜드)은
+  // 화면의 개수·합계와 어긋나므로, 이 브라우저 저장값에서 처음 열 때 한 번 걷어냅니다.
+  useEffect(() => {
+    const ids = new Set(ALL_PRODUCTS.map((p) => p.id))
+    const keptQuote = quote.filter((q) => ids.has(q.productId))
+    if (keptQuote.length !== quote.length) setQuote(keptQuote)
+    const keptOverrides: Record<string, number> = {}
+    for (const [id, price] of Object.entries(overrides)) if (ids.has(id)) keptOverrides[id] = price
+    if (Object.keys(keptOverrides).length !== Object.keys(overrides).length) setOverrides(keptOverrides)
+    // 최초 마운트 시 한 번만 정리합니다.
+  }, [])
 
   const setPrice = useCallback(
     (productId: string, price: number | null) => {
