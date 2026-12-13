@@ -47,7 +47,7 @@ export default function Markings({ go }: { go: (p: string) => void }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="마킹 코드 · 브랜드 · 굴절률 (예: CV60, HOYA, 1.67)"
+            placeholder="마킹 코드 · 브랜드 · 굴절률 (예: I274, HOYA, 1.67)"
             className="h-12 w-full rounded-[14px] border border-[var(--line-2)] bg-white pl-11 pr-4 text-[15px] font-medium outline-none focus:border-[var(--brand-2)] focus:ring-4 focus:ring-[rgba(31,78,140,.08)]"
           />
         </div>

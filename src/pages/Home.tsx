@@ -93,7 +93,7 @@ export default function Home({ go }: { go: (p: string) => void }) {
                   <input
                     value={mark}
                     onChange={(e) => setMark(e.target.value)}
-                    placeholder="마킹 코드 · 브랜드 (예: CV60, HOYA)"
+                    placeholder="마킹 코드 · 브랜드 (예: I274, HOYA)"
                     className="h-11 w-full rounded-[12px] border border-[var(--line-2)] bg-white pl-10 pr-3 text-[13px] font-medium outline-none focus:border-[var(--brand-2)] focus:ring-4 focus:ring-[rgba(31,78,140,.08)]"
                   />
                 </div>
@@ -102,16 +102,19 @@ export default function Home({ go }: { go: (p: string) => void }) {
                 </button>
               </form>
               <div className="flex flex-wrap gap-1.5">
-                {QUICK.slice(0, 4).map((c) => (
+                {QUICK.slice(0, 4).map((c) => {
+                  const code = c.code.split('/')[0].trim()
+                  return (
                   <button
                     key={c.code + c.brand}
-                    onClick={() => openMarkings(c.code)}
+                    onClick={() => openMarkings(code)}
                     className="focus-ring flex items-center gap-1.5 rounded-full border border-[var(--line-2)] bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--sub)] hover:border-[var(--brand)] hover:text-[var(--brand)]"
                   >
-                    <span className="mono">{c.code}</span>
+                    <span className="mono">{code}</span>
                     <span className="text-[10px] font-semibold text-[var(--sub-2)]">{c.brand}</span>
                   </button>
-                ))}
+                  )
+                })}
               </div>
               <ol className="mt-auto grid gap-2 border-t border-[var(--line)] pt-3">
                 {[
@@ -195,8 +198,6 @@ export default function Home({ go }: { go: (p: string) => void }) {
                 <img
                   src={asset(g.image)}
                   alt=""
-                  loading="lazy"
-                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
