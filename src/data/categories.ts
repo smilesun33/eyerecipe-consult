@@ -208,8 +208,8 @@ export const PROGRESSIVE_BRANDS: ProgressiveBrand[] = [
   {
     key: 'toniform',
     name: '토니폼',
-    ready: false,
-    note: '카탈로그 사진 준비 중 (업데이트 예정)',
+    ready: true,
+    note: 'S1 → S3 → S5 → S7 → S9 → 듀오슬림 순서(가격 오름차순)입니다.',
   },
 ]
 

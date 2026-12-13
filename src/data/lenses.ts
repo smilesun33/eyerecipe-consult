@@ -366,6 +366,48 @@ TONIFORM_LINES.forEach((l) => {
   })
 })
 
+/* ---------------- 토니폼 슈퍼토니 누진 6종 · 싱글핏 (2026-12 카탈로그) ---------------- */
+const TONIFORM_PROG: { name: string; design: Design; marking: string; powers: string; prices: Record<number, number>; extra: string; tags: Tag[]; fit: Fit[] }[] = [
+  { name: '슈퍼토니 S1', design: 'freeform', marking: 'ST1', powers: '11/13/15mm', prices: { 1.56: 180_000, 1.6: 230_000, 1.67: 300_000, 1.74: 400_000 }, extra: '청광 21/26/33/43만 · 변색 30만 · 스핀변색 38/48/58만 · 편광 20/45만', tags: ['입문'], fit: ['first', 'near'] },
+  { name: '슈퍼토니 S3', design: 'freeform', marking: 'ST3', powers: '9/11/13/15mm', prices: { 1.56: 220_000, 1.6: 270_000, 1.67: 340_000, 1.74: 440_000 }, extra: '청광 25/30/37/47만 · 변색 33만 · 스핀변색 43/53/63만 · 편광 34/49만', tags: ['입문', '사무'], fit: ['first', 'near'] },
+  { name: '슈퍼토니 S5', design: 'freeform', marking: 'ST5', powers: '9/11/13/15mm', prices: { 1.56: 260_000, 1.6: 310_000, 1.67: 380_000, 1.74: 480_000 }, extra: '청광 29/34/41/51만 · 변색 37만 · 스핀변색 47/57/67만 · 편광 38/53만', tags: ['사무', '독서'], fit: ['near', 'monitor'] },
+  { name: '슈퍼토니 S7', design: 'freeform', marking: 'ST7', powers: '9/11/13/15mm', prices: { 1.56: 300_000, 1.6: 350_000, 1.67: 420_000, 1.74: 520_000 }, extra: '청광 33/38/45/55만 · 변색 41만 · 스핀변색 51/61/71만 · 편광 42/57만', tags: ['프리미엄'], fit: ['near'] },
+  { name: '슈퍼토니 S9', design: 'freeform', marking: 'ST9', powers: '9/11/13/15mm', prices: { 1.56: 340_000, 1.6: 390_000, 1.67: 460_000, 1.74: 560_000 }, extra: '청광 37/42/49/59만 · 변색 45만 · 스핀변색 55/65/75만 · 편광 46/61만', tags: ['프리미엄'], fit: ['near'] },
+  { name: '듀오슬림', design: 'double', marking: 'DAS', powers: '9/11/13/15mm', prices: { 1.56: 440_000, 1.6: 490_000, 1.67: 560_000, 1.74: 660_000 }, extra: '양면 설계 · 청광 47/52/59/69만 · 변색 55만 · 스핀변색 65/75/85만', tags: ['프리미엄'], fit: ['near'] },
+]
+
+TONIFORM_PROG.forEach((l) => {
+  Object.entries(l.prices).forEach(([idx, price]) => {
+    PRODUCTS.push(
+      P('toniform', l.name, 'progressive', l.design, Number(idx), price,
+        `마킹 ${l.marking} · 누진대 ${l.powers} · ADD +0.75~+3.50. ${l.extra} · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만.`,
+        l.tags, l.fit, '슈퍼토니 누진 카탈로그 · 매장 가격표'),
+    )
+  })
+})
+
+/* 토니폼 슈퍼토니 싱글핏 — 내면 아토릭 / DAS 양면비구면 */
+TONIFORM_LINES.push(
+  {
+    name: '슈퍼토니 싱글핏',
+    kind: 'single',
+    design: 'freeform',
+    prices: { 1.56: 130_000, 1.6: 170_000, 1.67: 250_000, 1.74: 450_000 },
+    memo: '내면 아토릭 설계 · 점 가공 수차제어. 마킹 SS. 청광 16/20/28/48만 · 일반변색 1.56 25만 · 스핀변색 35/45/55만 · 편광 1.56 26만·1.60 41만 · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만.',
+    tags: ['가성비'],
+    fit: ['first'],
+  },
+  {
+    name: '슈퍼토니 싱글핏 DAS',
+    kind: 'single',
+    design: 'double',
+    prices: { 1.6: 250_000, 1.67: 300_000, 1.74: 500_000 },
+    memo: '양면비구면 싱글렌즈. 수차제어·적응력·편안함 모두 100% 평가. 마킹 SS(DAS). 청광 28/33/53만 · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만.',
+    tags: ['프리미엄', '고도수'],
+    fit: ['thin'],
+  },
+)
+
 /* ---------------- 아사히라이트 누진 6종 · 개인맞춤 단초점 2종 (2026-12 카탈로그) ---------------- */
 const ASAHI_LINES: {
   name: string

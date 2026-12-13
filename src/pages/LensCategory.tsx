@@ -541,6 +541,37 @@ function DoublePage() {
           />
         </div>
       </div>
+      <SectionHead
+        tag="토니폼"
+        title="슈퍼토니 싱글핏 — 내면 아토릭 · DAS 양면비구면"
+        sub="점 가공 수차제어로 주변부 흐림을 줄인 개인맞춤 단초점입니다."
+      />
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        <MiniCard
+          name="슈퍼토니 싱글핏"
+          tag="토니폼"
+          age="내면 아토릭"
+          prices={[['1.56', '13만'], ['1.60', '17만'], ['1.67', '25만'], ['1.74', '45만']]}
+          lines={[
+            ['청광', '16 / 20 / 28 / 48만'],
+            ['변색', '일반 1.56 25만 · 스핀 35/45/55만'],
+            ['편광', '1.56 26만 · 1.60 41만'],
+            ['마킹', 'SS'],
+          ]}
+        />
+        <MiniCard
+          name="슈퍼토니 싱글핏 DAS"
+          tag="토니폼 · 양면비구면"
+          age="1.60 / 1.67 / 1.74"
+          prices={[['1.60', '25만'], ['1.67', '30만'], ['1.74', '50만']]}
+          lines={[
+            ['청광', '28 / 33 / 53만'],
+            ['평가', '수차제어·적응력·편안함 100'],
+            ['추가금', '블루코팅 +2만 · 착색 +3만 · 미러 +5만'],
+            ['마킹', 'SS (DAS)'],
+          ]}
+        />
+      </div>
       <SectionHead tag="매장 단가" title="양면비구면 라인업" sub="카드를 누르면 굴절률별 가로 비교표가 열립니다. 전 품목 주문 가공(2~3일)입니다." />
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         {groups.map((g) => (
@@ -905,6 +936,40 @@ function AsahiProgressivePanel() {
   )
 }
 
+
+/** 토니폼 누진 6종 */
+function ToniformProgressivePanel() {
+  const rows: [string, string, string, string][] = [
+    ['슈퍼토니 S1', 'ST1 · 11/13/15mm', '1.56 18 · 1.60 23 · 1.67 30 · 1.74 40만', '첫 누진·입문'],
+    ['슈퍼토니 S3', 'ST3 · 9/11/13/15mm', '1.56 22 · 1.60 27 · 1.67 34 · 1.74 44만', '입문·사무'],
+    ['슈퍼토니 S5', 'ST5 · 9/11/13/15mm', '1.56 26 · 1.60 31 · 1.67 38 · 1.74 48만', '사무·독서'],
+    ['슈퍼토니 S7', 'ST7 · 9/11/13/15mm', '1.56 30 · 1.60 35 · 1.67 42 · 1.74 52만', '프리미엄'],
+    ['슈퍼토니 S9', 'ST9 · 9/11/13/15mm', '1.56 34 · 1.60 39 · 1.67 46 · 1.74 56만', '프리미엄'],
+    ['듀오슬림', 'DAS · 양면설계 · 9/11/13/15mm', '1.56 44 · 1.60 49 · 1.67 56 · 1.74 66만', '양면 설계 프리미엄'],
+  ]
+  return (
+    <div className="mt-3 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {rows.map(([name, mark, price, who]) => (
+          <div key={name} className="card p-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="tag tag-blue">토니폼</span>
+              <span className="text-[13.5px] font-extrabold">{name}</span>
+            </div>
+            <div className="mono mt-1 text-[10.5px] font-semibold text-[var(--sub-2)]">{mark}</div>
+            <div className="mono mt-2 text-[11px] font-semibold leading-relaxed text-[var(--ink-2)]">{price}</div>
+            <p className="mt-1.5 text-[11px] leading-snug text-[var(--sub)]">추천 · {who}</p>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-[14px] bg-[#eef1f5] p-3.5 text-[11px] leading-relaxed text-[var(--sub)]">
+        공통 — ADD +0.75~+3.50 · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만. 청광·변색·스핀변색·편광
+        가격은 브랜드 가격표의 안경사 메모에서 확인하세요.
+      </div>
+    </div>
+  )
+}
+
 function ProgressivePage() {
   const { go } = usePageNav()
   const [brand, setBrand] = useState<'nikon' | 'barilux' | 'asahi' | 'toniform'>('nikon')
@@ -1003,6 +1068,8 @@ function ProgressivePage() {
         <VariluxProgressivePanel />
       ) : brand === 'asahi' ? (
         <AsahiProgressivePanel />
+      ) : brand === 'toniform' ? (
+        <ToniformProgressivePanel />
       ) : (
         <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
