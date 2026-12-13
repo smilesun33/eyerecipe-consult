@@ -593,12 +593,12 @@ function NikonReliefPanel() {
               ))}
             </div>
           </div>
-          <figure className="border-t border-[var(--line)] bg-[#f7f3ea] p-3 md:border-l md:border-t-0">
+          <figure className="flex flex-col border-t border-[var(--line)] bg-[#f7f3ea] p-3 md:border-l md:border-t-0">
             <img
               src={asset('images/nikon-relief-eye.jpg')}
               alt="먼 곳과 가까운 곳을 볼 때 수정체와 모양체근의 상태"
               loading="lazy"
-              className="block w-full rounded-[10px]"
+              className="block h-full w-full flex-1 rounded-[10px] object-cover object-center"
             />
             <figcaption className="mt-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
               먼 곳 ↔ 가까운 곳 · 가까이 볼수록 과도하게 긴장되는 모양체근 (니콘 카탈로그)
@@ -613,7 +613,7 @@ function NikonReliefPanel() {
             src={asset('images/nikon-relief-zone.jpg')}
             alt="릴랙씨 네오의 클리어존과 릴랙스존"
             loading="lazy"
-            className="block w-full"
+            className="block aspect-[16/9] w-full object-cover object-center"
           />
           <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
             <b className="text-[var(--ink)]">클리어존</b>은 먼 거리를 선명하게, <b className="text-[var(--ink)]">릴랙스존</b>은 가까운 거리에서 눈의 긴장을 최소화합니다.
@@ -624,7 +624,7 @@ function NikonReliefPanel() {
             src={asset('images/nikon-relief-bluv.jpg')}
             alt="BLUV PLUS — 양면 자외선 차단 · 블루라이트 눈 보호 · 스마트폰을 고려한 설계"
             loading="lazy"
-            className="block w-full"
+            className="block aspect-[16/9] w-full bg-[#faf8f2] object-contain object-top"
           />
           <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
             <b className="text-[var(--ink)]">BLUV PLUS</b> — 양면 자외선 차단(E-SPF 25) · 블루라이트 평균 34.5% 이상 필터링(청광영역 380~500nm) · 스크린 부스터로 근용 시야 최대 8% 확대.
