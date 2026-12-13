@@ -525,7 +525,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           )}
 
           {/* filters */}
-          {brand !== 'toniform' && (
+          {!(brand === 'toniform' && rows.length === 0) && (
           <>
           <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-[16px] border border-[var(--line)] bg-white p-3">
             <Seg value={kind} onChange={setKind} options={KIND_OPTIONS} label="렌즈 종류" />
@@ -564,7 +564,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           </>
           )}
 
-          {brand === 'toniform' ? (
+          {brand === 'toniform' && rows.length === 0 ? (
             <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
               <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
                 <Icon name="layers" size={22} />

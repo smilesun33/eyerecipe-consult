@@ -454,6 +454,30 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           ))}
         </div>
 
+        <div className="mt-4 flex items-center gap-2">
+          <span className="rounded-full bg-[#eef1f5] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--sub)]">용도별 추천</span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+          <span className="text-[10px] font-semibold text-[var(--sub-2)]">고객 상황에 맞춰 고르기</span>
+        </div>
+        <div className="mt-2 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            ['GEN S 앰버', '골프 — 잔디와 볼을 구분하기 좋은 색', '#8a5a22'],
+            ['XTRACTIVE 브라운', '눈 보호 — 라식·라섹·백내장 수술 후', '#5a3a22'],
+            ['XTRACTIVE POLARIZED 그레이', '편광 — 낚시·수면 반사 제거', '#3b3f45'],
+            ['GEN S 그린', '야외 스포츠 — 눈부심과 피로 완화', '#245c47'],
+            ['GEN S 사파이어', '스타일 — 차분한 블루 톤', '#2a4a86'],
+            ['GEN S 루비', '빛에 민감·광과민성 — 은은한 로즈 톤', '#8b2b47'],
+          ].map(([k, v, c]) => (
+            <div key={k} className="flex items-start gap-2 rounded-[10px] bg-[var(--card-2)] px-2.5 py-2">
+              <span className="mt-[2px] h-4 w-4 shrink-0 rounded-full" style={{ background: c as string }} />
+              <div className="min-w-0">
+                <div className="text-[10.5px] font-extrabold text-[var(--ink-2)]">{k}</div>
+                <div className="text-[10.5px] leading-snug text-[var(--sub)]">{v}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
           <span>* 기존 컬러들도 색감이 개선되었습니다.</span>
           <span className="font-semibold text-[var(--sub)]">알갱이를 탭하면 그 색·농도로 바로 바뀝니다.</span>

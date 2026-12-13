@@ -130,12 +130,11 @@ export const BRANDS: Brand[] = [
     key: 'toniform',
     name: '토니폼',
     en: 'TONIFORM',
-    country: '',
+    country: '한국',
     tier: '표준',
-    line: '카탈로그 사진·가격표 준비 중',
-    points: [],
-    source: '카탈로그 사진·가격표 준비 중 (업데이트 예정)',
-    pending: true,
+    line: '슈퍼토니 릴렉스핏(피로완화) · 슈퍼토니 오피스핏(오피스)',
+    points: ['초보 누진·근거리 피로 완화 설계', '가입도별 명시거리 선택(1.3m/2m/4m)', '마킹 SR · SO'],
+    source: '슈퍼토니 카탈로그 · 매장 가격표',
   },
 ]
 
@@ -338,6 +337,34 @@ export const PRODUCTS: Product[] = [
 
 ]
 
+
+/* ---------------- 토니폼 슈퍼토니 (2026-12 카탈로그) ---------------- */
+const TONIFORM_LINES: { name: string; kind: Kind; design: Design; prices: Record<number, number>; memo: string; tags: Tag[]; fit: Fit[] }[] = [
+  {
+    name: '슈퍼토니 릴렉스핏',
+    kind: 'function',
+    design: 'freeform',
+    prices: { 1.56: 190_000, 1.6: 240_000, 1.67: 310_000, 1.74: 410_000 },
+    memo: '초보 누진 착용자와 근거리 작업 시 눈의 피로를 덜어 주는 렌즈. 마킹 SR · 누진대 14mm · 가입도 A+0.75 / A+1.00. 청광차단 22/27/34/44만 · 일반변색 1.56 30만 · 스핀변색 38/48/58만 · 편광 1.56 30만·1.60 45만 · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만. 종합평가 원거리 100% · 중거리 85% · 근거리 90% · 수차제어 90% · 적응력 95% · 편안함 95%.',
+    tags: ['사무', '독서', '입문'],
+    fit: ['monitor', 'near', 'first'],
+  },
+  {
+    name: '슈퍼토니 오피스핏',
+    kind: 'office',
+    design: 'freeform',
+    prices: { 1.56: 190_000, 1.6: 240_000, 1.67: 310_000, 1.74: 410_000 },
+    memo: '가입도별 명시거리(1.3m / 2m / 4m)를 선택할 수 있는 직장인 실내 근무용 렌즈. 마킹 SO · 누진대 12mm. 청광차단 22/27/34/44만 · 블루코팅 +2만 · 일반착색 +3만 · 미러 +5만 · 75파이/커브지정/4Δ 이상 각 +3만. 종합평가 중거리 80% · 근거리 100% · 수차제어 95% · 적응력 100% · 편안함 100%.',
+    tags: ['사무'],
+    fit: ['monitor'],
+  },
+]
+
+TONIFORM_LINES.forEach((l) => {
+  Object.entries(l.prices).forEach(([idx, price]) => {
+    PRODUCTS.push(P('toniform', l.name, l.kind, l.design, Number(idx), price, l.memo, l.tags, l.fit, '슈퍼토니 카탈로그 · 매장 가격표'))
+  })
+})
 
 /* ---------------- 아사히라이트 누진 6종 · 개인맞춤 단초점 2종 (2026-12 카탈로그) ---------------- */
 const ASAHI_LINES: {

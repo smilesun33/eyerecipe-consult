@@ -495,3 +495,73 @@ export function AsahiOfficePanel() {
     </div>
   )
 }
+
+/** 평가 막대 — 카탈로그 종합평가(%) */
+function ScoreBar({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-[52px] shrink-0 text-[10.5px] font-bold text-[var(--sub-2)]">{label}</span>
+      <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#eef1f5]">
+        <span className="block h-full rounded-full bg-[var(--brand)]" style={{ width: `${value}%` }} />
+      </span>
+      <span className="mono w-[34px] text-right text-[10.5px] font-extrabold">{value}%</span>
+    </div>
+  )
+}
+
+/** 토니폼 슈퍼토니 — 릴렉스핏(피로완화) · 오피스핏 */
+export function ToniformPanel({ mode }: { mode: 'relax' | 'office' }) {
+  const relax = mode === 'relax'
+  return (
+    <div className="mt-3 grid gap-3 md:grid-cols-[1.25fr_1fr]">
+      <MiniCard
+        name={relax ? '슈퍼토니 릴렉스핏' : '슈퍼토니 오피스핏'}
+        tag="토니폼"
+        age={relax ? '초보 누진 · 근거리 피로' : '실내 근무 · 1.3m/2m/4m'}
+        prices={[['1.56', '19만'], ['1.60', '24만'], ['1.67', '31만'], ['1.74', '41만']]}
+        lines={[
+          ['청광차단', '22 / 27 / 34 / 44만'],
+          ...(relax
+            ? ([
+                ['변색', '일반변색 1.56 30만'],
+                ['스핀변색', '38 / 48 / 58만'],
+                ['편광', '1.56 30만 · 1.60 45만'],
+              ] as MiniLine[])
+            : []),
+          ['추가금', '블루코팅 +2만 · 일반착색 +3만 · 미러 +5만'],
+          ['치수', '75파이 · 커브지정 · 4Δ 이상 각 +3만'],
+          ['마킹', relax ? 'SR · 누진대 14mm · 가입도 A+0.75 / A+1.00' : 'SO · 누진대 12mm · 가입도별 명시거리 선택'],
+        ]}
+        foot={
+          relax
+            ? '초보 누진 착용자와 근거리 작업 시 눈의 피로를 덜어 주는 설계입니다.'
+            : '직장인 실내 근무 환경에 적합합니다. 가입도에 따라 1.3m / 2m / 4m 명시거리를 고릅니다.'
+        }
+      />
+      <div className="card p-4">
+        <div className="text-[12.5px] font-extrabold">종합평가</div>
+        <div className="mt-2 grid gap-1.5">
+          {relax ? (
+            <>
+              <ScoreBar label="원거리" value={100} />
+              <ScoreBar label="중거리" value={85} />
+              <ScoreBar label="근거리" value={90} />
+              <ScoreBar label="수차제어" value={90} />
+              <ScoreBar label="적응력" value={95} />
+              <ScoreBar label="편안함" value={95} />
+            </>
+          ) : (
+            <>
+              <ScoreBar label="중거리" value={80} />
+              <ScoreBar label="근거리" value={100} />
+              <ScoreBar label="수차제어" value={95} />
+              <ScoreBar label="적응력" value={100} />
+              <ScoreBar label="편안함" value={100} />
+            </>
+          )}
+        </div>
+        <p className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">카탈로그 종합평가 기준(상대 평가).</p>
+      </div>
+    </div>
+  )
+}

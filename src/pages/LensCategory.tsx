@@ -16,7 +16,7 @@ import {
   type VisualKey,
 } from '../data/lenses'
 import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
-import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
+import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, ToniformPanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
 import { useStore } from '../lib/store'
 import { BasicCompare } from '../components/BasicCompare'
 import { Icon } from '../ui'
@@ -585,11 +585,13 @@ function BrandSection({ block }: { block: BrandBlock }) {
 const NIKON_OFFICE_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] }
 const VARILUX_OFFICE_BLOCK: BrandBlock = { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' }
 const ASAHI_OFFICE_BLOCK: BrandBlock = { name: '아사히라이트', en: 'ASAHI-LITE', groups: [], pick: (p) => p.brand === 'asahi' && (p.name.includes('오피스 프로')) }
+const TONIFORM_OFFICE_BLOCK: BrandBlock = { name: '토니폼', en: 'TONIFORM', groups: [], pick: (p) => p.brand === 'toniform' && p.kind === 'office' }
 const BASIC_OFFICE_BLOCK: BrandBlock = { name: '매장 기본', en: 'BASIC', groups: ['office'] }
 
 const NIKON_RELAX_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] }
 const VARILUX_RELAX_BLOCK: BrandBlock = { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') }
 const ASAHI_RELAX_BLOCK: BrandBlock = { name: '아사히라이트', en: 'ASAHI-LITE', groups: [], pick: (p) => p.brand === 'asahi' && p.name.includes('이라이프') }
+const TONIFORM_RELAX_BLOCK: BrandBlock = { name: '토니폼', en: 'TONIFORM', groups: [], pick: (p) => p.brand === 'toniform' && p.kind === 'function' }
 
 /** 니콘 피로완화 카탈로그 — 눈의 피로 원인 · 클리어존/릴랙스존 · BLUV PLUS · 추천 고객과 옵션 */
 function NikonReliefPanel() {
@@ -735,6 +737,8 @@ function FunctionPage() {
       <BrandSection block={VARILUX_OFFICE_BLOCK} />
       <AsahiOfficePanel />
       <BrandSection block={ASAHI_OFFICE_BLOCK} />
+      <ToniformPanel mode="office" />
+      <BrandSection block={TONIFORM_OFFICE_BLOCK} />
       <BrandSection block={BASIC_OFFICE_BLOCK} />
 
       <SectionHead
@@ -748,6 +752,8 @@ function FunctionPage() {
       <BrandSection block={VARILUX_RELAX_BLOCK} />
       <AsahiReliefPanel />
       <BrandSection block={ASAHI_RELAX_BLOCK} />
+      <ToniformPanel mode="relax" />
+      <BrandSection block={TONIFORM_RELAX_BLOCK} />
     </>
   )
 }
