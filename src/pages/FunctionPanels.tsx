@@ -6,7 +6,7 @@ import { Icon } from '../ui'
 type MiniLine = [string, string]
 
 /** 작은 제품 카드 — 이름·가격 줄·설명 줄만 담는 공통 틀 */
-function MiniCard({
+export function MiniCard({
   name,
   tag,
   age,
@@ -397,6 +397,57 @@ export function AsahiReliefPanel() {
       <div className="rounded-[14px] bg-[#eef1f5] p-3.5 text-[11px] leading-relaxed text-[var(--sub)]">
         평가에서 다스 이라이프 프로는 원거리·근거리 모두 최고 수준, 이라이프 프로는 근거리 중심으로 설계된 모델입니다. 두 모델 모두
         초기 중년안의 눈·목 피로를 줄이는 데 초점을 둡니다.
+      </div>
+    </div>
+  )
+}
+
+/** 아사히라이트 오피스 — 다스 오피스 프로 · 오피스 프로 */
+export function AsahiOfficePanel() {
+  return (
+    <div className="mt-3 grid gap-3">
+      <figure className="card overflow-hidden">
+        <img
+          src={asset('images/asahi-office-range.jpg')}
+          alt="명시거리 1~4m — 독서·스마트폰, PC·사무, 회의·실내활동"
+          loading="lazy"
+          className="block w-full bg-[#faf8f2] object-contain"
+        />
+        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+          명시거리 <b className="text-[var(--ink)]">1~4m</b> — 0~1m 독서·스마트폰 / 1~2m PC·사무 / 2~4m 회의·실내활동. 오피스 렌즈는
+          앉은 자세를 편하게 유지하며 실내 활동 범위를 넓힙니다.
+        </figcaption>
+      </figure>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <MiniCard
+          name="다스 오피스 프로"
+          tag="아사히라이트"
+          age="양면복합형 최고급"
+          prices={[['1.56', '48만'], ['1.60', '60만'], ['1.67', '76만'], ['1.74', '100만']]}
+          lines={[
+            ['MPD청광', '53만 / 65만 / 81만 / 105만'],
+            ['누진대', '12mm'],
+            ['ADD', '1m 1.50~3.50 · 2m 1.00~3.50 · 4m 0.75~3.50'],
+            ['인셋', '기본 2.5mm · 지정 0~4 (0.5mm)'],
+            ['추가금', '청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만'],
+          ]}
+          foot="보단 넓은 중·근용 범위로 실내 활동이 잦은 고객을 위한 양면복합형. 적용기술: 프리폼 · 완벽균형 · 데이터 최적화 · 웨이브 프론트 · 망막초점 · 개인맞춤 · PD 최적화 · 발란스애드."
+        />
+        <MiniCard
+          name="오피스 프로"
+          tag="아사히라이트"
+          age="내면 프리폼"
+          prices={[['1.56', '32만'], ['1.60', '38만'], ['1.67', '52만'], ['1.74', '67만']]}
+          lines={[
+            ['MPD청광', '36만 / 42만 / 56만 / 71만'],
+            ['누진대', '12mm'],
+            ['ADD', '1m 1.50~3.50 · 2m 1.00~3.50 · 4m 0.75~3.50'],
+            ['인셋', '기본 2.5mm · 지정 0~4 (0.5mm)'],
+            ['추가금', '청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만'],
+          ]}
+          foot="세 가지 타입으로 고객의 일상에 맞게 맞춤화된 프리미엄 내면 프리폼 오피스 렌즈. 적용기술: 프리폼 · 완벽균형 · 데이터 최적화 · 웨이브 프론트 · 망막초점 · 개인맞춤 · PD 최적화."
+        />
       </div>
     </div>
   )

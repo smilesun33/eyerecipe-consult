@@ -16,7 +16,7 @@ import {
   type VisualKey,
 } from '../data/lenses'
 import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
-import { NikonOfficePanel, VariluxOfficePanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
+import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
 import { useStore } from '../lib/store'
 import { BasicCompare } from '../components/BasicCompare'
 import { Icon } from '../ui'
@@ -539,6 +539,7 @@ function BrandSection({ block }: { block: BrandBlock }) {
 
 const NIKON_OFFICE_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] }
 const VARILUX_OFFICE_BLOCK: BrandBlock = { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' }
+const ASAHI_OFFICE_BLOCK: BrandBlock = { name: '아사히라이트', en: 'ASAHI-LITE', groups: [], pick: (p) => p.brand === 'asahi' && (p.name.includes('오피스 프로')) }
 const BASIC_OFFICE_BLOCK: BrandBlock = { name: '매장 기본', en: 'BASIC', groups: ['office'] }
 
 const NIKON_RELAX_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] }
@@ -687,6 +688,8 @@ function FunctionPage() {
       <BrandSection block={NIKON_OFFICE_BLOCK} />
       <VariluxOfficePanel />
       <BrandSection block={VARILUX_OFFICE_BLOCK} />
+      <AsahiOfficePanel />
+      <BrandSection block={ASAHI_OFFICE_BLOCK} />
       <BrandSection block={BASIC_OFFICE_BLOCK} />
 
       <SectionHead
@@ -859,6 +862,53 @@ function SpecialPage() {
             </div>
           </article>
         ))}
+      </div>
+
+      <SectionHead
+        tag="아사히라이트"
+        title="방탄렌즈 · Smart All MPD"
+        sub="충격에 강한 방탄렌즈와, PC·모바일·드라이브를 한 장으로 쓰는 청광차단+ 렌즈입니다."
+      />
+      <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <MiniCard
+          name="BANGTAN 방탄렌즈"
+          tag="아사히라이트"
+          age="1.60 ASP"
+          prices={[['1.60', '20만원'], ['고난시', '+2만원']]}
+          lines={[
+            ['강점', '외부 충격에 강한 내구성'],
+            ['코팅', '초발수 코팅 비구면'],
+            ['차단', 'UV 99.9% · 블루라이트 차단'],
+            ['소재', 'MR · 아사히 인증 포그마킹'],
+          ]}
+        />
+        <MiniCard
+          name="Smart All MPD 청광차단+"
+          tag="아사히라이트"
+          age="드라이브 · PC · 모바일"
+          prices={[['1.60 SP', '15만원'], ['1.67 ASP', '20만원']]}
+          lines={[
+            ['고난시', '1.60 +2만원 · 1.67 +3만원'],
+            ['소재', 'MR-8(1.60) · MR-7(1.67)'],
+            ['차단', 'HEV 영역까지 차단 · 운전 시 자외선·눈부심'],
+            ['마킹', '아사히 인증 포그마킹'],
+          ]}
+        />
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">이런 고객께</div>
+          <ul className="mt-2 grid gap-1.5">
+            {[
+              '야간 눈부심에 민감한 운전자',
+              '전자기기 사용량이 많은 고객',
+              '안과적 수술을 받은 고객',
+            ].map((r) => (
+              <li key={r} className="flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--sub)]">
+                <span className="mt-[2px] shrink-0 text-[var(--brand)]"><Icon name="check" size={12} /></span>
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="mt-4 rounded-[16px] bg-[#eef1f5] p-4 text-[11.5px] leading-relaxed text-[var(--sub)]">
