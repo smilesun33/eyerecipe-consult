@@ -202,8 +202,8 @@ export const PROGRESSIVE_BRANDS: ProgressiveBrand[] = [
   {
     key: 'asahi',
     name: '아사히라이트',
-    ready: false,
-    note: '카탈로그 사진 준비 중 (업데이트 예정)',
+    ready: true,
+    note: '보웰 → 루쎈 프로 → 모바일 프로 → 다스 제니스 → 다스 글란츠 → 다스 로얄 순서(가격 오름차순)입니다.',
   },
   {
     key: 'toniform',

@@ -496,6 +496,51 @@ function DoublePage() {
         title="양면비구면 비교샷"
         desc="두께 3단 비교 · 눈이 작아 보이는 정도 · 가장자리 왜곡을 같은 사진에서 비교합니다."
       />
+      <SectionHead
+        tag="아사히라이트"
+        title="다스 모노비전 프로 · 모노비전 프로"
+        sub="100% 개인 맞춤형 단초점. 주변부 흐림(수차)을 최소화해 넓고 편안한 단초점 시야를 만듭니다."
+      />
+      <div className="mt-3 grid gap-3 md:grid-cols-[1.15fr_1fr]">
+        <figure className="card overflow-hidden">
+          <img
+            src={asset('images/asahi-monovision-compare.jpg')}
+            alt="일반렌즈와 다스 모노비전·모노비전의 주변부 흐림 비교"
+            loading="lazy"
+            className="block w-full bg-[#faf8f2] object-contain"
+          />
+          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+            일반렌즈는 주변부 흐림 현상이 남습니다. 다스 모노비전·모노비전은 하이테크놀로지 점 가공으로 수차를 최소화해 넓이
+            편안한 시야를 제공합니다.
+          </figcaption>
+        </figure>
+        <div className="grid gap-3">
+          <MiniCard
+            name="다스 모노비전 프로"
+            tag="아사히라이트"
+            age="양면복합 설계"
+            prices={[['1.56', '48만'], ['1.60', '60만'], ['1.67', '76만'], ['1.74', '100만']]}
+            lines={[
+              ['MPD청광', '53 / 65 / 81 / 105만'],
+              ['변색', '1.56 82만'],
+              ['스핀변색', '102 / 124 / 148 / 178만'],
+              ['추가금', '청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만'],
+            ]}
+          />
+          <MiniCard
+            name="모노비전 프로"
+            tag="아사히라이트"
+            age="내면 프리폼"
+            prices={[['1.56', '30만'], ['1.60', '34만'], ['1.67', '42만'], ['1.74', '58만']]}
+            lines={[
+              ['MPD청광', '34 / 38 / 46 / 62만'],
+              ['변색', '1.56 48만'],
+              ['스핀변색', '58 / 78 / 108 / 140만'],
+              ['편광', '1.56 58만 · 1.60 78만'],
+            ]}
+          />
+        </div>
+      </div>
       <SectionHead tag="매장 단가" title="양면비구면 라인업" sub="카드를 누르면 굴절률별 가로 비교표가 열립니다. 전 품목 주문 가공(2~3일)입니다." />
       <div className="mt-3 grid gap-3 lg:grid-cols-2">
         {groups.map((g) => (
@@ -820,6 +865,40 @@ function VariluxProgressivePanel() {
   )
 }
 
+
+/** 아사히라이트 누진 6종 */
+function AsahiProgressivePanel() {
+  const rows = [
+    ['보웰', '기존 원용 누진에 불편함을 느끼는 고객', '1.56 32 · 1.60 38 · 1.67 53 · 1.74 73만'],
+    ['루쎈 프로', '일상적인 누진 사용 고객', '1.56 42 · 1.60 48 · 1.67 63 · 1.74 83만'],
+    ['모바일 프로', '넓은 원용부와 편안한 중근용 시야를 원하는 고객', '1.56 53 · 1.60 60 · 1.67 75 · 1.74 95만'],
+    ['다스 제니스 프로', '100% 개인 맞춤으로 넓은 시야를 원하는 고객', '1.56 58 · 1.60 72 · 1.67 90 · 1.74 115만'],
+    ['다스 글란츠 프로', '시습관을 반영한 하이엔드 양면 설계', '1.56 80 · 1.60 100 · 1.67 120 · 1.74 160만'],
+    ['다스 로얄 프로', '라이프 스타일을 반영한 최상위 프리미엄', '1.56 100 · 1.60 130 · 1.67 170 · 1.74 220만'],
+  ] as [string, string, string][]
+
+  return (
+    <div className="mt-3 grid gap-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {rows.map(([name, who, price]) => (
+          <div key={name} className="card p-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="tag tag-blue">아사히라이트</span>
+              <span className="text-[13.5px] font-extrabold">{name}</span>
+            </div>
+            <div className="mono mt-2 text-[11px] font-semibold leading-relaxed text-[var(--ink-2)]">{price}</div>
+            <p className="mt-1.5 text-[11px] leading-snug text-[var(--sub)]">추천 · {who}</p>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-[14px] bg-[#eef1f5] p-3.5 text-[11px] leading-relaxed text-[var(--sub)]">
+        공통 옵션 — 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50. MPD청광·변색·스핀변색·편광 가격은
+        각 제품 안경사 메모와 브랜드 가격표에서 확인하세요.
+      </div>
+    </div>
+  )
+}
+
 function ProgressivePage() {
   const { go } = usePageNav()
   const [brand, setBrand] = useState<'nikon' | 'barilux' | 'asahi' | 'toniform'>('nikon')
@@ -916,6 +995,8 @@ function ProgressivePage() {
         </>
       ) : brand === 'barilux' ? (
         <VariluxProgressivePanel />
+      ) : brand === 'asahi' ? (
+        <AsahiProgressivePanel />
       ) : (
         <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">

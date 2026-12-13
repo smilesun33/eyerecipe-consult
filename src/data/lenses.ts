@@ -338,6 +338,99 @@ export const PRODUCTS: Product[] = [
 
 ]
 
+
+/* ---------------- 아사히라이트 누진 6종 · 개인맞춤 단초점 2종 (2026-12 카탈로그) ---------------- */
+const ASAHI_LINES: {
+  name: string
+  kind: Kind
+  design: Design
+  prices: Record<number, number>
+  memo: string
+  tags: Tag[]
+  fit: Fit[]
+}[] = [
+  {
+    name: '보웰',
+    kind: 'progressive',
+    design: 'freeform',
+    prices: { 1.56: 320_000, 1.6: 380_000, 1.67: 530_000, 1.74: 730_000 },
+    memo: '기존 원용 누진에 불편함을 느끼는 고객을 위한 최적의 원·근거리 시야 밸런스를 맞춘 내면 비구면 누진. MPD청광 36/42/57/77만 · 변색 1.56 50만 · 스핀변색 60/85/110/145만 · 편광 60/85만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['입문', '사무'],
+    fit: ['first', 'near'],
+  },
+  {
+    name: '루쎈 프로',
+    kind: 'progressive',
+    design: 'freeform',
+    prices: { 1.56: 420_000, 1.6: 480_000, 1.67: 630_000, 1.74: 830_000 },
+    memo: '일상적인 누진 사용 고객을 위해 시습관을 반영한 다목적 프리미엄 내면 비구면 누진. MPD청광 46/52/67/87만 · 변색 1.56 60만 · 스핀변색 70/95/120/155만 · 편광 70/95만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['사무', '독서'],
+    fit: ['near', 'monitor'],
+  },
+  {
+    name: '모바일 프로',
+    kind: 'progressive',
+    design: 'freeform',
+    prices: { 1.56: 530_000, 1.6: 600_000, 1.67: 750_000, 1.74: 950_000 },
+    memo: '넓은 원용부와 편안한 중근용 시야를 제공하는 최고급 개인 맞춤 내면 프리폼 렌즈. MPD청광 57/64/79/99만 · 변색 1.56 70만 · 스핀변색 80/105/130/165만 · 편광 80/105만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['사무', '프리미엄'],
+    fit: ['monitor', 'near'],
+  },
+  {
+    name: '다스 제니스 프로',
+    kind: 'progressive',
+    design: 'double',
+    prices: { 1.56: 580_000, 1.6: 720_000, 1.67: 900_000, 1.74: 1_150_000 },
+    memo: '100% 개인 맞춤 설계로 넓은 시야를 제공하는 프리미엄 양면 디자인 누진. MPD청광 63/77/95/120만 · 변색 1.56 80만 · 스핀변색 100/115/140/175만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['프리미엄'],
+    fit: ['near'],
+  },
+  {
+    name: '다스 글란츠 프로',
+    kind: 'progressive',
+    design: 'double',
+    prices: { 1.56: 800_000, 1.6: 1_000_000, 1.67: 1_200_000, 1.74: 1_600_000 },
+    memo: '사용자의 시습관을 반영한 100% 개인 맞춤 설계 하이엔드 양면 디자인 누진. MPD청광 85/105/125/165만 · 변색 1.56 100만 · 스핀변색 120/135/160/185만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['프리미엄'],
+    fit: ['near'],
+  },
+  {
+    name: '다스 로얄 프로',
+    kind: 'progressive',
+    design: 'double',
+    prices: { 1.56: 1_000_000, 1.6: 1_300_000, 1.67: 1_700_000, 1.74: 2_200_000 },
+    memo: '사용자의 라이프 스타일을 적용한 100% 개인 맞춤 설계 최상위 프리미엄 양면 디자인 누진. MPD청광 105/135/175/225만 · 변색 1.56 120만 · 스핀변색 140/170/220/250만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만 · 누진대 9·11·13·15mm · ADD +0.50~+3.50.',
+    tags: ['프리미엄'],
+    fit: ['near'],
+  },
+  {
+    name: '다스 모노비전 프로',
+    kind: 'single',
+    design: 'double',
+    prices: { 1.56: 480_000, 1.6: 600_000, 1.67: 760_000, 1.74: 1_000_000 },
+    memo: '최상위 디자인 설계로 주변부 흐림 현상을 최소화한 100% 개인 맞춤형 양면복합 설계 단초점. MPD청광 53/65/81/105만 · 변색 1.56 82만 · 스핀변색 102/124/148/178만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만.',
+    tags: ['프리미엄', '고도수'],
+    fit: ['thin'],
+  },
+  {
+    name: '모노비전 프로',
+    kind: 'single',
+    design: 'freeform',
+    prices: { 1.56: 300_000, 1.6: 340_000, 1.67: 420_000, 1.74: 580_000 },
+    memo: '주변부 흐림 현상을 최소화한 100% 개인 맞춤형 내면 프리폼 단초점. MPD청광 34/38/46/62만 · 변색 1.56 48만 · 스핀변색 58/78/108/140만 · 편광 58/78만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만.',
+    tags: ['프리미엄'],
+    fit: ['thin'],
+  },
+]
+
+ASAHI_LINES.forEach((l) => {
+  Object.entries(l.prices).forEach(([idx, price]) => {
+    PRODUCTS.push(
+      P('asahi', l.name, l.kind, l.design, Number(idx), price, l.memo, l.tags, l.fit, '아사히라이트 누진·개인맞춤 단초점 카탈로그(2026-12)'),
+    )
+  })
+})
+
 // 근시억제 렌즈는 정찰 판매가에 가깝게 운용되므로 기본 할인율을 적용하지 않습니다(품목별 수정은 가능).
 PRODUCTS.forEach((p) => {
   if (p.kind === 'myopia') p.fixed = true
@@ -548,10 +641,10 @@ const BASIC_GROUPS_RAW: BasicGroup[] = [
     desc: '개인의 시각 민감도를 반영한 8축 설계 프리미엄 맞춤형 단초점.',
     tags: ['프리미엄', '고도수'],
     fit: ['thin'],
-    memo: '상담 시간 넉넉히. 변색 GEN S +17만원, 편광 Xperio +12만원, 베이스 커브 지정 가능.',
+    memo: '상담 시간 넉넉히. SEE+UV 1.50 40만·1.60 50만·1.67 60만·1.74 85만 · PURE BLUE UV 1.60 55만·1.67 65만 · 변색 GEN S +17만원 · 편광 Xperio +12만원 · 베이스 커브 지정 가능. -16.00 고도수 대응.',
     visual: 'freeform',
-    indices: [1.6, 1.67, 1.74],
-    prices: { 1.6: 550_000, 1.67: 650_000, 1.74: 850_000 },
+    indices: [1.5, 1.6, 1.67, 1.74],
+    prices: { 1.5: 400_000, 1.6: 500_000, 1.67: 600_000, 1.74: 850_000 },
     extras: [
       { label: '설계', value: '개인 시각 민감도 8축' },
       { label: '베이스 커브', value: 'B2~B8 지정 (편광 6커브)' },
@@ -561,6 +654,22 @@ const BASIC_GROUPS_RAW: BasicGroup[] = [
     ],
   },
 
+  {
+    key: 'seemax-ap',
+    name: '니콘 씨맥스 AP (-18.00)',
+    short: '씨맥스 AP',
+    kind: 'single',
+    design: 'freeform',
+    family: 'single',
+    brandLabel: '니콘',
+    desc: '최대 -18.00까지 대응하는 개인맞춤 단초점. 고도근시에서 두께·주변부 왜곡을 줄입니다.',
+    tags: ['프리미엄', '고도수'],
+    fit: ['thin'],
+    memo: 'SEE+UV 1.60 35만 · 1.67 50만 · 1.74 75만. -18.00 고도수 상담용.',
+    visual: 'freeform',
+    indices: [1.6, 1.67, 1.74],
+    prices: { 1.6: 350_000, 1.67: 500_000, 1.74: 750_000 },
+  },
   {
     key: 'photo',
     name: '기본 변색',
@@ -1130,7 +1239,7 @@ export function basicColumns(g: BasicGroup): BasicCol[] {
 export const ASAHI_GROUP_KEYS = ['asahi', 'asahi-dbl', 'photo-asahi']
 
 /** 기본 단가표 중 니콘 라인(마이옵시·씨맥스 INF·릴랙씨·BLUV·E-Life) — 니콘 브랜드 탭에도 함께 보입니다. */
-export const NIKON_GROUP_KEYS = ['myopsi', 'seemax-inf', 'relaxsee-plus', 'relaxsee-neo', 'bluv-plus', 'home-office-pro', 'soltes-pro', 'soltes-neo']
+export const NIKON_GROUP_KEYS = ['myopsi', 'seemax-inf', 'seemax-ap', 'relaxsee-plus', 'relaxsee-neo', 'bluv-plus', 'home-office-pro', 'soltes-pro', 'soltes-neo']
 
 export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
   basicColumns(g)
