@@ -80,7 +80,7 @@ export const GUIDES: Guide[] = [
   {
     id: 'nir',
     no: '07',
-    brand: '토카이 루티나 · 레드킷',
+    brand: '근적외선 · 레드킷',
     title: '근적외선렌즈',
     lead: '햇빛·난방기·할로겐 조명의 근적외선(780nm 이상)이 눈가에 남기는 열감을 막습니다. 색감은 그대로 두고 열부하만 줄입니다.',
     scene: '햇빛 아래 인물 · 눈가 열감',
@@ -102,12 +102,12 @@ export const GUIDES: Guide[] = [
   {
     id: 'myopia',
     no: '09',
-    brand: 'HOYA · Essilor · ZEISS',
+    brand: 'ZEISS · Essilor',
     title: '근시억제',
     lead: '일반 단초점과 근시억제 렌즈의 주변부 초점 차이를 눈 단면으로 비교합니다.',
     scene: '교실 · 책상',
     image: 'images/myopsee-model.jpg',
-    chips: ['D.I.M.S.', 'H.A.L.T.', 'C.A.R.E.'],
+    chips: ['H.A.L.T.', 'C.A.R.E.', '2년 71% 억제'],
     priceQuery: { kind: 'myopia' },
   },
 ]
