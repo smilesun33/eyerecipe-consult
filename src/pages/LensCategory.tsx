@@ -538,21 +538,138 @@ function BrandSection({ block }: { block: BrandBlock }) {
 
 const OFFICE_BLOCKS: BrandBlock[] = [
   { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] },
-  { name: '에실로·바리락스', en: 'Essilor', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' },
-  { name: '자이스', en: 'ZEISS', groups: [], pick: (p) => p.brand === 'zeiss' && p.kind === 'office' },
+  { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' },
   { name: '매장 기본', en: 'BASIC', groups: ['office'] },
 ]
 
 const RELAX_BLOCKS: BrandBlock[] = [
   { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] },
-  { name: '에실로', en: 'Essilor', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') },
-  {
-    name: '자이스',
-    en: 'ZEISS',
-    groups: [],
-    pick: (p) => p.brand === 'zeiss' && p.name.startsWith('스마트라이프 단초점'),
-  },
+  { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') },
 ]
+
+/** 니콘 피로완화 카탈로그 — 눈의 피로 원인 · 클리어존/릴랙스존 · BLUV PLUS · 추천 고객과 옵션 */
+function NikonReliefPanel() {
+  const recommend = [
+    '양안시 정밀 검사에서 조절 이완이 부족한 고객',
+    '오후에 눈의 피로를 자주 느끼는 고객',
+    '디지털 기기 사용 시 뻑뻑함·충혈을 자주 느끼는 고객',
+    '근거리 작업 시 피로를 느끼는 초기 중년안',
+  ]
+  const pick = [
+    ['BLUV PLUS', '태블릿 등 가까운 거리의 디지털 기기 사용 빈도가 높은 고객'],
+    ['릴랙씨 네오', '컴퓨터·노트북 등 사무 업무 빈도가 높은 고객'],
+    ['릴랙씨 네오 플러스', '사무 업무 빈도가 높고 높은 도수·복잡한 도수의 고객'],
+  ]
+  const price = [
+    ['릴랙씨 네오 플러스', '1.74 75만 · 1.67 60만 · 1.60 50만'],
+    ['릴랙씨 네오', '1.74 68만 · 1.67 48만 · 1.60 38만 · 1.50 28만'],
+    ['BLUV PLUS', '1.67 35만 · 1.60 25만 · 1.56 18만'],
+    ['PURE BLUE UV', '네오 플러스 1.67 65만·1.60 55만 / 네오 1.67 53만·1.60 43만'],
+    ['추가금', '변색 GEN S +17만(네오·네오 플러스) · 착색 +3만(수입 주문 불가) · 프리즘 +10만'],
+  ]
+
+  return (
+    <div className="mt-3 grid gap-3">
+      <div className="card overflow-hidden">
+        <div className="grid md:grid-cols-[1.02fr_1fr]">
+          <div className="p-4 md:p-5">
+            <div className="eyebrow">NIKON · RELAXSEE NEO</div>
+            <h3 className="mt-1 text-[16.5px] font-extrabold leading-snug">가까운 곳을 오래 보면 모양체근이 긴장합니다</h3>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sub)]">
+              먼 곳을 볼 때는 수정체가 얇게, 가까운 곳을 볼 때는 모양체근이 수축하며 수정체를 두껍게 만듭니다. 이 조절 작용이
+              오랜 시간 지속되면 근육이 피로해지고 눈의 긴장이 높아집니다. 릴랙씨 네오는 트윈 존 기술과 9개축 수차 제어로
+              이 조절을 완화해, 장시간 근거리 시생활의 피로감을 덜어 줍니다.
+            </p>
+            <div className="mt-3 grid gap-1.5">
+              {[
+                ['클리어존', '선명하게 잘 보이도록 도와주는 영역 — 선명한 원거리 시야'],
+                ['릴랙스존', '눈의 피로를 줄여 주는 영역 — 장시간 디지털 기기 사용에도 편안한 시야'],
+                ['최대 도수 변화량', '네오 플러스·네오 0.75~1.75 · BLUV PLUS 0.50~1.75'],
+              ].map(([k, v]) => (
+                <div key={k} className="flex gap-2 rounded-[10px] bg-[var(--card-2)] px-2.5 py-1.5 text-[11px] leading-snug">
+                  <span className="w-[74px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
+                  <span className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <figure className="border-t border-[var(--line)] bg-[#f7f3ea] p-3 md:border-l md:border-t-0">
+            <img
+              src={asset('images/nikon-relief-eye.jpg')}
+              alt="먼 곳과 가까운 곳을 볼 때 수정체와 모양체근의 상태"
+              loading="lazy"
+              className="block w-full rounded-[10px]"
+            />
+            <figcaption className="mt-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
+              먼 곳 ↔ 가까운 곳 · 가까이 볼수록 과도하게 긴장되는 모양체근 (니콘 카탈로그)
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <figure className="card overflow-hidden">
+          <img
+            src={asset('images/nikon-relief-zone.jpg')}
+            alt="릴랙씨 네오의 클리어존과 릴랙스존"
+            loading="lazy"
+            className="block w-full"
+          />
+          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+            <b className="text-[var(--ink)]">클리어존</b>은 먼 거리를 선명하게, <b className="text-[var(--ink)]">릴랙스존</b>은 가까운 거리에서 눈의 긴장을 최소화합니다.
+          </figcaption>
+        </figure>
+        <figure className="card overflow-hidden">
+          <img
+            src={asset('images/nikon-relief-bluv.jpg')}
+            alt="BLUV PLUS — 양면 자외선 차단 · 블루라이트 눈 보호 · 스마트폰을 고려한 설계"
+            loading="lazy"
+            className="block w-full"
+          />
+          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+            <b className="text-[var(--ink)]">BLUV PLUS</b> — 양면 자외선 차단(E-SPF 25) · 블루라이트 평균 34.5% 이상 필터링(청광영역 380~500nm) · 스크린 부스터로 근용 시야 최대 8% 확대.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-[1.15fr_1fr]">
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">이런 손님께 권합니다</div>
+          <ul className="mt-2 grid gap-1.5">
+            {recommend.map((r) => (
+              <li key={r} className="flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--sub)]">
+                <span className="mt-[1px] shrink-0 text-[var(--brand)]"><Icon name="check" size={13} /></span>
+                {r}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 grid gap-1.5 border-t border-[var(--line)] pt-3">
+            {pick.map(([k, v]) => (
+              <div key={k} className="flex gap-2 text-[11px] leading-snug">
+                <span className="w-[92px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
+                <span className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">권장소비자가 · 옵션</div>
+          <div className="mt-2 grid gap-1.5">
+            {price.map(([k, v]) => (
+              <div key={k} className="flex gap-2 text-[11px] leading-snug">
+                <span className="w-[92px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
+                <span className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{v}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+            태국 주문 8~9일. 아래 카드 금액을 누르면 우리 매장가로 고쳐 쓸 수 있습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function FunctionPage() {
   return (
@@ -577,6 +694,7 @@ function FunctionPage() {
         title="피로완화 렌즈"
         sub="가까운 거리를 오래 볼 때 조절 부담을 덜어 주는 설계. 40대 전후·스마트폰 사용이 많은 손님에게."
       />
+      <NikonReliefPanel />
       {RELAX_BLOCKS.map((b) => (
         <BrandSection key={`relax-${b.name}`} block={b} />
       ))}
@@ -673,18 +791,14 @@ function ProgressivePage() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
         <div className="min-w-0">
-          <div className="text-[13px] font-extrabold">자이스 · 에실로(바리락스) 누진도 있습니다</div>
+          <div className="text-[13px] font-extrabold">바리락스 누진도 있습니다</div>
           <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
-            스마트라이프·프리시전, 바리락스 XR·컴포트 맥스·리버티 3.0·피지오. 브랜드 가격표에서 권장가와 매장가를
-            함께 봅니다.
+            바리락스 XR·컴포트 맥스·리버티 3.0·피지오. 브랜드 가격표에서 권장가와 매장가를 함께 봅니다.
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button onClick={() => go('#/prices?brand=zeiss&kind=progressive')} className="btn btn-ghost btn-sm">
-            자이스 누진
-          </button>
           <button onClick={() => go('#/prices?brand=essilor&kind=progressive')} className="btn btn-ghost btn-sm">
-            에실로 누진
+            바리락스 누진
           </button>
         </div>
       </div>

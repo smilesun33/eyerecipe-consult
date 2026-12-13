@@ -147,8 +147,8 @@ export default function Home({ go }: { go: (p: string) => void }) {
       {/* 바로가기 */}
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {[
-          { label: '브랜드 가격표', desc: '자이스 · 니콘 · 에실로', icon: 'chart', href: '#/prices?tab=brand' },
-          { label: '렌즈 가이드 전체', desc: `비교샷 ${GUIDES.length}종 한 번에`, icon: 'layers', href: '#/guides' },
+          { label: '브랜드 가격표', desc: '니콘 · 바리락스 · 아사히라이트 · 토니폼', icon: 'chart', href: '#/prices?tab=brand' },
+          { label: '렌즈 시뮬레이션', desc: `비교샷 ${GUIDES.length}종 한 번에`, icon: 'layers', href: '#/guides' },
           { label: '매장 기본 단가표', desc: '변색 · 누진 · 오피스 포함', icon: 'grid', href: '#/prices?tab=basic' },
         ].map((q) => (
           <button

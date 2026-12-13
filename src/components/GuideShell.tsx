@@ -24,7 +24,8 @@ export function GuideShell({
   facts?: { label: string; value: string }[]
   footnote?: string
   go: (path: string) => void
-  priceHref: string
+  /** 없으면 가격표로 보내지 않고 이 화면 안내 카드만 보여 줍니다. */
+  priceHref?: string
   priceLabel?: string
 }) {
   const idx = guideIndex(id)
@@ -36,7 +37,7 @@ export function GuideShell({
     <div className="mx-auto w-full max-w-[1240px] px-4 pb-10 pt-4 md:px-7 md:pt-6">
       <div className="mb-4 flex items-center justify-between">
         <button onClick={() => go('#/guides')} className="focus-ring flex items-center gap-1.5 rounded-lg text-[12.5px] font-bold text-[var(--sub)] hover:text-[var(--ink)]">
-          <Icon name="left" size={16} /> 렌즈 가이드
+          <Icon name="left" size={16} /> 렌즈 시뮬레이션
         </button>
         <div className="flex items-center gap-1.5">
           {prev && (
@@ -56,7 +57,7 @@ export function GuideShell({
         <div className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="tag tag-blue">{g.brand}</span>
-            <span className="text-[11px] font-bold tracking-[0.12em] text-[var(--sub-2)]">GUIDE {g.no}</span>
+            <span className="text-[11px] font-bold tracking-[0.12em] text-[var(--sub-2)]">SIMULATION {g.no}</span>
           </div>
           <h1 className="h1">{g.title}</h1>
           <p className="lead mt-2 max-w-[640px]">{g.lead}</p>
@@ -97,19 +98,27 @@ export function GuideShell({
             </div>
           ))}
 
-          <button
-            onClick={() => go(priceHref)}
-            className="focus-ring card card-hover flex items-center justify-between gap-3 p-4 text-left"
-          >
-            <div>
+          {priceHref ? (
+            <button
+              onClick={() => go(priceHref)}
+              className="focus-ring card card-hover flex items-center justify-between gap-3 p-4 text-left"
+            >
+              <div>
+                <div className="text-[10.5px] font-bold tracking-[0.08em] text-[var(--sub-2)]">PRICE</div>
+                <div className="mt-0.5 text-[13.5px] font-extrabold">{priceLabel ?? '이 설계의 렌즈 가격 보기'}</div>
+                <div className="mt-0.5 text-[11.5px] text-[var(--sub)]">브랜드별 권장가 · 매장가</div>
+              </div>
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--brand)] text-white">
+                <Icon name="right" size={16} />
+              </span>
+            </button>
+          ) : (
+            <div className="card p-4">
               <div className="text-[10.5px] font-bold tracking-[0.08em] text-[var(--sub-2)]">PRICE</div>
-              <div className="mt-0.5 text-[13.5px] font-extrabold">{priceLabel ?? '이 설계의 렌즈 가격 보기'}</div>
-              <div className="mt-0.5 text-[11.5px] text-[var(--sub)]">브랜드별 권장가 · 매장가</div>
+              <div className="mt-0.5 text-[13.5px] font-extrabold">{priceLabel ?? '제품·가격은 이 화면에서 안내합니다'}</div>
+              <div className="mt-0.5 text-[11.5px] text-[var(--sub)]">카탈로그 기준 권장소비자가</div>
             </div>
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--brand)] text-white">
-              <Icon name="right" size={16} />
-            </span>
-          </button>
+          )}
 
           <div className="rounded-[14px] bg-[#eef1f5] p-3.5 text-[11px] leading-relaxed text-[var(--sub)]">
             시뮬레이션은 렌즈 효과를 이해하기 위한 근사치입니다. 실제 처방·제품 사양은 검안 결과와 제조사 자료를 따릅니다.

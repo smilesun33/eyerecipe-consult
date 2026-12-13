@@ -15,7 +15,7 @@ import Markings from './pages/Markings'
 const NAV = [
   { key: 'home', label: '홈', path: '#/', icon: 'home' },
   { key: 'consult', label: '상담', path: '#/consult', icon: 'user' },
-  { key: 'guides', label: '렌즈 가이드', short: '가이드', path: '#/guides', icon: 'layers' },
+  { key: 'guides', label: '렌즈 시뮬레이션', short: '시뮬레이션', path: '#/guides', icon: 'layers' },
   { key: 'prices', label: '가격표', path: '#/prices', icon: 'chart' },
   { key: 'markings', label: '숨김마킹', short: '마킹', path: '#/markings', icon: 'search' },
 ]

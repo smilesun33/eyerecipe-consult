@@ -7,10 +7,10 @@ export default function Guides({ go }: { go: (p: string) => void }) {
     <div className="mx-auto w-full max-w-[1240px] px-4 py-6 md:px-7 md:py-9">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="eyebrow">LENS GUIDE</div>
-          <h1 className="h1 mt-1">특수렌즈 비교샷</h1>
+          <div className="eyebrow">LENS SIMULATION</div>
+          <h1 className="h1 mt-1">렌즈 시뮬레이션</h1>
           <p className="lead mt-2 max-w-[620px]">
-            같은 사진·같은 구도에서 렌즈 효과만 바꿔 보여줍니다. 손님 앞에서 밀어 보며 설명하세요.
+            특수렌즈 비교샷 {GUIDES.length}종을 같은 사진·같은 구도에서 렌즈 효과만 바꿔 보여줍니다. 손님 앞에서 밀어 보며 설명하세요.
           </p>
         </div>
         <button onClick={() => go('#/consult')} className="btn btn-soft">

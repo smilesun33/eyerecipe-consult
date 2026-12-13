@@ -4,6 +4,7 @@ import {
   BASIC_GROUPS,
   BASIC_INDICES,
   BASIC_INDICES_ALL,
+  BRAND_LIST_PRODUCTS,
   BRANDS,
   DESIGN_LABEL,
   KIND_LABEL,
@@ -97,7 +98,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
   const rows = useMemo(() => {
     const order = BRANDS.map((b) => b.key)
     const ko: Record<Kind, number> = { single: 0, progressive: 1, office: 2, function: 3, myopia: 4 }
-    return PRODUCTS.filter((p) => {
+    return BRAND_LIST_PRODUCTS.filter((p) => {
       if (brand !== 'all' && p.brand !== brand) return false
       if (kind !== 'all' && p.kind !== kind) return false
       if (indexFilter && p.index !== indexFilter) return false
@@ -128,7 +129,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
     setEditing(null)
   }
 
-  const myopiaCount = PRODUCTS.filter((p) => p.kind === 'myopia').length
+  const myopiaCount = BRAND_LIST_PRODUCTS.filter((p) => p.kind === 'myopia').length
 
 
   /* ------------------------ 기본렌즈 단가표: 선(line)별 ------------------------ */
@@ -498,11 +499,17 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           {activeBrand && (
             <div className="card mt-3 flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[16px] font-extrabold">{activeBrand.name}</span>
                   <span className="text-[11px] font-bold text-[var(--sub-2)]">{activeBrand.en}</span>
-                  <span className="tag tag-blue">{activeBrand.tier}</span>
-                  <span className="tag tag-gray">{activeBrand.country}</span>
+                  {activeBrand.pending ? (
+                    <span className="tag tag-warn">준비 중</span>
+                  ) : (
+                    <>
+                      <span className="tag tag-blue">{activeBrand.tier}</span>
+                      {activeBrand.country && <span className="tag tag-gray">{activeBrand.country}</span>}
+                    </>
+                  )}
                 </div>
                 <div className="mt-1 text-[11.5px] text-[var(--sub)]">{activeBrand.line}</div>
               </div>
@@ -513,11 +520,13 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                   </span>
                 ))}
               </div>
-              <div className="shrink-0 text-[10.5px] text-[var(--sub-2)]">출처 · {activeBrand.source}</div>
+              <div className="shrink-0 text-[10.5px] text-[var(--sub-2)]">{activeBrand.pending ? activeBrand.source : `출처 · ${activeBrand.source}`}</div>
             </div>
           )}
 
           {/* filters */}
+          {brand !== 'toniform' && (
+          <>
           <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-[16px] border border-[var(--line)] bg-white p-3">
             <Seg value={kind} onChange={setKind} options={KIND_OPTIONS} label="렌즈 종류" />
             <div className="flex flex-wrap gap-1.5">
@@ -552,8 +561,25 @@ export default function Prices({ go }: { go: (p: string) => void }) {
               </button>
             )}
           </div>
+          </>
+          )}
 
-          {view === 'card' ? (
+          {brand === 'toniform' ? (
+            <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
+                <Icon name="layers" size={22} />
+              </span>
+              <div className="mt-3 text-[16px] font-extrabold">토니폼 카탈로그</div>
+              <div className="mt-1 text-[13px] font-extrabold text-[var(--warn)]">카탈로그 사진·가격표 준비 중 (업데이트 예정)</div>
+              <p className="mx-auto mt-2 max-w-[460px] text-[11.5px] leading-relaxed text-[var(--sub)]">
+                사진과 가격표를 받으면 이 브랜드 탭에 라인업·가격·특징을 그대로 채워 넣습니다. 지금은 니콘·바리락스·아사히라이트 탭에서 상담을 이어가세요.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button onClick={() => setBrand('nikon')} className="btn btn-soft focus-ring">니콘 가격 보기</button>
+                <button onClick={() => go('#/lens/progressive')} className="btn btn-ghost focus-ring">누진다초점 화면</button>
+              </div>
+            </div>
+          ) : view === 'card' ? (
             <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="brand-cards">
               {rows.map((p) => {
                 const b = brandBy(p.brand)
@@ -696,10 +722,24 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             </div>
           )}
 
+          {brand === 'asahi' && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
+              <div className="min-w-0">
+                <div className="text-[13px] font-extrabold">아사히라이트 누진·오피스는 카탈로그 사진을 받으면 이 탭에 추가됩니다</div>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
+                  단초점·양면비구면·변색은 위 가격으로 바로 상담하세요. 누진은 누진다초점 화면의 아사히 탭에서 준비 중 안내를 봅니다.
+                </p>
+              </div>
+              <button onClick={() => go('#/lens/progressive')} className="btn btn-ghost btn-sm shrink-0">
+                누진다초점 아사히 탭
+              </button>
+            </div>
+          )}
+
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             <div className="card p-4">
               <div className="text-[11px] font-bold text-[var(--sub-2)]">등록 품목</div>
-              <div className="mono mt-1 text-[19px] font-extrabold">{PRODUCTS.length}개</div>
+              <div className="mono mt-1 text-[19px] font-extrabold">{BRAND_LIST_PRODUCTS.length}개</div>
               <div className="mt-1 text-[11px] text-[var(--sub)]">{BRANDS.length}개 브랜드 · 근시억제 {myopiaCount}종</div>
             </div>
             <div className="card p-4">
@@ -710,7 +750,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             <div className="card p-4">
               <div className="text-[11px] font-bold text-[var(--sub-2)]">가격 기준</div>
               <div className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
-                브랜드 2025~2026 소비자가 가이드. 값이 확인되지 않은 품목은 ‘문의’로 두었습니다. 근시억제는 표시 정찰가 기준이며 자동 할인을 적용하지 않습니다.
+                니콘 · 바리락스 · 아사히라이트의 권장소비자가·매장 단가 기준입니다. 값이 확인되지 않은 품목은 ‘문의’로 두었습니다. 토니폼은 카탈로그 사진·가격표 준비 중(업데이트 예정)입니다. 근시억제는 표시 정찰가 기준이며 자동 할인을 적용하지 않습니다.
               </div>
             </div>
           </div>

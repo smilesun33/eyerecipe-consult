@@ -461,7 +461,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
 
         <details className="mt-3 rounded-[10px] border border-[var(--line)] p-2.5">
           <summary className="cursor-pointer list-none text-[10.5px] font-extrabold text-[var(--sub-2)]">
-            에실로 착색 컬러 차트 <span className="ml-1 font-semibold">(매장 착색 주문용 · 눌러서 펼치기)</span>
+            바리락스 착색 컬러 차트 <span className="ml-1 font-semibold">(매장 착색 주문용 · 눌러서 펼치기)</span>
           </summary>
           <div className="mt-2 grid gap-2">
             {[

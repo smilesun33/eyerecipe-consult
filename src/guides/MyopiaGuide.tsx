@@ -3,13 +3,67 @@ import { GuideShell } from '../components/GuideShell'
 import MyopiaProjection from '../components/MyopiaProjection'
 import { Icon, Seg } from '../ui'
 import { asset } from '../lib/asset'
-import { PRODUCTS, brandBy, won } from '../data/lenses'
+import { won } from '../data/lenses'
 
 type Mode = 'single' | 'control'
 type Pattern = 'dims' | 'halt' | 'care'
 type Tab = 'eye' | 'lens' | 'product'
 
-/** 카탈로그(에실로 스텔리스트) 도해 — 실물 자료를 그대로 보여 줍니다. */
+/**
+ * 이 화면의 근시억제 제품·가격 — 바리락스(에실로) 스텔리스트 · 스텔리스트 프리벤시아.
+ * 수치와 설명은 매장 카탈로그(에실로 스텔리스트 / 프리벤시아 상세표) 그대로입니다.
+ */
+type MyopiaProduct = {
+  id: string
+  name: string
+  index: string
+  price: number
+  specs: [string, string][]
+  /** 직경별 주문 가능 도수 (프리벤시아) */
+  grades?: [number, string, string, string][]
+}
+
+const PRICE_LIST: MyopiaProduct[] = [
+  {
+    id: 'stellest',
+    name: '스텔리스트',
+    index: '1.59 PC',
+    price: 520_000,
+    specs: [
+      ['소재', '폴리카보네이트(PC)'],
+      ['Rx', '52만원'],
+      ['도수범위', '구면 0.00~-12.00D · 난시 0.00~-4.00D'],
+      ['합도수', '-12.00까지 주문 가능'],
+      ['코팅', 'Crizal® Rock®'],
+      ['추가금', '착색 +3만원(태국 생산 적용 불가) · 프리즘 +10만원'],
+      ['납기', '5~6일 · 태국 주문 10~11일 (영업일 기준)'],
+    ],
+  },
+  {
+    id: 'stellest-prevencia',
+    name: '스텔리스트 프리벤시아',
+    index: '1.59 Airwear',
+    price: 570_000,
+    specs: [
+      ['소재', '폴리카보네이트(PC)'],
+      ['코팅', 'Crizal® Prevencia® · Light Scan™'],
+      ['Rx', '57만원'],
+      ['도수범위', '구면 0.00~-12.00D · 난시 0.00~-4.00D'],
+      ['합도수', '-12.00까지 주문 가능'],
+      ['프리즘', '단안 2Δ'],
+      ['추가금', '착색 +3만원(태국 생산 적용 불가) · 프리즘 +10만원'],
+      ['납기', '5~6일 · 태국 주문 10~11일 (영업일 기준)'],
+    ],
+    grades: [
+      [70, '0.00~-9.00D', '0.00~-4.00D', '0.00~-9.00D'],
+      [65, '-9.25~-10.00D', '0.00~-4.00D', '-9.25~-10.00D'],
+      [60, '-10.25~-11.00D', '0.00~-4.00D', '-10.25~-11.00D'],
+      [55, '-11.25~-12.00D', '0.00~-4.00D', '-11.25~-12.00D'],
+    ],
+  },
+]
+
+/** 카탈로그(바리락스 스텔리스트) 도해 — 실물 자료를 그대로 보여 줍니다. */
 function CatalogShot({ src, caption, note }: { src: string; caption: string; note?: string }) {
   return (
     <figure className="overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
@@ -212,11 +266,8 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
   const [mode, setMode] = useState<Mode>('single')
   const [pattern, setPattern] = useState<Pattern>('halt')
 
-  /** 가격표에 올라 있는 근시억제 렌즈 — 자이스 마이오케어 · 에실로 스텔리스트 */
-  const myopia = PRODUCTS.filter((p) => p.kind === 'myopia')
-  const priceRange = myopia.length
-    ? `${Math.min(...myopia.map((p) => p.price ?? 0)) / 10_000}~${Math.max(...myopia.map((p) => p.price ?? 0)) / 10_000}만`
-    : '문의'
+  /** 이 화면에 정리한 근시억제 제품·가격 — 바리락스 스텔리스트 · 프리벤시아 */
+  const myopia = PRICE_LIST
 
   return (
     <GuideShell
@@ -234,7 +285,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
         ) : (
           <CatalogShot
             src="images/myopia-halt.jpg"
-            caption="에실로 스텔리스트 H.A.L.T. — 중심부 착용 영역 약 9mm · 근시억제존 약 57.1mm · 11개 링"
+            caption="바리락스 스텔리스트 H.A.L.T. — 중심부 착용 영역 약 9mm · 근시억제존 약 57.1mm · 11개 링"
             note="고도화 비구면 마이크로렌즈 1,021개"
           />
         )
@@ -281,36 +332,58 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           </div>
 
           {tab === 'product' ? (
-            <div className="grid gap-2">
-              {myopia.map((p) => {
-                const b = brandBy(p.brand)
-                return (
-                  <div
-                    key={p.id}
-                    className="flex items-start justify-between gap-3 rounded-[12px] border border-[var(--line)] bg-[#fafbfc] px-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="tag tag-blue">{b.name}</span>
-                        <span className="text-[12.5px] font-extrabold">{p.name}</span>
-                        <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">{p.index.toFixed(2)}</span>
-                      </div>
-                      <div className="mt-1 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">{p.memo}</div>
+            <div className="grid gap-3">
+              {myopia.map((p) => (
+                <div key={p.id} className="rounded-[14px] border border-[var(--line)] bg-[#fafbfc] p-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="tag tag-blue">바리락스</span>
+                      <span className="text-[13px] font-extrabold">{p.name}</span>
+                      <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">{p.index}</span>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="mono text-[14.5px] font-extrabold text-[var(--brand)]">{won(p.price)}</div>
-                      <div className="text-[9.5px] font-semibold text-[var(--sub-2)]">권장가</div>
+                      <div className="mono text-[15px] font-extrabold text-[var(--brand)]">{won(p.price)}</div>
+                      <div className="text-[9.5px] font-semibold text-[var(--sub-2)]">권장소비자가</div>
                     </div>
                   </div>
-                )
-              })}
-              <button
-                onClick={() => go('#/prices?tab=brand&kind=myopia')}
-                className="focus-ring flex items-center justify-between gap-2 rounded-[12px] bg-[var(--brand-soft)] px-3.5 py-2.5 text-[11.5px] font-extrabold text-[var(--brand-ink)]"
-              >
-                <span>브랜드 가격표에서 근시억제 렌즈 전체 보기</span>
-                <Icon name="right" size={14} />
-              </button>
+                  <dl className="mt-2 grid gap-1">
+                    {p.specs.map(([k, v]) => (
+                      <div key={k} className="flex gap-2 text-[11px] leading-snug">
+                        <dt className="w-[52px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</dt>
+                        <dd className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {p.grades && (
+                    <div className="mt-2.5 overflow-hidden rounded-[10px] border border-[var(--line)] bg-white">
+                      <table className="w-full text-[10.5px]">
+                        <thead>
+                          <tr className="bg-[#f1f3f6] text-[var(--sub-2)]">
+                            <th className="px-2 py-1 text-left font-extrabold">직경</th>
+                            <th className="px-2 py-1 text-left font-extrabold">근시 도수</th>
+                            <th className="px-2 py-1 text-left font-extrabold">난시 도수</th>
+                            <th className="px-2 py-1 text-left font-extrabold">합도수</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {p.grades.map(([d, sph, cyl, total]) => (
+                            <tr key={d} className="border-t border-[var(--line)]">
+                              <td className="mono px-2 py-1 font-extrabold">{d}mm</td>
+                              <td className="mono px-2 py-1 font-semibold text-[var(--sub)]">{sph}</td>
+                              <td className="mono px-2 py-1 font-semibold text-[var(--sub)]">{cyl}</td>
+                              <td className="mono px-2 py-1 font-semibold text-[var(--sub)]">{total}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <div className="rounded-[12px] bg-[var(--brand-soft)] px-3.5 py-2.5 text-[10.5px] leading-relaxed text-[var(--brand-ink)]">
+                식약처 임상자료 심사 완료 · 미국 FDA 승인 · 근시 진행 2년 평균 71% 억제.<br />
+                Light Scan™(E-SPF 35)이 블루 바이올렛(400~455nm)을 여과하고 필요한 가시광선은 통과시킵니다. 반사·스크래치·얼룩·먼지·물·자외선 차단.
+              </div>
             </div>
           ) : (
             <p className="text-[12px] leading-relaxed text-[var(--sub)]">
@@ -319,10 +392,10 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
                   ? '일반 단초점은 중심은 망막에 맞지만, 주변부 빛은 망막 뒤에 맺힙니다. 이 원시성 탈초점이 안구를 더 길게 자라게 합니다.'
                   : '근시억제 렌즈는 중심은 그대로 선명하게 두고, 주변부 빛을 망막 앞에 맺히게 해 안구 성장을 멈추는 신호를 보냅니다.'
                 : pattern === 'dims'
-                  ? 'D.I.M.S. — 중심 9mm를 비우고 주변을 +3.50D 벌집 세그먼트로 채우는 설계(호야 마이오스마트). 저희 가격표에서는 자이스·에실로 두 제품으로 안내합니다.'
+                  ? 'D.I.M.S. — 중심 9mm를 비우고 주변을 +3.50D 벌집 세그먼트로 채우는 설계(호야 마이오스마트). 이 화면에서 가격까지 안내하는 제품은 바리락스 스텔리스트·프리벤시아입니다.'
                   : pattern === 'halt'
-                    ? '에실로 스텔리스트 — 1,021개 비구면 렌즈릿을 11개 링(직경 약 57.1mm)으로 배치해 망막 앞에 입체적인 탈초점 영역을 만듭니다.'
-                    : '자이스 마이오케어 — 동심원 환형 굴절 요소(C.A.R.E.)와 후면 클리어포커스로 사방에 얇은 탈초점 띠를 만듭니다.'}
+                    ? 'H.A.L.T. — 중심부 단초점 영역 약 9mm 주위에 고도화 비구면 마이크로렌즈 1,021개를 11개 링(근시억제존 약 57.1mm)으로 배치해, 망막 앞 전체 영역에 자극 신호를 주어 안축장 성장을 억제합니다.'
+                    : 'C.A.R.E. — 동심원 환형 굴절 요소와 후면 클리어포커스로 사방에 얇은 탈초점 띠를 만드는 방식입니다. 저희 매장에서 가격까지 안내하는 근시억제 렌즈는 스텔리스트·프리벤시아입니다.'}
             </p>
           )}
         </div>
@@ -332,7 +405,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           ? [
               { label: '스텔리스트', value: '52만' },
               { label: '프리벤시아', value: '57만' },
-              { label: '마이오케어', value: priceRange },
+              { label: '근시억제존', value: '57.1mm' },
             ]
           : [
               { label: '근시 억제', value: '약 60~71%' },
@@ -348,11 +421,12 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
         },
         {
           title: 'D.I.M.S. · H.A.L.T. · C.A.R.E.',
-          body: '호야는 벌집형 세그먼트(D.I.M.S.), 에실로는 비구면 렌즈릿 1,021개를 11개 링으로(H.A.L.T.), 자이스는 동심원 환형 띠(C.A.R.E.)를 씁니다. 방식은 달라도 중심부를 비우고 주변부에 탈초점을 만드는 원리는 같습니다. 저희 가격표로 안내하는 제품은 자이스 마이오케어와 에실로 스텔리스트입니다.',
+          body: '호야는 벌집형 세그먼트(D.I.M.S.), 에실로는 고도화 비구면 마이크로렌즈 1,021개를 11개 링으로(H.A.L.T.), 또 다른 방식은 동심원 환형 띠(C.A.R.E.)로 만듭니다. 방식은 달라도 중심부를 비우고 주변부에 탈초점을 만드는 원리는 같습니다. 이 화면에서 가격까지 안내하는 제품은 바리락스 스텔리스트와 스텔리스트 프리벤시아입니다.',
+          tone: 'brand',
         },
         {
           title: '가격과 납기',
-          body: '스텔리스트 52만 · 프리벤시아 57만 · 마이오케어 1.50 50만 / 1.60 60만(권장소비자가). 스텔리스트는 PC 1.59, 납기 5~6일, 착색 +3만·프리즘 +10만입니다. 마이오케어는 365 안심케어(12개월 내 1회 교체) 가입이 가능합니다.',
+          body: '스텔리스트 52만 · 프리벤시아 57만(권장소비자가). 둘 다 PC 1.59로 도수 구면 0.00~-12.00D·난시 0.00~-4.00D(합도수 -12.00까지), 납기 5~6일(태국 주문 10~11일)입니다. 착색 +3만원은 태국 생산분에 적용되지 않고, 프리즘 +10만원(프리벤시아는 단안 2Δ)입니다. 프리벤시아는 Crizal Prevencia 코팅으로 Light Scan™(E-SPF 35) 블루 바이올렛 필터링과 반사·스크래치·얼룩·먼지·물·자외선 차단을 함께 봅니다.',
           tone: 'gold',
         },
         {
@@ -361,13 +435,13 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
-      footnote="억제율은 각 사 임상시험(2년) 기준이며 착용 시간·유전·환경에 따라 달라집니다. 식약처 허가·적응증과 처방은 제조사 자료와 검안 결과를 따릅니다."
+      footnote="억제율은 에실로 스텔리스트 임상시험(2년) 결과로 근시 진행 2년 평균 71% 억제입니다. 스텔리스트는 2024.8.7 의료기기 사용규칙 개정 전 식약처 임상자료 심사로 ‘근시 시력 교정·근시관리 및 억제’ 사용목적을 승인받았습니다. 착용 시간·유전·환경에 따라 결과가 달라지고, 처방은 검안 결과와 제조사 자료를 따릅니다."
       extra={
         <div className="grid gap-2">
         {tab === 'eye' && (
           <CatalogShot
             src="images/myopia-eye.jpg"
-            caption="카탈로그 · 에실로 스텔리스트 근시 진행 억제 원리"
+            caption="카탈로그 · 바리락스 스텔리스트 근시 진행 억제 원리"
             note="망막 앞에 맺히는 억제 신호 / 황반에 초점을 맞혀 선명한 시력"
           />
         )}
@@ -449,7 +523,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
 
           <div className="mt-3 rounded-[12px] border border-[var(--line)] bg-[var(--card-2)] p-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tag tag-blue">에실로 스텔리스트</span>
+              <span className="tag tag-blue">바리락스 스텔리스트</span>
               <span className="text-[11.5px] font-extrabold">H.A.L.T. — 근시 진행 2년 평균 71% 억제</span>
             </div>
             <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
@@ -473,8 +547,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
         </div>
         </div>
       }
-      priceHref="#/prices?tab=brand&kind=myopia"
-      priceLabel="근시억제 렌즈 가격 보기"
+      priceLabel="근시억제 제품·가격은 위 ‘제품·가격’ 탭에 정리돼 있습니다"
     />
   )
 }

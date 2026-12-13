@@ -31,7 +31,7 @@ export const GUIDES: Guide[] = [
     scene: '한낮의 거리',
     image: 'images/photo-main.jpg',
     chips: ['2분 내 투명', '8가지 컬러', '루비 NEW'],
-    priceQuery: { brand: 'zeiss', kind: 'function' },
+    priceQuery: { brand: 'nikon', kind: 'function' },
   },
   {
     id: 'surface',
@@ -102,12 +102,12 @@ export const GUIDES: Guide[] = [
   {
     id: 'myopia',
     no: '09',
-    brand: 'ZEISS · Essilor',
+    brand: '바리락스 · 스텔리스트',
     title: '근시억제',
     lead: '일반 단초점과 근시억제 렌즈의 주변부 초점 차이를 눈 단면으로 비교합니다.',
     scene: '교실 · 책상',
-    image: 'images/myopsee-model.jpg',
-    chips: ['H.A.L.T.', 'C.A.R.E.', '2년 71% 억제'],
+    image: 'images/myopia-halt-hero.jpg',
+    chips: ['H.A.L.T.', '1,021 마이크로렌즈', '2년 71% 억제'],
     priceQuery: { kind: 'myopia' },
   },
   {

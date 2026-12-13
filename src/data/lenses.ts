@@ -5,7 +5,7 @@
  * 매장 판매가는 앱 안에서 직접 입력·저장하므로 이 표는 기준값일 뿐이다.
  */
 
-export type BrandKey = 'zeiss' | 'nikon' | 'essilor' | 'basic'
+export type BrandKey = 'nikon' | 'essilor' | 'asahi' | 'toniform' | 'basic'
 export type Kind = 'single' | 'progressive' | 'office' | 'function' | 'myopia'
 export type Design = 'spherical' | 'aspheric' | 'double' | 'freeform' | ''
 
@@ -35,6 +35,8 @@ export type Brand = {
   line: string
   points: string[]
   source: string
+  /** 카탈로그 사진·가격표가 아직 없어 틀만 열어 둔 브랜드 */
+  pending?: boolean
 }
 
 export type Product = {
@@ -95,34 +97,45 @@ export const FIT_LABEL: Record<Fit, string> = {
 
 export const BRANDS: Brand[] = [
   {
-    key: 'zeiss',
-    name: '자이스',
-    en: 'ZEISS',
-    country: '독일',
-    tier: '프리미엄',
-    line: '클리어뷰 · 스마트라이프 · 프리시전 · 오피스',
-    points: ['광학 정밀도와 적응 편안함으로 정평', 'Z 각인·융합마크로 정품 확인', '누진 첫 착용·어지럼 민감한 분께'],
-    source: '2026 자이스 소비자 가격 가이드',
-  },
-  {
     key: 'nikon',
     name: '니콘',
     en: 'Nikon',
     country: '일본',
     tier: '프리미엄',
-    line: 'NL · 내추럴 · 프레지오 Z · 시맥스 Z',
+    line: 'NL · 내추럴 · 프레지오 Z · 시맥스 Z · 트랜지션스 GEN S',
     points: ['동양인 얼굴·눈 위치에 맞춘 설계', '중간거리(모니터) 시야가 부드러움', '고난시·부등시에 강한 편'],
     source: 'Nikon 2026 소비자 가격표',
   },
   {
     key: 'essilor',
-    name: '에실로·바리락스',
-    en: 'Essilor · Varilux',
+    name: '바리락스',
+    en: 'VARILUX',
     country: '프랑스',
     tier: '프리미엄',
-    line: '바리락스 XR · 컴포트 맥스 · 리버티 3.0 · 이머시아(실내) · 피지오 익스텐시',
+    line: '바리락스 XR · 컴포트 맥스 · 리버티 3.0 · 이머시아(실내) · 아이젠 · 스텔리스트',
     points: ['누진의 원조, 근거리 시야가 선명', '컴포트 맥스·리버티 3.0·이머시아로 적응과 실내 시야를 나눠 선택', '독서·스마트폰 사용이 많은 분께'],
-    source: 'Varilux 권장소비자가격표 2025 v2',
+    source: 'Varilux 권장소비자가격표 2025 v2 · 에실로코리아 2026',
+  },
+  {
+    key: 'asahi',
+    name: '아사히라이트',
+    en: 'ASAHI-LITE',
+    country: '일본',
+    tier: '표준',
+    line: '아사히 프리미엄 단초점 · 양면비구면 · 변색',
+    points: ['아사히 UV3G 카탈로그 기준 소재·포그마킹', '1.50~1.74 전 굴절률 단초점', '국산에서 올라오는 첫 업그레이드'],
+    source: '아사히라이트 UV3G 카탈로그 · 매장 단가표',
+  },
+  {
+    key: 'toniform',
+    name: '토니폼',
+    en: 'TONIFORM',
+    country: '',
+    tier: '표준',
+    line: '카탈로그 사진·가격표 준비 중',
+    points: [],
+    source: '카탈로그 사진·가격표 준비 중 (업데이트 예정)',
+    pending: true,
   },
 ]
 
@@ -151,44 +164,10 @@ const P = (
   source: source ?? (BRANDS.find((b) => b.key === brand)?.source || ''),
 })
 
-const Z = '2026 자이스 소비자 가격 가이드'
 const N = 'Nikon 2026 소비자 가격표'
 const V = 'Varilux 권장소비자가격표 2025 v2'
 
 export const PRODUCTS: Product[] = [
-  /* ------------------------------- ZEISS ------------------------------- */
-  P('zeiss', '클리어뷰 여벌', 'single', 'freeform', 1.56, 130_000, '여벌 재고, 당일 가공 가능. 가성비 자이스 입문.', ['가성비', '입문'], ['first'], Z),
-  P('zeiss', '클리어뷰 여벌', 'single', 'freeform', 1.6, 200_000, '가장 많이 나가는 자이스 단초점. DPP 기본 코팅.', ['가성비'], ['first'], Z),
-  P('zeiss', '클리어뷰 여벌', 'single', 'freeform', 1.67, 330_000, '도수 -4.00 이상이면 1.67 권장.', ['고도수'], ['thin'], Z),
-  P('zeiss', '클리어뷰 여벌', 'single', 'freeform', 1.74, 550_000, '초고도근시용. 두께 민감 고객.', ['고도수', '프리미엄'], ['thin'], Z),
-  P('zeiss', '클리어뷰 Rx', 'single', 'freeform', 1.6, 350_000, '주문 가공. 난시 -3.00까지 여벌 대응.', ['프리미엄'], ['first'], Z),
-  P('zeiss', '클리어뷰 Rx', 'single', 'freeform', 1.67, 450_000, '주문 가공. 고난시에 유리.', ['고도수'], ['thin'], Z),
-  P('zeiss', '구면 Rx', 'single', 'spherical', 1.6, 260_000, '구면 설계. 저도수·예산 상담용.', ['가성비'], ['first'], Z),
-  P('zeiss', '수퍼브', 'single', 'freeform', 1.6, 450_000, '양면 프리폼. 주변부 선명도 우수.', ['프리미엄'], ['night', 'thin'], Z),
-  P('zeiss', '인디비주얼', 'single', 'freeform', 1.6, 590_000, '착용 위치까지 반영한 개인맞춤 단초점.', ['프리미엄'], ['thin'], Z),
-  P('zeiss', '스마트라이프 단초점', 'single', 'freeform', 1.6, 500_000, '디지털 기기 사용을 반영한 단초점.', ['청광'], ['monitor'], Z),
-  P('zeiss', '라이트2 D', 'progressive', 'freeform', 1.6, 430_000, '누진 입문. 소프트 설계로 적응 빠름.', ['입문'], ['first', 'near'], Z),
-  P('zeiss', '라이트2 3D', 'progressive', 'freeform', 1.6, 530_000, '중간거리 보강. 모니터 사용 많으면 이쪽.', ['사무'], ['monitor', 'near'], Z),
-  P('zeiss', '라이트2 3Dv', 'progressive', 'freeform', 1.6, 680_000, '중간·근거리 확장. 실내 활동 위주.', ['사무', '독서'], ['monitor', 'near'], Z),
-  P('zeiss', '프리시전 클래식', 'progressive', 'freeform', 1.6, 380_000, '자이스 프리미엄 라인 최저 등급.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '프리시전 퓨어', 'progressive', 'freeform', 1.6, 630_000, '개인맞춤 시야. 적응 실패 경험자에게.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '프리시전 플러스', 'progressive', 'freeform', 1.6, 780_000, '시야폭 확장. 곁눈질 많은 직업.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '프리시전 수퍼브', 'progressive', 'freeform', 1.6, 1_000_000, '상위 등급. 넓은 근거리 시야.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '스마트라이프 퓨어', 'progressive', 'freeform', 1.6, 800_000, '디지털 습관 반영 누진.', ['사무'], ['monitor', 'near'], Z),
-  P('zeiss', '스마트라이프 플러스', 'progressive', 'freeform', 1.6, 1_000_000, '스마트폰·모니터 비중 높은 고객.', ['사무'], ['monitor', 'near'], Z),
-  P('zeiss', '스마트라이프 수퍼브', 'progressive', 'freeform', 1.6, 1_220_000, '상위 등급. 넓은 중간 시야.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '스마트라이프 인디비주얼3', 'progressive', 'freeform', 1.6, 2_150_000, '최상위 개인맞춤. 가격 저항 큰 품목.', ['프리미엄'], ['near'], Z),
-  P('zeiss', '오피스 플러스 Room', 'office', 'freeform', 1.6, 430_000, '실내 4m 중심. 사무실·회의실.', ['사무'], ['monitor'], Z),
-  P('zeiss', '오피스 플러스 Near', 'office', 'freeform', 1.6, 350_000, '1m 이내 독서·문서 작업.', ['독서'], ['monitor'], Z),
-  P('zeiss', '오피스 수퍼브 Room', 'office', 'freeform', 1.6, 420_000, '상위 오피스. 넓은 중간 시야.', ['사무'], ['monitor'], Z),
-  P('zeiss', '오피스 인디비주얼', 'office', 'freeform', 1.6, 640_000, '개인맞춤 오피스.', ['프리미엄'], ['monitor'], Z),
-  P('zeiss', '스마트라이프 + 포토퓨전 X', 'function', 'freeform', 1.6, 700_000, '변색 +20만원 합산. 실내외 겸용.', ['변색'], ['outdoor'], Z),
-  /* --- 근시억제 (C.A.R.E.) --- */
-  P('zeiss', '마이오케어 1.50', 'myopia', '', 1.5, 500_000, 'C.A.R.E. 6~9세용(중심부 선명 7mm). 1.50은 예산형.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
-  P('zeiss', '마이오케어 1.60', 'myopia', '', 1.6, 600_000, 'C.A.R.E. 6~9세용. 1.59·1.60 기준 60만원.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
-  P('zeiss', '마이오케어 에스 1.50', 'myopia', '', 1.5, 500_000, 'C.A.R.E. 10~12세용(중심부 선명 9mm).', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
-  P('zeiss', '마이오케어 에스 1.60', 'myopia', '', 1.6, 600_000, 'C.A.R.E. 10~12세용. 365 안심케어(12개월 내 1회 교체) 가입 가능.', ['근시억제', '어린이'], ['myopia', 'child'], '2026 자이스 소비자가 · 한국안경신문(2026-01)'),
-
   /* -------------------------------- NIKON -------------------------------- */
   P('nikon', 'NL AS 비구면', 'single', 'aspheric', 1.6, 330_000, '니콘 기본 비구면.', ['프리미엄'], ['first'], N),
   P('nikon', 'NL AS 비구면', 'single', 'aspheric', 1.67, 450_000, '고도수 비구면.', ['고도수'], ['thin'], N),
@@ -328,8 +307,8 @@ export const PRODUCTS: Product[] = [
   P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.67, 530_000, '개인맞춤 실내 전용. 누진대 7~11mm. Sapphire·BlueUV +5만 · 아이코드 +10만', ['프리미엄', '사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.74, 730_000, '개인맞춤 실내 전용 1.74. 수입 주문 8~9일(*). 아이코드 +10만', ['프리미엄', '사무'], ['monitor'], V),
   /* --- 근시억제 (H.A.L.T.) --- */
-  P('essilor', '스텔리스트', 'myopia', '', 1.59, 520_000, '폴리카보네이트(PC). H.A.L.T. — 중심 단초점 약 9mm + 11링 근시억제존(약 57.1mm, 고도화 비구면 마이크로렌즈 1,021개). 도수 구면 0.00~-12.00D·난시 0.00~-4.00D(합도수 -12.00). 식약처 임상 심사 완료·미국 FDA 승인·근시 진행 2년 평균 71% 억제. Rx 52만원*.', ['근시억제', '어린이'], ['myopia', 'child'], '에실로코리아 2026 가격표'),
-  P('essilor', '스텔리스트 프리벤시아', 'myopia', '', 1.59, 570_000, 'Crizal Prevencia 코팅. Light Scan™ — E-SPF 35 UV 차단 + 유해 블루-바이올렛(400~455nm) 필터링, 필요한 가시광선은 통과(표면 보라색 반사). 도수 구면 0.00~-12.00D·난시 0.00~-4.00D, 직경 70/65/60/55, 납기 5~6일, 프리즘 +10만원.', ['근시억제', '어린이'], ['myopia', 'child'], '에실로코리아 2026 가격표'),
+  P('essilor', '스텔리스트', 'myopia', '', 1.59, 520_000, '소재 폴리카보네이트(PC). H.A.L.T.(Highly Aspherical Lens Target) — 중심 단초점 약 9mm + 11개 링 근시억제존(약 57.1mm), 고도화 비구면 마이크로렌즈 총 1,021개. 도수 구면 0.00~-12.00D·난시 0.00~-4.00D(합도수 -12.00까지). 식약처 임상자료 심사 완료·미국 FDA 승인·근시 진행 2년 평균 71% 억제. Rx 52만원(코팅 Crizal Rock) · 착색 +3만(태국 생산 적용 불가) · 프리즘 +10만 · 납기 5~6일(태국 주문 10~11일).', ['근시억제', '어린이'], ['myopia', 'child'], '에실로 스텔리스트 카탈로그 · 에실로코리아 2026 가격표'),
+  P('essilor', '스텔리스트 프리벤시아', 'myopia', '', 1.59, 570_000, '굴절률 1.59(Airwear) 폴리카보네이트(PC) · 코팅 Crizal® Prevencia®. Light Scan™ — E-SPF 35 UV 차단 + 블루 바이올렛(400~455nm, ISO TR 20772) 필터링, 필요한 가시광선은 통과(렌즈 표면 보라색 반사). 반사·스크래치·얼룩·먼지·물·자외선 차단. 도수 구면 0.00~-12.00D·난시 0.00~-4.00D(합도수 -12.00까지) · 직경 70/65/60/55mm · 프리즘 단안 2Δ · Rx 57만원 · 착색 +3만(태국 생산 적용 불가) · 프리즘 +10만 · 납기 5~6일(태국 주문 10~11일).', ['근시억제', '어린이'], ['myopia', 'child'], '에실로 스텔리스트 프리벤시아 카탈로그 · 에실로코리아 2026 가격표'),
 
 ]
 
@@ -1121,12 +1100,15 @@ export function basicColumns(g: BasicGroup): BasicCol[] {
   }))
 }
 
+/** 기본 단가표 중 아사히라이트 라인 — 브랜드 가격표의 '아사히라이트' 탭에도 같은 품목으로 보입니다. */
+export const ASAHI_GROUP_KEYS = ['asahi', 'asahi-dbl', 'photo-asahi']
+
 export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
   basicColumns(g)
     .filter((c) => c.price != null)
     .map((c) => ({
       id: `basic-${g.key}-${c.key}`,
-      brand: 'basic' as BrandKey,
+      brand: (ASAHI_GROUP_KEYS.includes(g.key) ? 'asahi' : 'basic') as BrandKey,
       // 같은 굴절률에 설계가 둘 이상이면(1.60 SP·ASP) 견적에서도 구분되게 이름에 붙입니다.
       name: c.key === c.index.toFixed(2) ? g.name : `${g.name} ${c.label}`,
       kind: g.kind,
@@ -1145,6 +1127,16 @@ export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
 )
 
 export const ALL_PRODUCTS: Product[] = [...BASIC_PRODUCTS, ...PRODUCTS]
+
+/**
+ * 브랜드 가격표에 보이는 품목 — 니콘 · 바리락스 · 아사히라이트 순서.
+ * 아사히라이트는 기본 단가표의 아사히 라인을 같은 품목(같은 id·같은 매장 단가)으로 그대로 보여 줍니다.
+ * 토니폼은 카탈로그 사진·가격표를 받은 뒤 이 목록에 품목을 채우면 됩니다.
+ */
+export const BRAND_LIST_PRODUCTS: Product[] = [
+  ...PRODUCTS,
+  ...BASIC_PRODUCTS.filter((p) => p.brand === 'asahi'),
+]
 
 export function basicProduct(groupKey: string, index: number): Product | undefined {
   return BASIC_PRODUCTS.find((p) => p.group === groupKey && p.index === index)
