@@ -709,6 +709,19 @@ function FunctionPage() {
 
 /* -------------------------------- ④ 누진다초점 -------------------------------- */
 
+
+/** 니콘 누진 8라인 — 카탈로그 시야 비교 컷과 추천 고객 */
+const PROGRESSIVE_SHOTS: { name: string; img: string; who: string[] }[] = [
+  { name: '프레지오 엔트리', img: 'images/prog-entry.jpg', who: ['초기 노안의 첫 누진렌즈 착용자'] },
+  { name: '프레지오 퍼스트', img: 'images/prog-first.jpg', who: ['일상생활 중 운전이 잦은 고객', '좌우 시야 움직임에 울렁임을 느끼는 고객'] },
+  { name: '프레지오 무브 INF', img: 'images/prog-move.jpg', who: ['다양한 프레임 선택과 개인 안면 구조에 맞는 편안한 렌즈를 원하는 고객'] },
+  { name: '프레지오 어드밴스 Z', img: 'images/prog-advance.jpg', who: ['다양한 디지털 기기를 사용하는 고객', '편안하고 빠른 적응을 원하는 고객'] },
+  { name: '프레지오 와이드 Z', img: 'images/prog-wide.jpg', who: ['동적 시선 이동이 많은 고객', '울렁임에 예민하며 넓은 원용 시야를 원하는 고객'] },
+  { name: '프레지오 파워 Z', img: 'images/prog-power.jpg', who: ['가입도 2.00 이상 고객', '울렁임과 시야 왜곡에 민감한 고객', '골프 등 활동적인 고객·스포츠를 즐기는 고객'] },
+  { name: '씨맥스 마스터 Z', img: 'images/prog-master.jpg', who: ['고도수·고난시에도 안정적인 시야를 원하는 고객', '누진렌즈 장시간 사용 시 피로함을 느끼는 고객'] },
+  { name: '씨맥스 얼티밋 Z', img: 'images/prog-ultimate.jpg', who: ['도수 변화에 예민하며, 밝기에 따라 시력 변화를 많이 느끼는 고객'] },
+]
+
 function ProgressivePage() {
   const { go } = usePageNav()
   const [brand, setBrand] = useState<'nikon' | 'asahi' | 'toniform'>('nikon')
@@ -764,8 +777,37 @@ function ProgressivePage() {
         <>
           <SectionHead
             tag="니콘"
+            title="니콘 누진 8라인 · 시야 비교"
+            sub="카탈로그 시야 비교 컷으로 라인별 차이를 먼저 보여 주고, 아래 가격 카드에서 굴절률별 금액을 확인하세요."
+          />
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {PROGRESSIVE_SHOTS.map((p) => (
+              <figure key={p.name} className="card overflow-hidden">
+                <img
+                  src={asset(p.img)}
+                  alt={`${p.name} 시야 비교`}
+                  loading="lazy"
+                  className="block aspect-[16/9] w-full bg-[#0b0f14] object-cover object-center"
+                />
+                <figcaption className="p-3">
+                  <div className="text-[12.5px] font-extrabold">{p.name}</div>
+                  <ul className="mt-1 grid gap-0.5">
+                    {p.who.map((w) => (
+                      <li key={w} className="flex items-start gap-1 text-[10.5px] leading-snug text-[var(--sub)]">
+                        <span className="mt-[2px] shrink-0 text-[var(--brand)]">·</span>
+                        {w}
+                      </li>
+                    ))}
+                  </ul>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <SectionHead
+            tag="가격"
             title="니콘 누진 8라인 · 가격순"
-            sub={`입문 프레지오 엔트리 ${won(210_000)}에서 씨맥스 얼티밋 Z ${won(2_100_000)}까지. 굴절률 칸을 눌러 가격을 보고 견적으로 담으세요.`}
+            sub={`입문 프레지오 엔트리 ${won(180_000)}에서 씨맥스 얼티밋 Z ${won(2_100_000)}까지. 굴절률 칸을 눌러 가격을 보고 견적으로 담으세요.`}
             right={<span className="mono text-[11px] font-bold text-[var(--sub-2)]">8라인 · 1.50~1.74</span>}
           />
           <div className="mt-3 grid gap-3 lg:grid-cols-2">
