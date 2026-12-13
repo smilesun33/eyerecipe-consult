@@ -722,9 +722,107 @@ const PROGRESSIVE_SHOTS: { name: string; img: string; who: string[] }[] = [
   { name: '씨맥스 얼티밋 Z', img: 'images/prog-ultimate.jpg', who: ['도수 변화에 예민하며, 밝기에 따라 시력 변화를 많이 느끼는 고객'] },
 ]
 
+
+/** 바리락스 누진 4시리즈 — 리버티 → 컴포트 맥스 → 피지오 익스텐시 → Varilux XR */
+const VARILUX_SERIES: {
+  title: string
+  lines: string[]
+  img?: string
+  points: string[]
+  who: string[]
+}[] = [
+  {
+    title: '리버티',
+    lines: ['리버티 클래식', '리버티 3.0', '리버티 3.0 Fit'],
+    img: 'images/varilux-prog-liberty.jpg',
+    points: ['넓은 근거리 시야로 편안한 근거리 시생활', '선명한 초점으로 깨끗한 시야', '매끄러운 시선 이동으로 빠르고 편안한 적응'],
+    who: ['쉽고 편안한 누진 렌즈 적응을 원하는 고객', '첫 누진 렌즈 착용 고객', '합리적인 가격으로 고품질 누진을 원하는 고객'],
+  },
+  {
+    title: '컴포트 맥스',
+    lines: ['컴포트 맥스', '컴포트 맥스 KAN', '컴포트 맥스 Fit'],
+    points: ['울렁임이 적고 목·어깨가 편한 자세', '자연스러운 자세·머리 움직임과 야간 대비감도', 'KAN은 한국인 맞춤, Fit은 개인맞춤 설계'],
+    who: ['누진 적응이 어려웠던 고객', '장시간 착용 시 목·어깨 통증을 호소하는 고객', '야간 운전 대비감도가 중요한 고객'],
+  },
+  {
+    title: '피지오 익스텐시',
+    lines: ['바리락스 피지오 익스텐시', '바리락스 피지오 익스텐시 KAN', '바리락스 피지오 익스텐시 Fit', '바리락스 피지오 익스텐시 Track'],
+    points: ['동공 반응을 반영해 피지오 3.0 대비 대비감·선명도 +18%', 'Track은 NVB 근거리 시습관으로 근용 +25% 확장', 'KAN 한국인 맞춤 · Fit 개인맞춤 · Track 근거리 강화'],
+    who: ['장시간 근거리 활동이 많은 고객', '양안시 기술로 넓어진 시야를 원하는 고객', '먼 거리와 가까운 거리를 모두 편하게 보려는 고객'],
+  },
+  {
+    title: 'Varilux XR',
+    lines: ['Varilux XR Design', 'Varilux XR Fit', 'Varilux XR Track', 'Varilux XR PRO'],
+    points: ['X 시리즈 대비 선명 시야 +49% 확대(광대역 비전 볼륨)', 'XR PRO는 4D 개인맞춤(아이코드 · 우위안 · NVB)', 'XR Track은 NVB 근거리 시습관으로 근용 +25% 확장'],
+    who: ['다양한 거리의 디지털 생활을 하는 고객', '양안시 기술로 선명한 시야를 원하는 고객', '첫날부터 빠른 적응을 원하는 고객'],
+  },
+]
+
+function VariluxProgressivePanel() {
+  const lines = useMemo(
+    () => PRODUCTS.filter((p) => p.brand === 'essilor' && p.kind === 'progressive'),
+    [],
+  )
+  const priceOf = (name: string) =>
+    lines
+      .filter((p) => p.name === name)
+      .sort((a, b) => a.index - b.index)
+      .map((p) => [p.index.toFixed(2).replace(/0$/, ''), `${(p.price ?? 0) / 10_000}만`] as [string, string])
+
+  return (
+    <div className="mt-3 grid gap-3">
+      {VARILUX_SERIES.map((s) => (
+        <div key={s.title} className="card overflow-hidden">
+          <div className={`grid ${s.img ? 'md:grid-cols-[1fr_1.1fr]' : ''}`}>
+            <div className="p-4 md:p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="tag tag-blue">바리락스</span>
+                <span className="text-[15.5px] font-extrabold">{s.title}</span>
+              </div>
+              <div className="mt-2 grid gap-1.5">
+                {s.lines.map((ln) => (
+                  <div key={ln} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[10px] bg-[var(--card-2)] px-2.5 py-1.5">
+                    <span className="text-[11.5px] font-extrabold text-[var(--ink-2)]">{ln.replace('바리락스 ', '')}</span>
+                    <span className="mono text-[10.5px] font-semibold text-[var(--sub)]">
+                      {priceOf(ln).map(([i, v]) => `${i} ${v}`).join(' · ')}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2.5 grid gap-1">
+                {s.points.map((p) => (
+                  <div key={p} className="flex items-start gap-1.5 text-[11px] leading-snug text-[var(--sub)]">
+                    <span className="mt-[2px] shrink-0 text-[var(--brand)]"><Icon name="check" size={12} /></span>
+                    {p}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+                추천 · {s.who.join(' / ')}
+              </div>
+            </div>
+            {s.img && (
+              <figure className="border-t border-[var(--line)] bg-[#0d1116] p-3 md:border-l md:border-t-0">
+                <img src={asset(s.img)} alt={`${s.title} 시야 비교`} loading="lazy" className="block w-full rounded-[10px]" />
+                <figcaption className="mt-2 text-[10.5px] leading-snug text-white/60">
+                  {s.title} 제품 이점 — 근거리 시야와 시선 이동 (바리락스 카탈로그)
+                </figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+      ))}
+      <div className="rounded-[14px] bg-[#eef1f5] p-3.5 text-[11px] leading-relaxed text-[var(--sub)]">
+        모든 라인 공통 옵션 — Crizal Sapphire HR +5만 · BlueUV Capture +5만 · 변색 GEN S +20만 · XTRACTIVE +20만* · 아이코드 +10만(Fit)
+        · 프리즘 +10만 · 착색 +3만 · 수입 주문 8~9일.
+      </div>
+    </div>
+  )
+}
+
 function ProgressivePage() {
   const { go } = usePageNav()
-  const [brand, setBrand] = useState<'nikon' | 'asahi' | 'toniform'>('nikon')
+  const [brand, setBrand] = useState<'nikon' | 'barilux' | 'asahi' | 'toniform'>('nikon')
   const nikon = useMemo(
     () => byPrice(productEntries(PRODUCTS.filter((p) => p.brand === 'nikon' && p.kind === 'progressive'))),
     [],
@@ -816,6 +914,8 @@ function ProgressivePage() {
             ))}
           </div>
         </>
+      ) : brand === 'barilux' ? (
+        <VariluxProgressivePanel />
       ) : (
         <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
           <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">

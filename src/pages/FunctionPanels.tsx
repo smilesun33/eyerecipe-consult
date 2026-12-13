@@ -274,6 +274,49 @@ export function VariluxOfficePanel() {
 export function VariluxEyezenPanel() {
   return (
     <div className="mt-3 grid gap-3">
+      <figure className="card relative overflow-hidden">
+        <img
+          src={asset('images/eyezen-cover.jpg')}
+          alt="Eyezen — Beyond Clear, 아이젠. 렌즈 표면의 격자 설계 비주얼"
+          loading="lazy"
+          className="block aspect-[16/7] w-full object-cover object-center"
+        />
+        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+          <b className="text-[var(--ink)]">Eyezen — Beyond Clear, 아이젠.</b> 현대인의 디지털 라이프스타일(스마트폰 33cm · 태블릿 39cm ·
+          모니터 63cm)을 반영해 시각적 피로는 완화하고 눈을 보호하는 프리미엄 단초점 렌즈입니다.
+        </figcaption>
+      </figure>
+
+      <figure className="card overflow-hidden">
+        <img
+          src={asset('images/eyezen-compare.jpg')}
+          alt="기존 단초점 렌즈의 한계와 아이젠 시리즈 비교"
+          loading="lazy"
+          className="block w-full bg-[#faf8f2] object-contain"
+        />
+        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+          기존 단초점은 렌즈 주변부·하단부를 볼 때 발생하는 도수 왜곡과 울렁임으로 피로도가 누적됩니다. 아이젠 시리즈는 근용
+          시생활을 반영한 설계로 도수 왜곡·울렁임을 최소화해 모든 거리에서 선명한 시야와 피로도 감소를 함께 봅니다.
+        </figcaption>
+      </figure>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">BlueUV Capture™</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            블루-바이올렛 라이트(400~455nm)를 필터링해 눈의 피로를 효과적으로 감소. 노란 색감 없이 맑고 투명한 소재로
+            필요한 가시광선은 그대로 통과시킵니다.
+          </p>
+        </div>
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">Crizal® Shield</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            스크래치·먼지·오염에 강한 내구성, 자외선 양면 차단, 크리잘 사파이어 코팅. 여러 방향에서 들어오는 빛과 반사를
+            차단해 더욱 선명한 시야와 깨끗한 인상을 유지합니다.
+          </p>
+        </div>
+      </div>
+
       <figure className="card overflow-hidden">
         <img
           src={asset('images/eyezen-dualoptim.jpg')}

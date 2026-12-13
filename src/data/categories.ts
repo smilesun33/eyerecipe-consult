@@ -179,7 +179,7 @@ export const SPECIAL_ITEMS: SpecialItem[] = [
 /* ------------------------------ 누진다초점 3사 ------------------------------ */
 
 export type ProgressiveBrand = {
-  key: 'nikon' | 'asahi' | 'toniform'
+  key: 'nikon' | 'barilux' | 'asahi' | 'toniform'
   name: string
   /** 라인업 데이터가 준비됐는지 — false면 '카탈로그 사진 준비 중' 틀을 보여 줍니다 */
   ready: boolean
@@ -192,6 +192,12 @@ export const PROGRESSIVE_BRANDS: ProgressiveBrand[] = [
     name: '니콘',
     ready: true,
     note: '프레지오·씨맥스 8라인을 입문 → 프리미엄 가격순으로 배열했습니다.',
+  },
+  {
+    key: 'barilux',
+    name: '바리락스',
+    ready: true,
+    note: '리버티 → 컴포트 맥스 → 피지오 익스텐시 → Varilux XR 순서로 가격순 배열했습니다.',
   },
   {
     key: 'asahi',
