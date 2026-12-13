@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ALL_PRODUCTS,
   BASIC_GROUPS,
@@ -20,6 +20,7 @@ import {
 } from '../data/lenses'
 import { useStore } from '../lib/store'
 import { LensVisual } from '../components/LensVisual'
+import { BasicCompare } from '../components/BasicCompare'
 import { Icon, Btn, Chip, Seg, Modal, TextInput, Empty } from '../ui'
 
 type Tab = 'basic' | 'brand'
@@ -52,6 +53,22 @@ export default function Prices({ go }: { go: (p: string) => void }) {
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState<Product | null>(null)
   const [draft, setDraft] = useState('')
+  /** 한눈에 비교(카탈로그형 상세표)로 열어 둔 라인업 */
+  const [detail, setDetail] = useState<string | null>(null)
+  /** 카드를 좌우로 밀어 탭을 넘길 때는 클릭으로 보지 않도록 누른 위치를 기록합니다. */
+  const press = useRef({ x: 0, y: 0, moved: false })
+  const onCardDown = (e: React.PointerEvent) => {
+    press.current = { x: e.clientX, y: e.clientY, moved: false }
+  }
+  const onCardMove = (e: React.PointerEvent) => {
+    if (press.current.moved) return
+    if (Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 16) press.current.moved = true
+  }
+  /** 카드 열기 — 스와이프로 넘긴 손가락에는 반응하지 않습니다. */
+  const openDetail = (key: string) => {
+    if (press.current.moved) return
+    setDetail(key)
+  }
 
   useEffect(() => {
     const read = () => {
@@ -159,8 +176,20 @@ export default function Prices({ go }: { go: (p: string) => void }) {
     const store = p ? storePrice(p) : null
     const picked = p ? inQuote(p.id) : false
     return (
-      <article key={g.key} className="card flex flex-col overflow-hidden" data-group={g.key}>
-        <LensVisual visual={g.visual} label={g.short} rounded="rounded-none" className="aspect-[16/9] w-full" />
+      <article
+        key={g.key}
+        className="card card-hover group flex cursor-pointer flex-col overflow-hidden"
+        data-group={g.key}
+        onPointerDown={onCardDown}
+        onPointerMove={onCardMove}
+        onClick={() => openDetail(g.key)}
+      >
+        <div className="relative">
+          <LensVisual visual={g.visual} label={g.short} rounded="rounded-none" className="aspect-[16/9] w-full" />
+          <span className="pointer-events-none absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-bold text-white/95 backdrop-blur">
+            <Icon name="grid" size={11} /> 굴절률 한눈에
+          </span>
+        </div>
         <div className="flex flex-1 flex-col p-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
@@ -192,16 +221,26 @@ export default function Prices({ go }: { go: (p: string) => void }) {
               <div className="min-w-0">
                 <div className="text-[10.5px] font-bold text-[var(--sub-2)]">{idx.toFixed(2)} 기준 · 매장 단가</div>
                 {p ? (
-                  <button onClick={() => openEdit(p)} className="focus-ring group mt-0.5 flex items-baseline gap-1.5 rounded-md text-left" title="매장 단가 수정">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      openEdit(p)
+                    }}
+                    className="focus-ring group/edit mt-0.5 flex items-baseline gap-1.5 rounded-md text-left"
+                    title="매장 단가 수정"
+                  >
                     <span className="mono text-[22px] font-extrabold leading-none text-[var(--brand)]">{won(store)}</span>
-                    <Icon name="edit" size={12} className="text-[var(--sub-2)] opacity-0 transition-opacity group-hover:opacity-100" />
+                    <Icon name="edit" size={12} className="text-[var(--sub-2)] opacity-0 transition-opacity group-hover/edit:opacity-100" />
                   </button>
                 ) : (
                   <div className="mono mt-0.5 text-[18px] font-extrabold text-[var(--sub-2)]">상담</div>
                 )}
               </div>
               <button
-                onClick={() => p && toggleQuote(p.id)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (p) toggleQuote(p.id)
+                }}
                 disabled={!p}
                 className={`focus-ring flex h-11 shrink-0 items-center gap-1.5 rounded-[11px] px-4 text-[13px] font-extrabold transition-colors ${
                   picked
@@ -222,7 +261,10 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                 return (
                   <button
                     key={i}
-                    onClick={() => setIndex(i)}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setIndex(i)
+                    }}
                     className={`focus-ring rounded-[8px] px-1 py-1.5 text-center transition-colors ${
                       idx === i ? 'bg-[var(--ink)] text-white' : 'text-[var(--sub)] hover:bg-[#f4f5f7]'
                     }`}
@@ -235,6 +277,17 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                 )
               })}
             </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                setDetail(g.key)
+              }}
+              className="focus-ring mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-[9px] border border-[var(--line-2)] text-[11.5px] font-extrabold text-[var(--sub)] transition-colors hover:border-[var(--brand-2)] hover:text-[var(--brand)]"
+              aria-label="굴절률 한눈에 비교"
+            >
+              <Icon name="grid" size={13} /> 굴절률 {indicesOf(g).length}종 한눈에 비교
+              <Icon name="right" size={12} />
+            </button>
             {!settings.consultMode && <p className="mt-2 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">안경사 · {g.memo}</p>}
           </div>
         </div>
@@ -267,7 +320,13 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                   <td>
                     <div className="flex flex-wrap items-center gap-1">
                       {g.brandLabel && <span className="tag tag-blue">{g.brandLabel}</span>}
-                      <span className="text-[13px] font-extrabold">{g.name}</span>
+                      <button
+                        onClick={() => setDetail(g.key)}
+                        className="focus-ring rounded text-left text-[13px] font-extrabold underline-offset-2 hover:text-[var(--brand)] hover:underline"
+                        title="굴절률 한눈에 비교"
+                      >
+                        {g.name}
+                      </button>
                     </div>
                     <div className="mt-0.5 flex flex-wrap gap-1">
                       <span className="tag tag-gray">{KIND_LABEL[g.kind]}</span>
@@ -326,7 +385,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           <h1 className="h1 mt-1">{tab === 'basic' ? '기본렌즈 단가표' : '브랜드별 렌즈 가격표'}</h1>
           <p className="lead mt-2 max-w-[680px]">
             {tab === 'basic'
-              ? '매장 기본 단가표입니다. 굴절률을 고르면 카드 가격이 바로 바뀌고, 가격을 눌러 우리 매장 단가로 고쳐 쓰면 됩니다.'
+              ? '매장 기본 단가표입니다. 라인업을 누르면 카탈로그처럼 굴절률·설계별 가격과 특징을 가로로 나란히 비교합니다. 가격을 눌러 우리 매장 단가로 고쳐 쓰면 됩니다.'
               : settings.consultMode
                 ? '매장 판매가 기준으로 안내합니다. 도수·코팅·옵션에 따라 달라질 수 있습니다.'
                 : '권장소비자가 기준으로 매장가를 자동 계산합니다. 품목별로 직접 입력하면 그 값이 우선합니다.'}
@@ -394,6 +453,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                     <h2 className="text-[16px] font-extrabold tracking-tight">{sec.title}</h2>
                   </div>
                   <p className="mt-1 text-[11.5px] text-[var(--sub)]">{sec.sub}</p>
+                  <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[var(--brand)]">
+                    <Icon name="grid" size={12} /> 라인업을 누르면 굴절률별 가격·특징을 한눈에 비교합니다
+                  </p>
                 </div>
                 <span className="mono text-[11px] font-bold text-[var(--sub-2)]">{sec.groups.length}종</span>
               </div>
@@ -654,6 +716,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           </div>
         </>
       )}
+
+      {/* 카탈로그형 상세 비교 (한눈에 보기) */}
+      <BasicCompare group={BASIC_GROUPS.find((g) => g.key === detail) ?? null} onClose={() => setDetail(null)} />
 
       {/* quote bar */}
       {quote.length > 0 && (

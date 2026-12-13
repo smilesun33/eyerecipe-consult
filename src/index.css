@@ -426,6 +426,206 @@ body {
   background: var(--brand-soft);
 }
 
+/* ------------------------- 기본렌즈 카탈로그형 상세 비교표 ------------------------- */
+
+.cmp-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cmp-tbl {
+  width: 100%;
+  min-width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.cmp-tbl th,
+.cmp-tbl td {
+  padding: 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-tbl thead th {
+  border-bottom: 1px solid var(--line);
+}
+.cmp-tbl tbody th,
+.cmp-tbl tbody td {
+  border-bottom: 1px solid var(--line);
+}
+.cmp-tbl tbody tr:last-child th,
+.cmp-tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cmp-tbl thead th + th,
+.cmp-tbl tbody td + td,
+.cmp-tbl tbody th + td {
+  border-left: 1px solid var(--line);
+}
+
+.cmp-corner {
+  width: 64px;
+  min-width: 64px;
+  background: #fafbfc;
+}
+
+.cmp-col {
+  min-width: 128px;
+  background: #fff;
+}
+
+.cmp-visual {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--media);
+}
+
+.cmp-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(10, 13, 18, 0.6);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+}
+
+.cmp-design {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 6px;
+  background: #eef0f3;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.cmp-design-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sub-2);
+}
+
+.cmp-price {
+  display: block;
+  width: 100%;
+  padding: 9px 4px 1px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  transition: color 0.14s ease;
+}
+.cmp-price:hover {
+  color: var(--brand);
+}
+.cmp-price-on {
+  color: var(--brand);
+}
+
+.cmp-addon {
+  min-height: 20px;
+  padding: 1px 5px 8px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--brand);
+  word-break: keep-all;
+}
+
+.cmp-tbl .cmp-row {
+  width: 64px;
+  min-width: 64px;
+  padding: 9px 5px 9px 8px;
+  background: var(--card-2);
+  color: var(--sub-2);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.cmp-tbl tbody .cmp-row {
+  vertical-align: middle;
+}
+.cmp-row-end {
+  color: var(--sub);
+}
+
+.cmp-feats {
+  display: grid;
+  gap: 4px;
+  padding: 9px 9px 9px 8px;
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--ink-2);
+}
+.cmp-feats li {
+  position: relative;
+  padding-left: 8px;
+  word-break: keep-all;
+}
+.cmp-feats li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--sub-2);
+}
+
+.cmp-tbl .cmp-cell {
+  padding: 9px 8px;
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--sub);
+  word-break: keep-all;
+}
+.cmp-tbl .cmp-center {
+  text-align: center;
+}
+.cmp-tbl .cmp-shared {
+  padding: 9px 10px;
+  font-weight: 800;
+  color: var(--brand-ink);
+  background: #fbfcfe;
+}
+
+.cmp-power {
+  display: grid;
+  gap: 2px;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+}
+
+.cmp-tbl .cmp-quote {
+  padding: 8px 8px 9px;
+}
+
 /* ---------------------------------- misc ---------------------------------- */
 
 .sheet-backdrop {

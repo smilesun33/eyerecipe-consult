@@ -59,6 +59,8 @@ export type Product = {
   visual?: VisualKey
   /** 기본렌즈 단가표에서 이 품목이 속한 구성 */
   group?: string
+  /** 상세 비교표에서 이 품목이 속한 열 (같은 굴절률의 다른 설계를 구분) */
+  col?: string
 }
 
 export type Tag = '야간운전' | '변색' | '청광' | '사무' | '독서' | '고도수' | '가성비' | '프리미엄' | '입문' | '근시억제' | '어린이'
@@ -399,6 +401,48 @@ export type BasicGroup = {
   brandLabel?: string
   /** 표 셀에 금액 대신 보여 줄 문구 (예: '8~12만') */
   priceText?: Record<number, string>
+  /** 카탈로그형 상세 비교표(굴절률 가로 비교) 데이터 */
+  catalog?: BasicCatalog
+}
+
+/**
+ * 카탈로그형 상세 비교표의 한 열 — 굴절률·설계 하나.
+ * 카탈로그 사진처럼 한 라인업의 굴절률들을 가로로 나란히 놓고 비교합니다.
+ */
+export type BasicCol = {
+  /** 가격 저장·견적 id에 쓰는 열 키 (같은 굴절률의 다른 설계는 다른 키) */
+  key: string
+  /** 굴절률 */
+  index: number
+  /** 헤더 표기 (예: '1.56 SP', '1.60 ASP') */
+  label: string
+  /** 설계 한 단어 (구면·비구면·양면) */
+  design?: string
+  /** 이 열의 매장 단가 — 없으면 구성의 prices 값을 씁니다 */
+  price?: number | null
+  /** 가격 아래 부가 옵션 안내 (예: '고난시 +20,000') */
+  addon?: string
+  /** 이 열의 특징 불릿 — 없으면 catalog.features */
+  features?: string[]
+  /** 소재 (예: 'NK-55') */
+  material?: string
+  /** 인증·마킹 (예: '아사히 인증 ⊙포그마킹') */
+  marking?: string
+  /** 도수범위 줄 */
+  power?: string[]
+  /** 열 상단 배지 (예: 'JAPAN ORIGINAL') */
+  badge?: string
+}
+
+export type BasicCatalog = {
+  /** 모든 열에 공통인 특징 불릿 */
+  features?: string[]
+  /** 열 정의 — 없으면 굴절률에서 자동으로 만듭니다 */
+  cols?: BasicCol[]
+  /** 라인업 공통 인증·마킹 */
+  marking?: string
+  /** 표 아래 한 줄 안내 */
+  note?: string
 }
 
 /**
@@ -406,7 +450,7 @@ export type BasicGroup = {
  * 값은 매장에서 바로 고쳐 쓰는 시작값이며, 앱에서 품목별로 수정하면 그 값이 우선합니다.
  * 코팅(하드·AR)·가공비 포함, 부가세 포함 기준입니다.
  */
-export const BASIC_GROUPS: BasicGroup[] = [
+const BASIC_GROUPS_RAW: BasicGroup[] = [
   /* ------------------------------- 단초점 라인업 ------------------------------- */
   {
     key: 'kr',
@@ -767,22 +811,327 @@ export const BASIC_GROUPS: BasicGroup[] = [
   },
 ]
 
+/* ------------------- 카탈로그형 상세 비교표 (굴절률 가로 비교) ------------------- */
+
+/** 굴절률별 표준 소재(모노머) — 카탈로그에 함께 적히는 값 */
+const MONOMER: Record<number, string> = {
+  1.5: 'ADC',
+  1.56: 'NK-55',
+  1.6: 'MR-8',
+  1.67: 'MR-7',
+  1.74: 'MR-174',
+}
+
+const DESIGN_SHORT: Record<string, string> = {
+  spherical: '구면',
+  aspheric: '비구면',
+  double: '양면',
+  freeform: '프리폼',
+  '': '',
+}
+
+/**
+ * 라인업별 상세 비교표 데이터.
+ * 단초점 라인업은 카탈로그(아사히 UV3G 등)의 설계·소재·포그마킹·도수범위를 적었고,
+ * 나머지 라인업은 특징 불릿만 적으면 굴절률 열을 자동으로 만듭니다.
+ */
+const CATALOG: Record<string, BasicCatalog> = {
+  /* ------------------------------- 국산 단초점 ------------------------------- */
+  kr: {
+    cols: [
+      {
+        key: '1.50',
+        index: 1.5,
+        label: '1.50 구면',
+        design: '구면',
+        material: 'ADC',
+        features: ['초발수 코팅 구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+      },
+      {
+        key: '1.56',
+        index: 1.56,
+        label: '1.56 비구면',
+        design: '비구면',
+        material: 'NK-55',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '여벌 재고 · 당일 가공'],
+      },
+      {
+        key: '1.60',
+        index: 1.6,
+        label: '1.60 비구면',
+        design: '비구면',
+        material: 'MR-8',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '여벌 재고 · 당일 가공'],
+      },
+      {
+        key: '1.67',
+        index: 1.67,
+        label: '1.67 비구면',
+        design: '비구면',
+        material: 'MR-7',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '고도수 슬림 · 주문 가공'],
+      },
+      {
+        key: '1.74',
+        index: 1.74,
+        label: '1.74 비구면',
+        design: '비구면',
+        material: 'MR-174',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '초고도수 슬림 · 주문 가공'],
+      },
+    ],
+  },
+
+  /* --------------------------- 아사히 프리미엄 단초점 --------------------------- */
+  asahi: {
+    // 설계·소재·포그마킹·도수범위는 아사히 라이트 프리미엄 싱글렌즈(UV3G) 카탈로그 표기.
+    note: '도수범위는 아사히 UV3G 카탈로그 표기입니다. 실제 주문 가능 도수는 렌즈실에 한 번 확인하세요.',
+    marking: '아사히 인증 ⊙포그마킹',
+    cols: [
+      {
+        key: '1.50',
+        index: 1.5,
+        label: '1.50 SP',
+        design: '구면',
+        material: 'ADC',
+        features: ['초발수 코팅 구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['상담'],
+      },
+      {
+        key: '1.56',
+        index: 1.56,
+        label: '1.56 SP',
+        design: '구면',
+        material: 'NK-55',
+        features: ['초발수 코팅 구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['S 0.00~−2.00', '합도수 +4.00'],
+      },
+      {
+        key: '1.60',
+        index: 1.6,
+        label: '1.60 SP',
+        design: '구면',
+        material: 'MR-8',
+        addon: '고난시 +20,000',
+        features: ['초발수 코팅 구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['S −6.00~−2.00', '합도수 +6.00', 'C −2.25~', 'S −6.00~−4.00'],
+      },
+      {
+        key: '1.60asp',
+        index: 1.6,
+        price: 130_000,
+        label: '1.60 ASP',
+        design: '비구면',
+        material: 'MR-8',
+        addon: '고난시 +20,000',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['S −6.00~−2.00', 'S −6.00~−4.00', 'C +3.75~−4.00', '합도수 +6.00'],
+      },
+      {
+        key: '1.67',
+        index: 1.67,
+        label: '1.67 ASP',
+        design: '비구면',
+        material: 'MR-7',
+        addon: '고난시 +20,000',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['S 0.00~−10.00', 'C 0.00~−2.00', 'C −2.25~−4.00'],
+      },
+      {
+        key: '1.74',
+        index: 1.74,
+        label: '1.74 ASP',
+        design: '비구면',
+        material: 'MR-174',
+        addon: '고난시 +30,000',
+        badge: 'JAPAN ORIGINAL',
+        features: ['초발수 코팅 비구면 설계', '자외선 99.9% 차단', '블루라이트 차단'],
+        power: ['S −3.00~−15.00', 'S −12.00~−2.00', 'C −3.00~−2.25'],
+      },
+    ],
+  },
+
+  /* ------------------------------ 국산 양면비구면 ------------------------------ */
+  'kr-dbl': {
+    features: ['양면 비구면 설계', '가장자리 왜곡·두께 감소', '전 품목 주문 가공 2~3일'],
+    cols: [
+      { key: '1.60', index: 1.6, label: '1.60 양면', design: '양면', material: 'MR-8' },
+      { key: '1.67', index: 1.67, label: '1.67 양면', design: '양면', material: 'MR-7' },
+      { key: '1.74', index: 1.74, label: '1.74 양면', design: '양면', material: 'MR-174' },
+    ],
+  },
+
+  /* ---------------------------- 아사히 양면비구면 ---------------------------- */
+  'asahi-dbl': {
+    features: ['양면 비구면 설계', '아사히 프리미엄 소재', '고도수에서도 얇고 선명'],
+    cols: [
+      { key: '1.60', index: 1.6, label: '1.60 양면', design: '양면', material: 'MR-8' },
+      { key: '1.67', index: 1.67, label: '1.67 양면', design: '양면', material: 'MR-7' },
+      { key: '1.74', index: 1.74, label: '1.74 양면', design: '양면', material: 'MR-174' },
+    ],
+  },
+
+  /* --------------------------- 니콘 마이옵시 양면비구면 --------------------------- */
+  myopsi: {
+    features: ['양면 비구면 설계', '눈이 작아 보이는 두께까지 축소', '고도수 맞춤 가공'],
+    cols: [
+      { key: '1.60', index: 1.6, label: '1.60 양면', design: '양면', material: 'MR-8' },
+      { key: '1.67', index: 1.67, label: '1.67 양면', design: '양면', material: 'MR-7' },
+      { key: '1.74', index: 1.74, label: '1.74 양면', design: '양면', material: 'MR-174' },
+    ],
+  },
+
+  /* ------------------------- 니콘 씨맥스 INF 개인맞춤 ------------------------- */
+  'seemax-inf': {
+    features: ['8축 개인맞춤 설계', '시각 민감도·착용 위치 반영', '베이스 커브 B2~B8 지정'],
+    cols: [
+      { key: '1.60', index: 1.6, label: '1.60', design: '프리폼', material: 'MR-8' },
+      { key: '1.67', index: 1.67, label: '1.67', design: '프리폼', material: 'MR-7' },
+      { key: '1.74', index: 1.74, label: '1.74', design: '프리폼', material: 'MR-174' },
+    ],
+  },
+
+  /* -------------------------------- 기본 변색 -------------------------------- */
+  photo: {
+    cols: [
+      {
+        key: '1.56',
+        index: 1.56,
+        label: '1.56 POTI',
+        design: '비구면',
+        material: 'NK-55',
+        addon: 'POTI 8만 ~ PHOTO 12만',
+        features: ['POTI 5컬러 (그레이·브라운·핑크·퍼플·블루)', 'PHOTO 청광차단 선택', '실내 투명 · 야외 짙게'],
+      },
+      {
+        key: '1.60',
+        index: 1.6,
+        label: '1.60 TRANSPIN',
+        design: '비구면',
+        material: 'MR-8',
+        addon: 'POTOSPIN 15만 ~ TRANSPIN 20만',
+        features: ['POTOSPIN · TRANSPIN 선택', '청광 차단 변색 가능', '실내 투명 · 야외 짙게'],
+      },
+      {
+        key: '1.67',
+        index: 1.67,
+        label: '1.67 TRANSPIN',
+        design: '비구면',
+        material: 'MR-7',
+        addon: 'TRANSPIN 25만',
+        features: ['TRANSPIN 그레이', '얇은 변색 가공', '실내 투명 · 야외 짙게'],
+      },
+    ],
+  },
+
+  /* ------------------------------- 아사히 변색 ------------------------------- */
+  'photo-asahi': {
+    features: ['실내 투명 · 야외 짙게', '자외선 100% 차단'],
+    cols: [
+      {
+        key: '1.56',
+        index: 1.56,
+        label: '1.56 TT7 SP',
+        design: '구면',
+        material: 'NK-55',
+        features: ['TT7 SP 틴트 9컬러', '실내 투명 · 야외 짙게', '자외선 100% 차단'],
+      },
+      {
+        key: '1.60',
+        index: 1.6,
+        label: '1.60 RS9 SP',
+        design: '구면',
+        material: 'MR-8',
+        features: ['RS9 SP 스핀코팅 청광', '실내 투명 · 야외 짙게', '자외선 100% 차단'],
+      },
+      {
+        key: '1.67',
+        index: 1.67,
+        label: '1.67 RS9 ASP',
+        design: '비구면',
+        material: 'MR-7',
+        features: ['RS9 ASP', '실내 투명 · 야외 짙게', '자외선 100% 차단'],
+      },
+      {
+        key: '1.74',
+        index: 1.74,
+        label: '1.74 RS9 ASP',
+        design: '비구면',
+        material: 'MR-174',
+        features: ['RS9 ASP · 아사히 프리미엄', '실내 투명 · 야외 짙게', '자외선 100% 차단'],
+      },
+    ],
+  },
+
+  /* --------------------------- 기능성 단초점 (니콘) --------------------------- */
+  'relaxsee-plus': {
+    features: ['트윈 존 + 9축 수차 제어', '조절 완화 · 넓은 시야', '양면 비구면 설계'],
+  },
+  'relaxsee-neo': {
+    features: ['트윈 존 개인맞춤', '조절 완화 · 편한 근거리', '최대 편차 0.75~1.75 반영'],
+  },
+  'bluv-plus': {
+    features: ['양면 자외선 차단 · E-SPF 25', '블루라이트 380~500nm 34.5% 이상 차단', '근용 시야 최대 8% 확대'],
+  },
+
+  /* ---------------------- 실내·오피스 전용 (니콘 E-Life) ---------------------- */
+  'home-office-pro': {
+    features: ['실내 전용 · 3m/2m/1m 타입', '누진대 20/22mm', '넓은 중간·근거리 시야'],
+  },
+  'soltes-pro': {
+    features: ['데스크 전용 · 타입1~4', '솔테스 네오 대비 시야 36% 확장', '2m 이내 근거리 최적'],
+  },
+  'soltes-neo': {
+    features: ['데스크 전용 · 타입1·2', '근용도수 +1.00~+3.00', '여벌 1.50 · 납기 3~4일'],
+  },
+
+  /* ----------------------------- 누진 · 오피스 · 근적외선 ----------------------------- */
+  prog1: { features: ['첫 누진 · 소프트 설계', '적응이 빠른 짧은 통로', '원·중·근거리 3존 설계'] },
+  prog2: { features: ['중간거리 보강 설계', '모니터·서류 작업에 편한 시야', '원·중·근거리 3존 설계'] },
+  prog3: { features: ['개인맞춤 프리폼 설계', '가장 넓은 시야폭', '적응 실패 경험·운전·골프'] },
+  office: { features: ['실내 전용 (운전·원거리 불가)', '모니터 60cm~1m 최적', '누진대 20mm'] },
+  nir: { features: ['780nm 이상 근적외선·열 차단', '가시광은 그대로 통과', '황반·백내장 예방 관점'] },
+}
+
+export const BASIC_GROUPS: BasicGroup[] = BASIC_GROUPS_RAW.map((g) =>
+  CATALOG[g.key] ? { ...g, catalog: CATALOG[g.key] } : g,
+)
+
 export const BASIC_INDICES = [1.56, 1.6, 1.67, 1.74]
 export const BASIC_INDICES_ALL = [1.5, 1.56, 1.6, 1.67, 1.74]
 
+/** 상세 비교표의 열 목록 — 데이터에 열이 없으면 굴절률에서 만듭니다. */
+export function basicColumns(g: BasicGroup): BasicCol[] {
+  const cat = g.catalog
+  const indices = (g.indices ?? BASIC_INDICES).filter((i) => g.prices[i] != null || (cat?.cols ?? []).some((c) => c.index === i))
+  const base: BasicCol[] = cat?.cols?.length
+    ? cat.cols
+    : indices.map((i) => ({
+        key: i.toFixed(2),
+        index: i,
+        label: i.toFixed(2),
+        design: DESIGN_SHORT[g.design],
+      }))
+  return base.map((c) => ({
+    ...c,
+    features: c.features ?? cat?.features ?? [g.desc],
+    marking: c.marking ?? cat?.marking,
+    material: c.material ?? MONOMER[c.index],
+    price: c.price !== undefined ? c.price : g.prices[c.index] ?? null,
+  }))
+}
+
 export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
-  Object.keys(g.prices)
-    .map(Number)
-    .filter((i) => g.prices[i] != null)
-    .sort((a, b) => a - b)
-    .map((i) => ({
-      id: `basic-${g.key}-${i.toFixed(2)}`,
+  basicColumns(g)
+    .filter((c) => c.price != null)
+    .map((c) => ({
+      id: `basic-${g.key}-${c.key}`,
       brand: 'basic' as BrandKey,
       name: g.name,
       kind: g.kind,
       design: g.design,
-      index: i,
-      price: g.prices[i],
+      index: c.index,
+      price: c.price as number,
       memo: g.memo,
       tags: g.tags,
       source: '아이레시피 기본 단가표(매장 입력값)',
@@ -790,6 +1139,7 @@ export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
       net: true,
       visual: g.visual,
       group: g.key,
+      col: c.key,
     })),
 )
 
@@ -797,6 +1147,11 @@ export const ALL_PRODUCTS: Product[] = [...BASIC_PRODUCTS, ...PRODUCTS]
 
 export function basicProduct(groupKey: string, index: number): Product | undefined {
   return BASIC_PRODUCTS.find((p) => p.group === groupKey && p.index === index)
+}
+
+/** 상세 비교표의 한 열에 해당하는 품목 (같은 굴절률의 다른 설계도 구분). */
+export function basicColumnProduct(groupKey: string, colKey: string): Product | undefined {
+  return BASIC_PRODUCTS.find((p) => p.group === groupKey && p.col === colKey)
 }
 
 /** 카드 썸네일 키 — 품목의 종류·특성에서 고릅니다. */
