@@ -1,9 +1,18 @@
 import { asset } from '../lib/asset'
 import { Icon } from '../ui'
+import { PriceText } from '../lib/priceEdit'
 
 /** 기능성렌즈 화면의 카탈로그 패널 — 오피스(니콘 E-Life · 바리락스 이머시아)와 피로완화(니콘 릴랙씨 · 바리락스 아이젠 · 아사히라이트 이라이프). */
 
 type MiniLine = [string, string]
+
+/** '48만' · '15만원'처럼 한 금액만 적힌 줄이면 숫자로 바꿔 눌러서 고칠 수 있게 합니다. */
+function amountOf(v: string): number | null {
+  const m = v.trim().match(/^([0-9,]+(?:\.[0-9]+)?)\s*만\s*원?$/)
+  if (!m) return null
+  const n = Number(m[1].replace(/,/g, ''))
+  return n > 0 ? n * 10_000 : null
+}
 
 /** 작은 제품 카드 — 이름·가격 줄·설명 줄만 담는 공통 틀 */
 export function MiniCard({
@@ -29,12 +38,21 @@ export function MiniCard({
         {age && <span className="tag tag-gray">{age}</span>}
       </div>
       <div className="mt-2 grid gap-1">
-        {prices.map(([k, v]) => (
-          <div key={k} className="flex gap-2 text-[11px] leading-snug">
-            <span className="w-[62px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
-            <span className="mono min-w-0 flex-1 font-semibold text-[var(--ink-2)]">{v}</span>
-          </div>
-        ))}
+        {prices.map(([k, v]) => {
+          const amt = amountOf(v)
+          return (
+            <div key={k} className="flex gap-2 text-[11px] leading-snug">
+              <span className="w-[62px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</span>
+              <span className="mono min-w-0 flex-1 font-semibold text-[var(--ink-2)]">
+                {amt != null ? (
+                  <PriceText id={`m:${name}:${k}`} base={amt} label={`${name} · ${k}`} className="mono font-semibold" />
+                ) : (
+                  v
+                )}
+              </span>
+            </div>
+          )
+        })}
       </div>
       {lines && lines.length > 0 && (
         <div className="mt-2 grid gap-1 border-t border-[var(--line)] pt-2">

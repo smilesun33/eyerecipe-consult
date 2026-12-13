@@ -43,12 +43,12 @@ const Ctx = createContext<Store | null>(null)
 
 export const DEFAULT_SETTINGS: Settings = {
   storeName: '아이레시피 안경원',
-  discount: 50,
+  discount: 0,
   consultMode: false,
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [settings, setSettings] = useLocalState<Settings>('er.settings.v2', DEFAULT_SETTINGS)
+  const [settings, setSettings] = useLocalState<Settings>('er.settings.v3', DEFAULT_SETTINGS)
   const [overrides, setOverrides] = useLocalState<Record<string, number>>('er.prices.v2', {})
   const [quote, setQuote] = useLocalState<QuoteItem[]>('er.quote.v2', [])
   const [consults, setConsults] = useLocalState<ConsultRecord[]>('er.consults.v2', [])
@@ -60,7 +60,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const keptQuote = quote.filter((q) => ids.has(q.productId))
     if (keptQuote.length !== quote.length) setQuote(keptQuote)
     const keptOverrides: Record<string, number> = {}
-    for (const [id, price] of Object.entries(overrides)) if (ids.has(id)) keptOverrides[id] = price
+    // 'm:' 로 시작하는 키는 화면에 직접 적힌 카탈로그 가격(수기 편집) 자리입니다.
+    for (const [id, price] of Object.entries(overrides)) if (ids.has(id) || id.startsWith('m:')) keptOverrides[id] = price
     if (Object.keys(keptOverrides).length !== Object.keys(overrides).length) setOverrides(keptOverrides)
     // 최초 마운트 시 한 번만 정리합니다.
   }, [])

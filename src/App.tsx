@@ -4,6 +4,7 @@ import { useSwipeNav } from './lib/useSwipeNav'
 import { StoreProvider, useStore, quoteProducts } from './lib/store'
 import { Icon, Btn, Sheet, Switch, TextInput } from './ui'
 import { won, brandEn, brandName, KIND_LABEL } from './data/lenses'
+import { PriceEditHost } from './lib/priceEdit'
 import Home from './pages/Home'
 import Consult from './pages/Consult'
 import LensCategory from './pages/LensCategory'
@@ -137,21 +138,27 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <div className="text-[12px] font-bold text-[var(--sub)]">기본 할인율</div>
+            <div className="text-[12px] font-bold text-[var(--sub)]">정상가 할인율</div>
             <div className="mono text-[15px] font-extrabold text-[var(--brand)]">{settings.discount}%</div>
           </div>
-          <input
-            type="range"
-            className="rng rng-brand mt-1"
-            style={{ ['--fill' as string]: `${settings.discount}%` }}
-            min={0}
-            max={70}
-            step={5}
-            value={settings.discount}
-            onChange={(e) => setSettings({ ...settings, discount: Number(e.target.value) })}
-          />
-          <div className="text-[11.5px] leading-relaxed text-[var(--sub-2)]">
-            권장소비자가에서 이 비율만큼 뺀 값을 매장가로 자동 계산합니다. 품목별로 직접 입력하면 그 값이 우선합니다.
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
+            {[0, 10, 20, 30, 40, 50].map((d) => (
+              <button
+                key={d}
+                onClick={() => setSettings({ ...settings, discount: d })}
+                className={`focus-ring h-9 min-w-[54px] rounded-[10px] px-3 text-[12.5px] font-extrabold transition-colors ${
+                  settings.discount === d
+                    ? 'bg-[var(--brand)] text-white'
+                    : 'border border-[var(--line-2)] bg-white text-[var(--sub)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {d}%
+              </button>
+            ))}
+          </div>
+          <div className="mt-2 text-[11.5px] leading-relaxed text-[var(--sub-2)]">
+            브랜드 가격표의 정상가(카탈로그가)에서 이 비율만큼 뺀 값을 할인가로 자동 계산합니다(최대 50%).
+            품목별로 직접 입력한 값이 있으면 그 값이 우선합니다. 기본렌즈 단가표는 이미 매장 단가라 할인율을 적용하지 않습니다.
           </div>
         </div>
         <div className="flex items-center justify-between rounded-[14px] bg-[#fafbfc] p-4">
@@ -288,6 +295,7 @@ function Shell() {
         <div className="h-[env(safe-area-inset-bottom)]" />
       </nav>
 
+      <PriceEditHost />
       <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <QuoteSheet open={quoteOpen} onClose={() => setQuoteOpen(false)} />
     </div>

@@ -44,7 +44,7 @@ const VIEW_OPTIONS: { value: View; label: string }[] = [
 ]
 
 export default function Prices({ go }: { go: (p: string) => void }) {
-  const { settings, storePrice, listPrice, setPrice, overrides, toggleQuote, inQuote, quote } = useStore()
+  const { settings, setSettings, storePrice, listPrice, setPrice, overrides, toggleQuote, inQuote, quote } = useStore()
   const [tab, setTab] = useState<Tab>('basic')
   const [view, setView] = useState<View>('card')
   const [index, setIndex] = useState(1.6)
@@ -389,7 +389,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
               ? '매장 기본 단가표입니다. 라인업을 누르면 카탈로그처럼 굴절률·설계별 가격과 특징을 가로로 나란히 비교합니다. 가격을 눌러 우리 매장 단가로 고쳐 쓰면 됩니다.'
               : settings.consultMode
                 ? '매장 판매가 기준으로 안내합니다. 도수·코팅·옵션에 따라 달라질 수 있습니다.'
-                : '권장소비자가 기준으로 매장가를 자동 계산합니다. 품목별로 직접 입력하면 그 값이 우선합니다.'}
+                : '2026-12-13 카탈로그 가격표의 정상가입니다. 할인율을 정하면 할인가(매장가)를 자동 계산하고, 품목별로 직접 입력한 값이 있으면 그 값이 우선합니다.'}
           </p>
         </div>
       </div>
@@ -420,6 +420,22 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           <Seg value={view} onChange={setView} options={VIEW_OPTIONS} label="보기 방식" className="w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none" />
         </div>
       </div>
+
+      {tab === 'brand' && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[16px] border border-[var(--line)] bg-white p-3">
+          <span className="text-[12px] font-extrabold text-[var(--sub)]">할인율</span>
+          <div className="flex flex-wrap gap-1.5">
+            {[0, 10, 20, 30, 40, 50].map((d) => (
+              <Chip key={d} brand on={settings.discount === d} onClick={() => setSettings({ ...settings, discount: d })}>
+                {d}%
+              </Chip>
+            ))}
+          </div>
+          <span className="text-[11.5px] text-[var(--sub-2)]">
+            정상가에서 이 비율만큼 뺀 할인가(매장가)를 함께 보여 줍니다 · 최대 50%
+          </span>
+        </div>
+      )}
 
       {tab === 'basic' ? (
         <>
@@ -525,7 +541,6 @@ export default function Prices({ go }: { go: (p: string) => void }) {
           )}
 
           {/* filters */}
-          {!(brand === 'toniform' && rows.length === 0) && (
           <>
           <div className="mt-4 flex flex-wrap items-center gap-2.5 rounded-[16px] border border-[var(--line)] bg-white p-3">
             <Seg value={kind} onChange={setKind} options={KIND_OPTIONS} label="렌즈 종류" />
@@ -554,7 +569,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             <span>
               총 <b className="text-[var(--ink)]">{rows.length}</b>개 품목
             </span>
-            <span className="text-[var(--sub-2)]">기본 할인율 {settings.discount}% · 근시억제는 정찰가</span>
+            <span className="text-[var(--sub-2)]">
+              {settings.discount > 0 ? `정상가 → 할인 ${settings.discount}%` : '2026-12-13 카탈로그 정상가'} · 근시억제는 정찰가
+            </span>
             {kind === 'myopia' && (
               <button onClick={() => go('#/guide/myopia')} className="focus-ring flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--brand-ink)]">
                 <Icon name="layers" size={13} /> 근시억제 원리 비교샷 보기
@@ -562,24 +579,8 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             )}
           </div>
           </>
-          )}
 
-          {brand === 'toniform' && rows.length === 0 ? (
-            <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
-              <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
-                <Icon name="layers" size={22} />
-              </span>
-              <div className="mt-3 text-[16px] font-extrabold">토니폼 카탈로그</div>
-              <div className="mt-1 text-[13px] font-extrabold text-[var(--warn)]">카탈로그 사진·가격표 준비 중 (업데이트 예정)</div>
-              <p className="mx-auto mt-2 max-w-[460px] text-[11.5px] leading-relaxed text-[var(--sub)]">
-                사진과 가격표를 받으면 이 브랜드 탭에 라인업·가격·특징을 그대로 채워 넣습니다. 지금은 니콘·바리락스·아사히라이트 탭에서 상담을 이어가세요.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button onClick={() => setBrand('nikon')} className="btn btn-soft focus-ring">니콘 가격 보기</button>
-                <button onClick={() => go('#/lens/progressive')} className="btn btn-ghost focus-ring">누진다초점 화면</button>
-              </div>
-            </div>
-          ) : view === 'card' ? (
+          {view === 'card' ? (
             <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="brand-cards">
               {rows.map((p) => {
                 const b = brandBy(p.brand)
@@ -608,13 +609,24 @@ export default function Prices({ go }: { go: (p: string) => void }) {
 
                       <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-[var(--sub-2)]">매장가</div>
-                          <button onClick={() => openEdit(p)} className="mono focus-ring mt-0.5 block whitespace-nowrap rounded-md text-[17px] font-extrabold leading-none text-[var(--brand)]" title="매장가 수정">
-                            {won(store)}
-                          </button>
-                          {!settings.consultMode && list != null && list !== store && (
-                            <div className="mono mt-0.5 whitespace-nowrap text-[10.5px] font-semibold text-[var(--sub-2)] line-through">{won(list)}</div>
+                          {(settings.discount > 0 || (list != null && list !== store)) && (
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-[10px] font-bold text-[var(--sub-2)]">정상가</span>
+                              <span
+                                className={`mono whitespace-nowrap text-[10.5px] font-semibold text-[var(--sub-2)] ${
+                                  list != null && list !== store ? 'line-through' : ''
+                                }`}
+                              >
+                                {won(list ?? store)}
+                              </span>
+                            </div>
                           )}
+                          <div className="mt-0.5 flex items-baseline gap-1">
+                            <span className="text-[10px] font-bold text-[var(--sub-2)]">{settings.discount > 0 ? '할인가' : '매장가'}</span>
+                            <button onClick={() => openEdit(p)} className="mono focus-ring block whitespace-nowrap rounded-md text-[17px] font-extrabold leading-none text-[var(--brand)]" title="가격 수정">
+                              {won(store)}
+                            </button>
+                          </div>
                         </div>
                         <button
                           onClick={() => toggleQuote(p.id)}
@@ -647,8 +659,8 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                       <th>제품</th>
                       <th className="hidden lg:table-cell" style={{ width: 108 }}>구분</th>
                       <th style={{ width: 64 }}>굴절률</th>
-                      {!settings.consultMode && <th className="hidden xl:table-cell" style={{ width: 112, textAlign: 'right' }}>권장소비자가</th>}
-                      <th style={{ width: 116, textAlign: 'right' }}>매장가</th>
+                      {settings.discount > 0 && <th className="hidden lg:table-cell" style={{ width: 112, textAlign: 'right' }}>정상가</th>}
+                      <th style={{ width: 116, textAlign: 'right' }}>{settings.discount > 0 ? '할인가' : '매장가'}</th>
                       {!settings.consultMode && <th className="hidden xl:table-cell" style={{ width: 200 }}>안경사 메모</th>}
                       <th style={{ width: 96 }} />
                     </tr>
@@ -684,7 +696,9 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                             {p.design && <span className="ml-1 text-[10.5px] text-[var(--sub-2)]">{DESIGN_LABEL[p.design]}</span>}
                           </td>
                           <td className="mono text-[12.5px] font-bold">{p.index.toFixed(2)}</td>
-                          {!settings.consultMode && <td className="mono hidden text-right text-[12px] text-[var(--sub)] xl:table-cell">{won(list)}</td>}
+                          {settings.discount > 0 && (
+                            <td className="mono hidden text-right text-[12px] text-[var(--sub)] line-through lg:table-cell">{won(list)}</td>
+                          )}
                           <td className="text-right">
                             <button
                               onClick={() => openEdit(p)}
@@ -722,20 +736,6 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             </div>
           )}
 
-          {brand === 'asahi' && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
-              <div className="min-w-0">
-                <div className="text-[13px] font-extrabold">아사히라이트 누진·오피스는 카탈로그 사진을 받으면 이 탭에 추가됩니다</div>
-                <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
-                  단초점·양면비구면·변색은 위 가격으로 바로 상담하세요. 누진은 누진다초점 화면의 아사히 탭에서 준비 중 안내를 봅니다.
-                </p>
-              </div>
-              <button onClick={() => go('#/lens/progressive')} className="btn btn-ghost btn-sm shrink-0">
-                누진다초점 아사히 탭
-              </button>
-            </div>
-          )}
-
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             <div className="card p-4">
               <div className="text-[11px] font-bold text-[var(--sub-2)]">등록 품목</div>
@@ -750,7 +750,7 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             <div className="card p-4">
               <div className="text-[11px] font-bold text-[var(--sub-2)]">가격 기준</div>
               <div className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
-                니콘 · 바리락스 · 아사히라이트의 권장소비자가·매장 단가 기준입니다. 값이 확인되지 않은 품목은 ‘문의’로 두었습니다. 토니폼은 카탈로그 사진·가격표 준비 중(업데이트 예정)입니다. 근시억제는 표시 정찰가 기준이며 자동 할인을 적용하지 않습니다.
+                2026-12-13에 받은 카탈로그 가격표(니콘 · 바리락스 · 아사히라이트 · 토니폼)만 실었습니다. 표시가는 정상가이고, 위 할인율을 정하면 할인가(매장가)를 자동 계산합니다. 근시억제(스텔리스트·프리벤시아)는 정찰가 그대로입니다.
               </div>
             </div>
           </div>
@@ -789,14 +789,14 @@ export default function Prices({ go }: { go: (p: string) => void }) {
                 ? '기본 단가표의 값이 곧 매장 판매 단가입니다.'
                 : editing.fixed
                   ? `근시억제 정찰가 ${won(editing.price)} · 자동 할인 없이 이 값을 씁니다.`
-                  : `권장소비자가 ${won(editing.price)}`}
+                  : `정상가 ${won(editing.price)}`}
             </div>
             <div className="mt-4">
               <TextInput value={draft} onChange={setDraft} inputMode="numeric" placeholder="예: 215000" />
               <div className="mt-2 text-[11.5px] text-[var(--sub-2)]">
                 {editing.net || editing.fixed
                   ? '입력한 값이 이 품목의 매장 단가로 저장됩니다.'
-                  : `기본 할인율 ${settings.discount}% 적용 시 ${won(Math.round(((editing.price ?? 0) * (1 - settings.discount / 100)) / 1000) * 1000)}입니다.`}
+                  : `할인율 ${settings.discount}% 적용 시 ${won(Math.round(((editing.price ?? 0) * (1 - settings.discount / 100)) / 1000) * 1000)}입니다.`}
               </div>
             </div>
             {!settings.consultMode && <div className="mt-3 rounded-[10px] bg-[#fafbfc] p-3 text-[11.5px] leading-relaxed text-[var(--sub)]">안경사 메모 · {editing.memo}</div>}

@@ -16,6 +16,7 @@ import {
   type VisualKey,
 } from '../data/lenses'
 import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
+import { PriceText } from '../lib/priceEdit'
 import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, ToniformPanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
 import { useStore } from '../lib/store'
 import { BasicCompare } from '../components/BasicCompare'
@@ -161,10 +162,20 @@ function EntryCard({ entry, rank }: { entry: Entry; rank?: string }) {
           <div className="flex items-end justify-between gap-2">
             <div className="min-w-0">
               <div className="text-[10px] font-bold text-[var(--sub-2)]">
-                {cell ? `${cell.label} 기준` : ''} · 매장 단가
+                {cell ? `${cell.label} 기준` : ''} · 눌러서 수정
               </div>
-              <div className="mono mt-0.5 text-[20px] font-extrabold leading-none text-[var(--brand)]">
-                {price != null ? won(price) : '상담'}
+              <div className="mt-0.5 text-[20px] font-extrabold leading-none text-[var(--brand)]">
+                {product ? (
+                  <PriceText
+                    id={product.id}
+                    base={product.price}
+                    mode={product.net || product.fixed ? 'store' : 'catalog'}
+                    label={`${brandBy(product.brand).name} · ${product.name} ${cell?.label ?? ''}`}
+                    className="mono text-[20px] font-extrabold text-[var(--brand)]"
+                  />
+                ) : (
+                  <span className="text-[var(--sub-2)]">상담</span>
+                )}
               </div>
             </div>
             <button
@@ -232,6 +243,27 @@ function chipLabel(cells: Cell[], c: Cell): string {
   if (!dup) return c.index.toFixed(2)
   const suffix = c.label.replace(c.index.toFixed(2), '').trim()
   return suffix ? `${c.index.toFixed(2)} ${suffix}` : c.index.toFixed(2)
+}
+
+/** 굴절률별 가격을 한 줄로 — 각 금액을 눌러 그 자리에서 고칩니다. */
+function LinePrices({ products, className = '' }: { products: Product[]; className?: string }) {
+  return (
+    <span className={`mono text-[11px] font-semibold leading-relaxed text-[var(--ink-2)] ${className}`}>
+      {products.map((p, i) => (
+        <span key={p.id}>
+          {i > 0 && ' · '}
+          {p.index.toFixed(2).replace(/0$/, '')}{' '}
+          <PriceText
+            id={p.id}
+            base={p.price}
+            label={`${p.name} ${p.index.toFixed(2)}`}
+            format={(n) => `${Math.round(n / 10_000)}만`}
+            className="mono text-[11px] font-semibold text-[var(--ink-2)]"
+          />
+        </span>
+      ))}
+    </span>
+  )
 }
 
 /** 카드의 '굴절률 비교' 버튼 — BasicCompare 시트를 엽니다. */
@@ -305,9 +337,9 @@ export default function LensCategory({ id, go }: { id: string; go: (p: string) =
     basic: '국산·아사히 프리미엄 단초점을 1.50부터 1.74까지. 라인업을 누르면 굴절률별 가로 비교표가 열립니다.',
     double: '앞뒤를 모두 다듬은 양면비구면. 두께·눈 크기·가장자리 왜곡을 비교샷으로 보여 주고, 라인업별 단가를 바로 봅니다.',
     function: '오피스와 피로완화 렌즈를 브랜드별로 나눠 놓았습니다. 손님의 사용 환경에 맞는 브랜드부터 골라 설명하세요.',
-    progressive: '니콘 누진 8라인을 입문 → 프리미엄 가격순으로 배열했습니다. 아사히렌즈·토니폼은 카탈로그 사진을 받으면 이 틀에 그대로 채웁니다.',
+    progressive: '니콘 8라인과 바리락스·아사히라이트·토니폼 누진을 브랜드별로 모았습니다. 가격을 누르면 그 자리에서 매장가로 고칠 수 있습니다.',
     special: '드라이브·변색·편광·근적외선·가디언. 같은 사진에서 렌즈 효과만 바꾼 비교샷으로 바로 보여 줍니다.',
-    myopia: '근시억제 렌즈의 원리 비교샷과 스텔리스트·마이오케어 가격.',
+    myopia: '근시억제 렌즈의 원리 비교샷과 스텔리스트·프리벤시아 정찰가.',
   }
 
   return (
@@ -464,7 +496,18 @@ function BasicPriceTable({ groups }: { groups: BasicGroup[] }) {
                               {suffix && suffix !== 'SP' && (
                                 <span className="mr-1 text-[9.5px] font-bold text-[var(--sub-2)]">{suffix}</span>
                               )}
-                              <span className="mono text-[12.5px] font-extrabold">{short(price ?? null)}</span>
+                              {p ? (
+                                <PriceText
+                                  id={p.id}
+                                  base={p.price}
+                                  mode="store"
+                                  label={`${p.name} ${c.label}`}
+                                  format={short}
+                                  className="mono text-[12.5px] font-extrabold"
+                                />
+                              ) : (
+                                <span className="mono text-[12.5px] font-extrabold">{short(price ?? null)}</span>
+                              )}
                             </div>
                           )
                         })
@@ -846,10 +889,7 @@ function VariluxProgressivePanel() {
     [],
   )
   const priceOf = (name: string) =>
-    lines
-      .filter((p) => p.name === name)
-      .sort((a, b) => a.index - b.index)
-      .map((p) => [p.index.toFixed(2).replace(/0$/, ''), `${(p.price ?? 0) / 10_000}만`] as [string, string])
+    lines.filter((p) => p.name === name).sort((a, b) => a.index - b.index)
 
   return (
     <div className="mt-3 grid gap-3">
@@ -865,9 +905,7 @@ function VariluxProgressivePanel() {
                 {s.lines.map((ln) => (
                   <div key={ln} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-[10px] bg-[var(--card-2)] px-2.5 py-1.5">
                     <span className="text-[11.5px] font-extrabold text-[var(--ink-2)]">{ln.replace('바리락스 ', '')}</span>
-                    <span className="mono text-[10.5px] font-semibold text-[var(--sub)]">
-                      {priceOf(ln).map(([i, v]) => `${i} ${v}`).join(' · ')}
-                    </span>
+                    <LinePrices products={priceOf(ln)} className="text-[10.5px] text-[var(--sub)]" />
                   </div>
                 ))}
               </div>
@@ -906,24 +944,26 @@ function VariluxProgressivePanel() {
 /** 아사히라이트 누진 6종 */
 function AsahiProgressivePanel() {
   const rows = [
-    ['보웰', '기존 원용 누진에 불편함을 느끼는 고객', '1.56 32 · 1.60 38 · 1.67 53 · 1.74 73만'],
-    ['루쎈 프로', '일상적인 누진 사용 고객', '1.56 42 · 1.60 48 · 1.67 63 · 1.74 83만'],
-    ['모바일 프로', '넓은 원용부와 편안한 중근용 시야를 원하는 고객', '1.56 53 · 1.60 60 · 1.67 75 · 1.74 95만'],
-    ['다스 제니스 프로', '100% 개인 맞춤으로 넓은 시야를 원하는 고객', '1.56 58 · 1.60 72 · 1.67 90 · 1.74 115만'],
-    ['다스 글란츠 프로', '시습관을 반영한 하이엔드 양면 설계', '1.56 80 · 1.60 100 · 1.67 120 · 1.74 160만'],
-    ['다스 로얄 프로', '라이프 스타일을 반영한 최상위 프리미엄', '1.56 100 · 1.60 130 · 1.67 170 · 1.74 220만'],
-  ] as [string, string, string][]
+    ['보웰', '기존 원용 누진에 불편함을 느끼는 고객'],
+    ['루쎈 프로', '일상적인 누진 사용 고객'],
+    ['모바일 프로', '넓은 원용부와 편안한 중근용 시야를 원하는 고객'],
+    ['다스 제니스 프로', '100% 개인 맞춤으로 넓은 시야를 원하는 고객'],
+    ['다스 글란츠 프로', '시습관을 반영한 하이엔드 양면 설계'],
+    ['다스 로얄 프로', '라이프 스타일을 반영한 최상위 프리미엄'],
+  ] as [string, string][]
 
   return (
     <div className="mt-3 grid gap-3">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.map(([name, who, price]) => (
+        {rows.map(([name, who]) => (
           <div key={name} className="card p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="tag tag-blue">아사히라이트</span>
               <span className="text-[13.5px] font-extrabold">{name}</span>
             </div>
-            <div className="mono mt-2 text-[11px] font-semibold leading-relaxed text-[var(--ink-2)]">{price}</div>
+            <div className="mt-2">
+              <LinePrices products={PRODUCTS.filter((p) => p.brand === 'asahi' && p.name === name).sort((a, b) => a.index - b.index)} />
+            </div>
             <p className="mt-1.5 text-[11px] leading-snug text-[var(--sub)]">추천 · {who}</p>
           </div>
         ))}
@@ -939,25 +979,27 @@ function AsahiProgressivePanel() {
 
 /** 토니폼 누진 6종 */
 function ToniformProgressivePanel() {
-  const rows: [string, string, string, string][] = [
-    ['슈퍼토니 S1', 'ST1 · 11/13/15mm', '1.56 18 · 1.60 23 · 1.67 30 · 1.74 40만', '첫 누진·입문'],
-    ['슈퍼토니 S3', 'ST3 · 9/11/13/15mm', '1.56 22 · 1.60 27 · 1.67 34 · 1.74 44만', '입문·사무'],
-    ['슈퍼토니 S5', 'ST5 · 9/11/13/15mm', '1.56 26 · 1.60 31 · 1.67 38 · 1.74 48만', '사무·독서'],
-    ['슈퍼토니 S7', 'ST7 · 9/11/13/15mm', '1.56 30 · 1.60 35 · 1.67 42 · 1.74 52만', '프리미엄'],
-    ['슈퍼토니 S9', 'ST9 · 9/11/13/15mm', '1.56 34 · 1.60 39 · 1.67 46 · 1.74 56만', '프리미엄'],
-    ['듀오슬림', 'DAS · 양면설계 · 9/11/13/15mm', '1.56 44 · 1.60 49 · 1.67 56 · 1.74 66만', '양면 설계 프리미엄'],
+  const rows: [string, string, string][] = [
+    ['슈퍼토니 S1', 'ST1 · 11/13/15mm', '첫 누진·입문'],
+    ['슈퍼토니 S3', 'ST3 · 9/11/13/15mm', '입문·사무'],
+    ['슈퍼토니 S5', 'ST5 · 9/11/13/15mm', '사무·독서'],
+    ['슈퍼토니 S7', 'ST7 · 9/11/13/15mm', '프리미엄'],
+    ['슈퍼토니 S9', 'ST9 · 9/11/13/15mm', '프리미엄'],
+    ['듀오슬림', 'DAS · 양면설계 · 9/11/13/15mm', '양면 설계 프리미엄'],
   ]
   return (
     <div className="mt-3 grid gap-3">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {rows.map(([name, mark, price, who]) => (
+        {rows.map(([name, mark, who]) => (
           <div key={name} className="card p-4">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="tag tag-blue">토니폼</span>
               <span className="text-[13.5px] font-extrabold">{name}</span>
             </div>
             <div className="mono mt-1 text-[10.5px] font-semibold text-[var(--sub-2)]">{mark}</div>
-            <div className="mono mt-2 text-[11px] font-semibold leading-relaxed text-[var(--ink-2)]">{price}</div>
+            <div className="mt-2">
+              <LinePrices products={PRODUCTS.filter((p) => p.brand === 'toniform' && p.name === name).sort((a, b) => a.index - b.index)} />
+            </div>
             <p className="mt-1.5 text-[11px] leading-snug text-[var(--sub)]">추천 · {who}</p>
           </div>
         ))}
@@ -1094,7 +1136,7 @@ function ProgressivePage() {
         <div className="min-w-0">
           <div className="text-[13px] font-extrabold">바리락스 누진도 있습니다</div>
           <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
-            바리락스 XR·컴포트 맥스·리버티 3.0·피지오. 브랜드 가격표에서 권장가와 매장가를 함께 봅니다.
+            바리락스 XR·컴포트 맥스·리버티 3.0·피지오. 브랜드 가격표에서 정상가와 할인가를 함께 봅니다.
           </p>
         </div>
         <div className="flex shrink-0 gap-2">

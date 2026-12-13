@@ -4,6 +4,7 @@ import MyopiaProjection from '../components/MyopiaProjection'
 import { Icon, Seg } from '../ui'
 import { asset } from '../lib/asset'
 import { won } from '../data/lenses'
+import { PriceText } from '../lib/priceEdit'
 
 type Mode = 'single' | 'control'
 type Pattern = 'dims' | 'halt' | 'care'
@@ -15,6 +16,8 @@ type Tab = 'eye' | 'lens' | 'product'
  */
 type MyopiaProduct = {
   id: string
+  /** 가격표 품목 id — 이 화면에서 고친 값이 가격표와 같이 저장됩니다 */
+  productId: string
   name: string
   index: string
   price: number
@@ -26,6 +29,7 @@ type MyopiaProduct = {
 const PRICE_LIST: MyopiaProduct[] = [
   {
     id: 'stellest',
+    productId: 'essilor-스텔리스트-1.59',
     name: '스텔리스트',
     index: '1.59 PC',
     price: 520_000,
@@ -41,6 +45,7 @@ const PRICE_LIST: MyopiaProduct[] = [
   },
   {
     id: 'stellest-prevencia',
+    productId: 'essilor-스텔리스트프리벤시아-1.59',
     name: '스텔리스트 프리벤시아',
     index: '1.59 Airwear',
     price: 570_000,
@@ -342,15 +347,29 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
                       <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">{p.index}</span>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="mono text-[15px] font-extrabold text-[var(--brand)]">{won(p.price)}</div>
-                      <div className="text-[9.5px] font-semibold text-[var(--sub-2)]">권장소비자가</div>
+                      <div className="text-[15px] font-extrabold text-[var(--brand)]">
+                        <PriceText
+                          id={p.productId}
+                          base={p.price}
+                          mode="store"
+                          label={`바리락스 · ${p.name} (정찰가)`}
+                          className="mono text-[15px] font-extrabold text-[var(--brand)]"
+                        />
+                      </div>
+                      <div className="text-[9.5px] font-semibold text-[var(--sub-2)]">정찰가 · 눌러서 수정</div>
                     </div>
                   </div>
                   <dl className="mt-2 grid gap-1">
                     {p.specs.map(([k, v]) => (
                       <div key={k} className="flex gap-2 text-[11px] leading-snug">
                         <dt className="w-[52px] shrink-0 font-extrabold text-[var(--sub-2)]">{k}</dt>
-                        <dd className="min-w-0 flex-1 font-semibold text-[var(--sub)]">{v}</dd>
+                        <dd className="min-w-0 flex-1 font-semibold text-[var(--sub)]">
+                          {k === 'Rx' ? (
+                            <PriceText id={p.productId} base={p.price} mode="store" label={`바리락스 · ${p.name} (정찰가)`} className="font-semibold" />
+                          ) : (
+                            v
+                          )}
+                        </dd>
                       </div>
                     ))}
                   </dl>

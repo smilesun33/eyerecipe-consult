@@ -102,7 +102,7 @@ export const BRANDS: Brand[] = [
     en: 'Nikon',
     country: '일본',
     tier: '프리미엄',
-    line: 'NL · 내추럴 · 프레지오 Z · 시맥스 Z · 트랜지션스 GEN S',
+    line: 'NL · 마이옵씨 · 씨맥스 INF/AP · 라이트 뷰핏 · 릴랙씨 · 프레지오 Z',
     points: ['동양인 얼굴·눈 위치에 맞춘 설계', '중간거리(모니터) 시야가 부드러움', '고난시·부등시에 강한 편'],
     source: 'Nikon 2026 소비자 가격표',
   },
@@ -122,7 +122,7 @@ export const BRANDS: Brand[] = [
     en: 'ASAHI-LITE',
     country: '일본',
     tier: '표준',
-    line: '아사히 프리미엄 단초점 · 양면비구면 · 변색',
+    line: '아사히 프리미엄 단초점 · 방탄·MPD · 이라이프·오피스 · 모노비전 · 누진 6종',
     points: ['아사히 UV3G 카탈로그 기준 소재·포그마킹', '1.50~1.74 전 굴절률 단초점', '국산에서 올라오는 첫 업그레이드'],
     source: '아사히라이트 UV3G 카탈로그 · 매장 단가표',
   },
@@ -132,7 +132,7 @@ export const BRANDS: Brand[] = [
     en: 'TONIFORM',
     country: '한국',
     tier: '표준',
-    line: '슈퍼토니 릴렉스핏(피로완화) · 슈퍼토니 오피스핏(오피스)',
+    line: '슈퍼토니 누진 6종(S1~S9·듀오슬림) · 싱글핏(아토릭·DAS) · 릴렉스핏 · 오피스핏',
     points: ['초보 누진·근거리 피로 완화 설계', '가입도별 명시거리 선택(1.3m/2m/4m)', '마킹 SR · SO'],
     source: '슈퍼토니 카탈로그 · 매장 가격표',
   },
@@ -168,34 +168,21 @@ const V = 'Varilux 권장소비자가격표 2025 v2'
 
 export const PRODUCTS: Product[] = [
   /* -------------------------------- NIKON -------------------------------- */
-  P('nikon', 'NL AS 비구면', 'single', 'aspheric', 1.6, 330_000, '니콘 기본 비구면.', ['프리미엄'], ['first'], N),
-  P('nikon', 'NL AS 비구면', 'single', 'aspheric', 1.67, 450_000, '고도수 비구면.', ['고도수'], ['thin'], N),
-  P('nikon', 'NL EP 양면비구면', 'single', 'double', 1.6, 340_000, '양면 설계. 주변부 왜곡 감소.', ['고도수'], ['thin'], N),
-  P('nikon', 'NL EP 양면비구면', 'single', 'double', 1.67, 500_000, '양면비구면 고도수.', ['고도수'], ['thin'], N),
-  P('nikon', '내추럴', 'single', 'aspheric', 1.6, 180_000, '가성비 니콘. 부드러운 주변부.', ['가성비'], ['first'], N),
-  P('nikon', '내추럴', 'single', 'aspheric', 1.67, 250_000, '가성비 고도수.', ['가성비', '고도수'], ['thin'], N),
-  P('nikon', '구면', 'single', 'spherical', 1.6, 210_000, '구면 기본.', ['가성비'], ['first'], N),
   /* 트랜지션스 단초점 가격표 */
-  P('nikon', '씨맥스 INF GEN S', 'function', 'freeform', 1.5, 570_000, '프리미엄 변색 단초점(RX). 8축 개인맞춤. 1.67 77만 · 1.60 67만 · 1.50 57만', ['변색', '프리미엄'], ['outdoor', 'thin'], N),
-  P('nikon', '씨맥스 INF GEN S', 'function', 'freeform', 1.6, 670_000, '프리미엄 변색 단초점(RX). 8축 개인맞춤', ['변색', '프리미엄'], ['outdoor', 'thin'], N),
-  P('nikon', '씨맥스 INF GEN S', 'function', 'freeform', 1.67, 770_000, '프리미엄 변색 단초점(RX). 8축 개인맞춤', ['변색', '프리미엄'], ['outdoor', 'thin'], N),
-  P('nikon', '라이트 뷰핏 GEN S', 'function', 'freeform', 1.5, 420_000, '프리미엄 변색 단초점(RX). 엑스트라액티브 45만* · 엑스트라액티브 편광 50만*', ['변색', '프리미엄'], ['outdoor'], N),
-  P('nikon', '라이트 뷰핏 GEN S', 'function', 'freeform', 1.6, 520_000, '프리미엄 변색 단초점(RX). 엑스트라액티브 55만* · 편광 60만*', ['변색', '프리미엄'], ['outdoor'], N),
-  P('nikon', '라이트 뷰핏 GEN S', 'function', 'freeform', 1.67, 620_000, '프리미엄 변색 단초점(RX). 엑스트라액티브 65만* · 편광 70만*', ['변색', '프리미엄'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (ECC)', 'function', 'spherical', 1.5, 300_000, '변색 단초점(RX) ECC·구면. 그레이/브라운.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (ECC)', 'function', 'spherical', 1.6, 400_000, '변색 단초점(RX) ECC·구면. 그레이/브라운.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (SEE+UV)', 'function', 'spherical', 1.5, 330_000, '변색 단초점(RX) SEE+UV·구면.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (SEE+UV)', 'function', 'spherical', 1.6, 430_000, '변색 단초점(RX) SEE+UV·구면.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (SEE+UV)', 'function', 'aspheric', 1.67, 750_000, '변색 단초점(RX) SEE+UV·비구면. 태국 주문 8~9일*.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 단초점 (SEE+UV)', 'function', 'aspheric', 1.74, 950_000, '변색 단초점(RX) SEE+UV·비구면. 태국 주문 8~9일*.', ['변색'], ['outdoor'], N),
-  P('nikon', '엑스트라액티브 단초점', 'function', 'spherical', 1.5, 330_000, 'Crizal Rock·구면. 스타일미러 1.60 46만*. 태국 주문*.', ['변색'], ['outdoor'], N),
-  P('nikon', '엑스트라액티브 단초점', 'function', 'spherical', 1.6, 430_000, 'Crizal Rock·구면. 스타일미러 46만*. 태국 주문*.', ['변색'], ['outdoor'], N),
-  P('nikon', '엑스트라액티브 편광 단초점', 'function', 'spherical', 1.5, 380_000, 'Crizal Rock·구면. 태국 주문*.', ['변색'], ['outdoor'], N),
-  P('nikon', '엑스트라액티브 편광 단초점', 'function', 'spherical', 1.6, 480_000, 'Crizal Rock·구면. 태국 주문*.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 여벌', 'function', 'aspheric', 1.56, 250_000, '여벌 GEN S ECC·비구면. 그레이.', ['변색'], ['outdoor'], N),
-  P('nikon', 'GEN S 여벌', 'function', 'aspheric', 1.6, 350_000, '여벌 GEN S ECC·비구면. 그레이/브라운.', ['변색'], ['outdoor'], N),
-  P('nikon', '트랜지션스 클래식 여벌', 'function', 'aspheric', 1.56, 150_000, '여벌 트랜지션스 클래식 ECCUV·비구면. 그레이/브라운.', ['변색'], ['outdoor'], N),
-  P('nikon', '트랜지션스 클래식 여벌', 'function', 'aspheric', 1.6, 220_000, '여벌 트랜지션스 클래식 ECCUV·비구면. 그레이/브라운.', ['변색'], ['outdoor'], N),
+  /* 니콘 NL 양면·비구면·구면 — 2026-12 카탈로그(IMG_8666) */
+  P('nikon', 'NL 양면비구면 RX', 'single', 'double', 1.6, 340_000, 'SEE+UV RX · 양면비구면. SEEBLUE 1.67 47만·1.74 72만 · 프리즘 +10만 · 착색(1.74 불가) +3만 · *태국 주문 8~9일. 마킹 ㄷ3/ㄷF.', ['프리미엄', '고도수'], ['thin'], N),
+  P('nikon', 'NL 양면비구면 RX', 'single', 'double', 1.67, 450_000, 'SEE+UV RX · 양면비구면. SEEBLUE 47만 · 프리즘 +10만 · 착색 +3만 · *태국 주문 8~9일.', ['프리미엄', '고도수'], ['thin'], N),
+  P('nikon', 'NL 양면비구면 RX', 'single', 'double', 1.74, 700_000, 'SEE+UV RX · 양면비구면 1.74. SEEBLUE 72만 · 프리즘 +10만 · 착색 불가 · *태국 주문 8~9일.', ['프리미엄', '고도수'], ['thin'], N),
+  P('nikon', 'NL 비구면 여벌', 'single', 'aspheric', 1.56, 80_000, 'ECC 여벌 · BLUV ECC UV 10만 · RX는 SEE+UV 18만/ECC 15만 · 착색 RX +3만 · 미러 SEE+UV +2만 · *태국 주문 8~9일.', ['가성비'], ['first'], N),
+  P('nikon', 'NL 비구면 여벌', 'single', 'aspheric', 1.6, 130_000, 'ECC 여벌 · BLUV ECC UV 16.5만 · RX는 SEE+UV 24만/ECC 21만 · 착색 RX +3만 · 미러 SEE+UV +2만 · *태국 주문 8~9일.', ['가성비'], ['first'], N),
+  P('nikon', 'NL 비구면 여벌', 'single', 'aspheric', 1.67, 250_000, 'BLUV ECC UV 여벌 · RX는 SEE+UV 33만 · 착색 RX +3만 · 1.67 미러 불가 · *태국 주문 8~9일.', ['가성비', '고도수'], ['thin'], N),
+  P('nikon', 'NL 비구면 RX', 'single', 'aspheric', 1.56, 180_000, 'SEE+UV RX · ECC RX 15만 · SEEBLUE 선택 가능 · 착색 +3만 · 미러 SEE+UV +2만 · *태국 주문 8~9일.', ['입문'], ['first'], N),
+  P('nikon', 'NL 비구면 RX', 'single', 'aspheric', 1.6, 240_000, 'SEE+UV RX · ECC RX 21만 · SEEBLUE 선택 가능 · 착색 +3만 · 미러 SEE+UV +2만 · *태국 주문 8~9일.', ['입문'], ['first'], N),
+  P('nikon', 'NL 비구면 RX', 'single', 'aspheric', 1.67, 330_000, 'SEE+UV RX 1.67 · 착색 +3만 · 미러 불가 · *태국 주문 8~9일.', ['고도수'], ['thin'], N),
+  P('nikon', 'NL 구면 RX', 'single', 'spherical', 1.56, 170_000, 'SEE+UV·SEEBLUE RX · ECC RX 14만 · 착색 +3만 · 미러 +2만 · *태국 주문 8~9일. 시야 변화가 크지 않은 독서·모니터 작업에.', ['가성비'], ['first'], N),
+  P('nikon', 'NL 구면 RX', 'single', 'spherical', 1.6, 210_000, 'SEE+UV·SEEBLUE RX · ECC RX 18만 · 착색 +3만 · 미러 +2만 · *태국 주문 8~9일.', ['가성비'], ['first'], N),
+  /* 니콘 솔테스 와이드 네오 여벌 — 카탈로그(IMG_8643) 여벌 ECC 1.50 12만 */
+  P('nikon', '솔테스 와이드 네오 여벌', 'office', 'freeform', 1.5, 120_000, '여벌 ECC 1.50 12만원 · 납기 3~4일 · 근용도수 +1.00~+3.00, 타입1·2.', ['사무'], ['monitor'], N),
   /* 니콘 라이트 뷰핏 — 개인맞춤 단초점 */
   P('nikon', '라이트 뷰핏', 'single', 'freeform', 1.5, 250_000, '베이스 커브 B2~B8 지정 + 안면각·경사각·정점간 거리 개인맞춤. 미러(착색포함) 1.67 50만·1.60 40만·1.50 30만 · 변색 GEN S +17만(기본+스타일*) · 엑스트라액티브 +20만*(변색편광 +5만) · 편광 Xperio +12만(1.60·1.50) · 착색 +3만 · 프리즘 +10만', ['프리미엄'], ['thin', 'first'], N),
   P('nikon', '라이트 뷰핏', 'single', 'freeform', 1.6, 350_000, '개인맞춤 단초점. 큰 프레임·선글라스 도수용(MBK·BTBR·SGN·SGY). 미러 40만 · 변색 +17만 · 엑스트라액티브 +20만 · 편광 +12만', ['프리미엄'], ['thin', 'first'], N),
@@ -259,7 +246,8 @@ export const PRODUCTS: Product[] = [
   P('asahi', '이라이프 프로', 'function', 'freeform', 1.74, 670_000, '개인맞춤 피로 감소 1.74. MPD청광 71만 · 스핀변색 145만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
 
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.5, 250_000, 'RX 개인맞춤 1.50. 원·근거리 모두 선명한 시야를 넓히는 DualOptim™ 설계로 눈의 피로도를 낮춘 전 연령 기능성 단초점. Sapphire HR +5만 · BlueUV Capture +5만 · 변색 GEN S +17만 · 아이코드 +10만 · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
-  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.56, 140_000, '여벌 1.56 (14만). Crizal Rock 기준·코팅 옵션 없음. E∧ 마킹 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  P('essilor', '아이젠 스타트 여벌', 'single', 'freeform', 1.56, 140_000, '여벌 1.56 (14만). Crizal Rock 기준·코팅 옵션 없음. E∧ 마킹 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  P('essilor', '아이젠 스타트 여벌', 'single', 'freeform', 1.6, 190_000, '여벌 1.60 (19만). Crizal Rock 기준·코팅 옵션 없음. E6 마킹 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.6, 300_000, 'RX 개인맞춤 1.60(여벌 19만). DualOptim™ — 멀리 볼 때와 스마트폰 볼 때의 시선 각도·거리를 함께 계산해 주변부 울렁임과 왜곡을 최소화. Sapphire +5만 · BlueUV +5만 · 변색 GEN S +17만 · XTRACTIVE +20만* · 아이코드 +10만 · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.67, 400_000, 'RX 개인맞춤 1.67. Sapphire·BlueUV +5만 · 변색 +17만 · 아이코드 +10만', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.74, 600_000, 'RX 개인맞춤 1.74. 수입 6~7일*. 변색 1.74 그레이/브라운', ['사무', '청광'], ['monitor'], V),
@@ -360,12 +348,6 @@ const TONIFORM_LINES: { name: string; kind: Kind; design: Design; prices: Record
   },
 ]
 
-TONIFORM_LINES.forEach((l) => {
-  Object.entries(l.prices).forEach(([idx, price]) => {
-    PRODUCTS.push(P('toniform', l.name, l.kind, l.design, Number(idx), price, l.memo, l.tags, l.fit, '슈퍼토니 카탈로그 · 매장 가격표'))
-  })
-})
-
 /* ---------------- 토니폼 슈퍼토니 누진 6종 · 싱글핏 (2026-12 카탈로그) ---------------- */
 const TONIFORM_PROG: { name: string; design: Design; marking: string; powers: string; prices: Record<number, number>; extra: string; tags: Tag[]; fit: Fit[] }[] = [
   { name: '슈퍼토니 S1', design: 'freeform', marking: 'ST1', powers: '11/13/15mm', prices: { 1.56: 180_000, 1.6: 230_000, 1.67: 300_000, 1.74: 400_000 }, extra: '청광 21/26/33/43만 · 변색 30만 · 스핀변색 38/48/58만 · 편광 20/45만', tags: ['입문'], fit: ['first', 'near'] },
@@ -407,6 +389,12 @@ TONIFORM_LINES.push(
     fit: ['thin'],
   },
 )
+
+TONIFORM_LINES.forEach((l) => {
+  Object.entries(l.prices).forEach(([idx, price]) => {
+    PRODUCTS.push(P('toniform', l.name, l.kind, l.design, Number(idx), price, l.memo, l.tags, l.fit, '슈퍼토니 카탈로그 · 매장 가격표'))
+  })
+})
 
 /* ---------------- 아사히라이트 누진 6종 · 개인맞춤 단초점 2종 (2026-12 카탈로그) ---------------- */
 const ASAHI_LINES: {
@@ -1168,6 +1156,7 @@ const CATALOG: Record<string, BasicCatalog> = {
   'seemax-inf': {
     features: ['8축 개인맞춤 설계', '시각 민감도·착용 위치 반영', '베이스 커브 B2~B8 지정'],
     cols: [
+      { key: '1.50', index: 1.5, label: '1.50', design: '프리폼', material: 'ADC' },
       { key: '1.60', index: 1.6, label: '1.60', design: '프리폼', material: 'MR-8' },
       { key: '1.67', index: 1.67, label: '1.67', design: '프리폼', material: 'MR-7' },
       { key: '1.74', index: 1.74, label: '1.74', design: '프리폼', material: 'MR-174' },
@@ -1336,13 +1325,28 @@ export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
 export const ALL_PRODUCTS: Product[] = [...BASIC_PRODUCTS, ...PRODUCTS]
 
 /**
- * 브랜드 가격표에 보이는 품목 — 니콘 · 바리락스 · 아사히라이트 순서.
- * 아사히라이트는 기본 단가표의 아사히 라인을 같은 품목(같은 id·같은 매장 단가)으로 그대로 보여 줍니다.
- * 토니폼은 카탈로그 사진·가격표를 받은 뒤 이 목록에 품목을 채우면 됩니다.
+ * 브랜드 가격표에 보이는 품목 — 2026-12-13에 받은 카탈로그 가격표 기준만.
+ * 기본 단가표에서 그대로 가져오는 니콘·아사히라이트 라인은 아래 목록의 구성만 씁니다.
+ * (기본 단가표 자체는 그대로 두고, 브랜드 가격표에 보일 것만 골라내는 목록입니다.)
  */
+export const BRAND_NIKON_GROUPS = [
+  'myopsi',
+  'seemax-inf',
+  'seemax-ap',
+  'relaxsee-plus',
+  'relaxsee-neo',
+  'bluv-plus',
+  'home-office-pro',
+  'soltes-pro',
+  'soltes-neo',
+]
+/** 아사히 프리미엄 단초점 — 카탈로그(UV3G) 표기 열만. 1.50은 카탈로그에 없어 뺍니다. */
+export const BRAND_ASAHI_COLS = ['1.56', '1.60', '1.60asp', '1.67', '1.74']
+
 export const BRAND_LIST_PRODUCTS: Product[] = [
   ...PRODUCTS,
-  ...BASIC_PRODUCTS.filter((p) => p.brand === 'asahi' || p.brand === 'nikon'),
+  ...BASIC_PRODUCTS.filter((p) => p.group != null && BRAND_NIKON_GROUPS.includes(p.group)),
+  ...BASIC_PRODUCTS.filter((p) => p.group === 'asahi' && p.col != null && BRAND_ASAHI_COLS.includes(p.col)),
 ]
 
 export function basicProduct(groupKey: string, index: number): Product | undefined {
