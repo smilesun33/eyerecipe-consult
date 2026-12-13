@@ -16,6 +16,7 @@ import {
   type VisualKey,
 } from '../data/lenses'
 import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
+import { NikonOfficePanel, VariluxOfficePanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
 import { useStore } from '../lib/store'
 import { BasicCompare } from '../components/BasicCompare'
 import { Icon } from '../ui'
@@ -536,16 +537,13 @@ function BrandSection({ block }: { block: BrandBlock }) {
   )
 }
 
-const OFFICE_BLOCKS: BrandBlock[] = [
-  { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] },
-  { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' },
-  { name: '매장 기본', en: 'BASIC', groups: ['office'] },
-]
+const NIKON_OFFICE_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] }
+const VARILUX_OFFICE_BLOCK: BrandBlock = { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' }
+const BASIC_OFFICE_BLOCK: BrandBlock = { name: '매장 기본', en: 'BASIC', groups: ['office'] }
 
-const RELAX_BLOCKS: BrandBlock[] = [
-  { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] },
-  { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') },
-]
+const NIKON_RELAX_BLOCK: BrandBlock = { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] }
+const VARILUX_RELAX_BLOCK: BrandBlock = { name: '바리락스', en: 'VARILUX', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') }
+const ASAHI_RELAX_BLOCK: BrandBlock = { name: '아사히라이트', en: 'ASAHI-LITE', groups: [], pick: (p) => p.brand === 'asahi' && p.name.includes('이라이프') }
 
 /** 니콘 피로완화 카탈로그 — 눈의 피로 원인 · 클리어존/릴랙스존 · BLUV PLUS · 추천 고객과 옵션 */
 function NikonReliefPanel() {
@@ -685,9 +683,11 @@ function FunctionPage() {
         title="오피스 렌즈"
         sub="실내 전용. 모니터·서류·회의실 거리에 맞춰 설계가 나뉩니다. 운전·원거리에는 쓰지 않는다고 꼭 안내하세요."
       />
-      {OFFICE_BLOCKS.map((b) => (
-        <BrandSection key={`office-${b.name}`} block={b} />
-      ))}
+      <NikonOfficePanel />
+      <BrandSection block={NIKON_OFFICE_BLOCK} />
+      <VariluxOfficePanel />
+      <BrandSection block={VARILUX_OFFICE_BLOCK} />
+      <BrandSection block={BASIC_OFFICE_BLOCK} />
 
       <SectionHead
         tag="피로완화"
@@ -695,9 +695,11 @@ function FunctionPage() {
         sub="가까운 거리를 오래 볼 때 조절 부담을 덜어 주는 설계. 40대 전후·스마트폰 사용이 많은 손님에게."
       />
       <NikonReliefPanel />
-      {RELAX_BLOCKS.map((b) => (
-        <BrandSection key={`relax-${b.name}`} block={b} />
-      ))}
+      <BrandSection block={NIKON_RELAX_BLOCK} />
+      <VariluxEyezenPanel />
+      <BrandSection block={VARILUX_RELAX_BLOCK} />
+      <AsahiReliefPanel />
+      <BrandSection block={ASAHI_RELAX_BLOCK} />
     </>
   )
 }

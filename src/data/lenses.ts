@@ -234,15 +234,26 @@ export const PRODUCTS: Product[] = [
   P('nikon', '프레지오 엔트리', 'progressive', 'freeform', 1.67, 380_000, '소프트 디자인 첫 누진. SEE+UV 38만 · PURE BLUE·미러 43만 · 편광 Xperio 불가', ['입문'], ['first', 'near'], N),
 
   /* -------------------------------- ESSILOR -------------------------------- */
-  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.56, 140_000, '전 연령 기능성 단초점. 여벌(Sapphire HR/BlueUV) 1.56. 듀얼옵팀으로 원거리·스마트폰 시선 각도와 거리를 함께 계산해 주변부 울렁임·왜곡을 줄임', ['사무', '청광'], ['monitor'], V),
-  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.6, 300_000, 'RX 개인맞춤 Crizal Rock 1.60. 여벌은 Sapphire HR/BlueUV 19만. Sapphire +5만 · BlueUV +5만 · 변색 +17만 · 아이코드 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  /* ------------------------ 아사히라이트 — 프리미엄 피로 감소(이라이프) ------------------------ */
+  P('asahi', '다스 이라이프 프로', 'function', 'freeform', 1.56, 480_000, '눈·목의 피로를 호소하는 초기 중년안 고객의 불편함을 덜어 주는 최고급형 양면 개인맞춤 렌즈. 누진대 9·11·13·15mm · ADD +0.50~+1.50. MPD청광 53만 · 변색 82만 · 스핀변색 102만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만. 적용기술: 프리폼·완벽균형·데이터 최적화·웨이브 프론트·망막초점·개인맞춤·PD 최적화·발란스애드·고위수차', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '다스 이라이프 프로', 'function', 'freeform', 1.6, 600_000, '최고급형 양면 개인맞춤 피로 감소. MPD청광 65만 · 스핀변색 124만 · 누진대 9~15mm · ADD +0.50~+1.50', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '다스 이라이프 프로', 'function', 'freeform', 1.67, 760_000, '최고급형 양면 개인맞춤 피로 감소. MPD청광 81만 · 스핀변색 148만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '다스 이라이프 프로', 'function', 'freeform', 1.74, 1_000_000, '최고급형 양면 개인맞춤 1.74. MPD청광 105만 · 스핀변색 175만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '이라이프 프로', 'function', 'freeform', 1.56, 320_000, '눈의 피로 감소와 초기 중년안 고객의 불편함을 덜어 주는 개인맞춤 피로 감소 렌즈. 누진대 9·11·13·15mm · ADD +0.50~+1.50. MPD청광 36만 · 변색 48만 · 스핀변색 58만 · 편광 58만 · 청광차단 블루코팅 +3만 · 착색 +3만 · 미러 +5만. 적용기술: 프리폼·완벽균형·데이터 최적화·웨이브 프론트·망막초점·개인맞춤·PD 최적화', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '이라이프 프로', 'function', 'freeform', 1.6, 380_000, '개인맞춤 피로 감소. MPD청광 42만 · 스핀변색 81만 · 편광 81만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '이라이프 프로', 'function', 'freeform', 1.67, 520_000, '개인맞춤 피로 감소. MPD청광 56만 · 스핀변색 104만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+  P('asahi', '이라이프 프로', 'function', 'freeform', 1.74, 670_000, '개인맞춤 피로 감소 1.74. MPD청광 71만 · 스핀변색 145만 · 누진대 9~15mm', ['사무', '독서'], ['monitor', 'near'], '아사히라이트 프리미엄 피로 감소 렌즈 카탈로그'),
+
+  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.5, 250_000, 'RX 개인맞춤 1.50. 원·근거리 모두 선명한 시야를 넓히는 DualOptim™ 설계로 눈의 피로도를 낮춘 전 연령 기능성 단초점. Sapphire HR +5만 · BlueUV Capture +5만 · 변색 GEN S +17만 · 아이코드 +10만 · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.56, 140_000, '여벌 1.56 (14만). Crizal Rock 기준·코팅 옵션 없음. E∧ 마킹 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  P('essilor', '아이젠 스타트', 'single', 'freeform', 1.6, 300_000, 'RX 개인맞춤 1.60(여벌 19만). DualOptim™ — 멀리 볼 때와 스마트폰 볼 때의 시선 각도·거리를 함께 계산해 주변부 울렁임과 왜곡을 최소화. Sapphire +5만 · BlueUV +5만 · 변색 GEN S +17만 · XTRACTIVE +20만* · 아이코드 +10만 · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.67, 400_000, 'RX 개인맞춤 1.67. Sapphire·BlueUV +5만 · 변색 +17만 · 아이코드 +10만', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 스타트', 'single', 'freeform', 1.74, 600_000, 'RX 개인맞춤 1.74. 수입 6~7일*. 변색 1.74 그레이/브라운', ['사무', '청광'], ['monitor'], V),
   /* 에실로 아이젠 — 어린이·성인 기능성 단초점 */
-  P('essilor', '아이젠 K', 'single', 'aspheric', 1.5, 250_000, '6~12세 어린이 기능성 단초점. 어린이 얼굴·시선 방향·주시 거리·하방시 각도 반영. Crizal Rock · Sapphire HR +5만(1.59 +5만*) · BlueUV +5만(1.59·1.50 +5만*) · 변색 +17만 · 착색 RX +3만 · 프리즘 +10만 · 수입 6~7일*', ['어린이', '사무'], ['child', 'monitor'], V),
-  P('essilor', '아이젠 K', 'single', 'aspheric', 1.59, 280_000, 'Airwear(PC) 1.59. 충격에 최대 40배 강하고 16% 가볍고 21% 얇음. 수입 6~7일*. 착색 RX +3만', ['어린이', '사무'], ['child', 'monitor'], V),
-  P('essilor', '아이젠 K', 'single', 'aspheric', 1.6, 300_000, '6~12세 어린이. 근거리 내사위·조절 래그가 크면 아이젠 부스트 권장. Sapphire·BlueUV +5만 · 변색 +17만', ['어린이', '사무'], ['child', 'monitor'], V),
-  P('essilor', '아이젠 부스트', 'single', 'freeform', 1.5, 300_000, '18~45세 피로완화. 도수변화량 0.40/0.60/0.85/1.10D 4단계, Eyezen Focus. Crizal Rock · Sapphire HR +5만(1.74 +5만*) · BlueUV +5만(1.74·1.50 +5만*) · 변색 +17만 · 엑스트라액티브 +20만* · 아이코드 +10만 · 착색 RX +3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
+  P('essilor', '아이젠 K', 'single', 'aspheric', 1.5, 250_000, '6~12세 아이전 K. 성인과 다른 얼굴 크기·안면 구조, 작은 키에서 오는 잦은 눈 움직임, 짧은 주시 거리와 큰 하방시 각도를 설계에 반영한 개인맞춤 단초점. Crizal Rock · Sapphire HR +5만 · BlueUV Capture +5만 · 변색 GEN S +17만(기본컬러) · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['어린이', '사무'], ['child', 'monitor'], V),
+  P('essilor', '아이젠 K', 'single', 'aspheric', 1.59, 280_000, '1.59 Airwear®(PC) 28만. 충격에 최대 40배 강하고 최대 16% 가볍고 최대 21% 얇은 폴리카보네이트. K P/F 마킹 · 아이코드 불가 · 착색 RX+3만 · 수입 6~7일*', ['어린이', '사무'], ['child', 'monitor'], V),
+  P('essilor', '아이젠 K', 'single', 'aspheric', 1.6, 300_000, '6~12세. 근거리 내사위가 있거나 조절 래그가 큰 어린이는 아이젠 부스트를 권장. Sapphire·BlueUV +5만 · 변색 GEN S +17만', ['어린이', '사무'], ['child', 'monitor'], V),
+  P('essilor', '아이젠 부스트', 'single', 'freeform', 1.5, 300_000, '추천 연령 18~45세. Eyezen Focus — 렌즈 하단부에 미세 도수를 더해 조절 부담을 낮추는 기술. 도수변화량 0.40(청년층)/0.60(중년 전 단계)/0.85·1.10(초기 중년안) 4타입. Crizal Rock · Sapphire HR +5만 · BlueUV Capture +5만 · 변색 GEN S +17만 · XTRACTIVE +20만*(1.60·1.50) · 아이코드 +10만 · 착색 RX+3만 · 프리즘 +10만 · 수입 6~7일*', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 부스트', 'single', 'freeform', 1.6, 350_000, '18~45세 피로완화 4단계. Sapphire·BlueUV +5만 · 변색 +17만 · 아이코드 +10만', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 부스트', 'single', 'freeform', 1.67, 450_000, '18~45세 피로완화 4단계. Sapphire·BlueUV +5만 · 변색 +17만 · 아이코드 +10만', ['사무', '청광'], ['monitor'], V),
   P('essilor', '아이젠 부스트', 'single', 'freeform', 1.74, 650_000, '18~45세 피로완화 1.74. 수입 6~7일*. 착색 RX +3만', ['사무', '청광'], ['monitor'], V),
@@ -298,11 +309,11 @@ export const PRODUCTS: Product[] = [
   P('essilor', '컴포트 맥스', 'progressive', 'freeform', 1.5, 380_000, '누진대 11/14mm. 울렁임 적고 목·어깨 편한 누진. Crizal Rock. Sapphire·BlueUV +5만(1.50 +5만*) · 변색 +20만 · 엑스트라액티브 +20만* · 프리즘 +10만 · 착색 +3만', ['프리미엄'], ['near'], V),
   P('essilor', '컴포트 맥스', 'progressive', 'freeform', 1.6, 480_000, '누진대 11/14mm. Crizal Rock. Sapphire·BlueUV +5만 · 변색 +20만', ['프리미엄'], ['near'], V),
   P('essilor', '컴포트 맥스', 'progressive', 'freeform', 1.67, 580_000, '누진대 11/14mm. Crizal Rock. Sapphire·BlueUV +5만 · 변색 +20만', ['프리미엄'], ['near'], V),
-  P('essilor', '바리락스 이머시아', 'office', 'freeform', 1.5, 280_000, '실내 전용. 누진대 9mm, Mid ~1.5m / Room ~3m. AI 디지털 트윈·W.A.V.E 2.0. Crizal Rock 기준 · Sapphire +5만 · BlueUV +5만(1.74·1.50 +5만*) · 아이코드 +10만 · 프리즘 +10만 · 착색 +3만 · *수입 8~9일', ['사무'], ['monitor'], V),
+  P('essilor', '바리락스 이머시아', 'office', 'freeform', 1.5, 280_000, '실내 전용 기능성 누진. 누진대 9mm · Mid(~1.5m)/Room(~3m) 타입. AI 디지털 트윈(실생활 시뮬레이션)·W.A.V.E 2.0(동공 크기 반영)으로 대화·작업·스마트폰 거리 3가지를 기준 설계. 일반 누진 대비 최대 76% 넓은 근거리 시야. Sapphire HR +5만 · BlueUV Capture +5만 · 프리즘 +10만 · 착색 +3만 · 수입 8~9일*', ['사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아', 'office', 'freeform', 1.6, 330_000, '실내 전용 누진대 9mm, Mid/Room 타입. Sapphire·BlueUV +5만 · 프리즘 +10만', ['사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아', 'office', 'freeform', 1.67, 380_000, '실내 전용 누진대 9mm. Sapphire·BlueUV +5만 · 프리즘 +10만', ['사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아', 'office', 'freeform', 1.74, 580_000, '실내 전용 누진대 9mm. 1.74는 수입 주문 8~9일(*). Sapphire +5만*', ['사무'], ['monitor'], V),
-  P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.5, 430_000, '개인맞춤 실내 전용. 누진대 7~11mm 자동 지정, Mid/Room. Sapphire +5만 · BlueUV +5만(1.74·1.50 +5만*) · 아이코드 +10만 · 프리즘 +10만 · 착색 +3만', ['프리미엄', '사무'], ['monitor'], V),
+  P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.5, 430_000, '개인맞춤 실내 전용. 누진대 7~11mm 자동 지정 · Mid(~1.5m)/Room(~3m). Sapphire HR +5만 · BlueUV Capture +5만 · 아이코드 Fit +10만 · 프리즘 +10만 · 착색 +3만 · 수입 8~9일*', ['프리미엄', '사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.6, 480_000, '개인맞춤 실내 전용. 누진대 7~11mm. Sapphire·BlueUV +5만 · 아이코드 +10만', ['프리미엄', '사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.67, 530_000, '개인맞춤 실내 전용. 누진대 7~11mm. Sapphire·BlueUV +5만 · 아이코드 +10만', ['프리미엄', '사무'], ['monitor'], V),
   P('essilor', '바리락스 이머시아 Fit', 'office', 'freeform', 1.74, 730_000, '개인맞춤 실내 전용 1.74. 수입 주문 8~9일(*). 아이코드 +10만', ['프리미엄', '사무'], ['monitor'], V),
@@ -1103,12 +1114,15 @@ export function basicColumns(g: BasicGroup): BasicCol[] {
 /** 기본 단가표 중 아사히라이트 라인 — 브랜드 가격표의 '아사히라이트' 탭에도 같은 품목으로 보입니다. */
 export const ASAHI_GROUP_KEYS = ['asahi', 'asahi-dbl', 'photo-asahi']
 
+/** 기본 단가표 중 니콘 라인(마이옵시·씨맥스 INF·릴랙씨·BLUV·E-Life) — 니콘 브랜드 탭에도 함께 보입니다. */
+export const NIKON_GROUP_KEYS = ['myopsi', 'seemax-inf', 'relaxsee-plus', 'relaxsee-neo', 'bluv-plus', 'home-office-pro', 'soltes-pro', 'soltes-neo']
+
 export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
   basicColumns(g)
     .filter((c) => c.price != null)
     .map((c) => ({
       id: `basic-${g.key}-${c.key}`,
-      brand: (ASAHI_GROUP_KEYS.includes(g.key) ? 'asahi' : 'basic') as BrandKey,
+      brand: (ASAHI_GROUP_KEYS.includes(g.key) ? 'asahi' : NIKON_GROUP_KEYS.includes(g.key) ? 'nikon' : 'basic') as BrandKey,
       // 같은 굴절률에 설계가 둘 이상이면(1.60 SP·ASP) 견적에서도 구분되게 이름에 붙입니다.
       name: c.key === c.index.toFixed(2) ? g.name : `${g.name} ${c.label}`,
       kind: g.kind,
@@ -1135,7 +1149,7 @@ export const ALL_PRODUCTS: Product[] = [...BASIC_PRODUCTS, ...PRODUCTS]
  */
 export const BRAND_LIST_PRODUCTS: Product[] = [
   ...PRODUCTS,
-  ...BASIC_PRODUCTS.filter((p) => p.brand === 'asahi'),
+  ...BASIC_PRODUCTS.filter((p) => p.brand === 'asahi' || p.brand === 'nikon'),
 ]
 
 export function basicProduct(groupKey: string, index: number): Product | undefined {
