@@ -34,11 +34,14 @@ export function hashPath(hash: string): string {
   return h || '#/'
 }
 
-/** 지금 화면이 몇 번째 메인 탭인지. 가이드 상세(#/guide/*)는 '렌즈 가이드' 탭으로 봅니다. */
+/** 지금 화면이 몇 번째 메인 탭인지. 가이드 상세(#/guide/*)·렌즈 카테고리(#/lens/*)는 '홈'/'렌즈 가이드' 탭으로 봅니다. */
 export function tabIndexAt(tabs: string[], hash: string): number {
   const path = hashPath(hash)
   if (path === '#/guide' || path.startsWith('#/guide/')) {
     return tabs.indexOf('#/guides')
+  }
+  if (path === '#/lens' || path.startsWith('#/lens/')) {
+    return tabs.indexOf('#/')
   }
   let idx = -1
   let best = -1

@@ -110,6 +110,17 @@ export const GUIDES: Guide[] = [
     chips: ['H.A.L.T.', 'C.A.R.E.', '2년 71% 억제'],
     priceQuery: { kind: 'myopia' },
   },
+  {
+    id: 'guardian',
+    no: '10',
+    brand: '가디언 · 야간운전 전용',
+    title: '가디언렌즈',
+    lead: '마주 오는 LED 전조등의 번짐을 잠재우고, 젖은 노면의 차선을 더 멀리 읽습니다. 야간운전에 맞춘 전용 설계입니다.',
+    scene: '비 오는 밤, 왕복 4차로',
+    image: 'images/drive-night.jpg',
+    chips: ['야간 전용', '글레어 억제', '차선 인지'],
+    priceQuery: { kind: 'single' },
+  },
 ]
 
 export function guideIndex(id: string): number {

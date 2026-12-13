@@ -1,0 +1,754 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import {
+  BASIC_GROUPS,
+  DESIGN_LABEL,
+  KIND_LABEL,
+  PRODUCTS,
+  brandBy,
+  basicColumnProduct,
+  basicColumns,
+  visualOf,
+  won,
+  type BasicGroup,
+  type BrandKey,
+  type Kind,
+  type Product,
+  type VisualKey,
+} from '../data/lenses'
+import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
+import { useStore } from '../lib/store'
+import { BasicCompare } from '../components/BasicCompare'
+import { Icon } from '../ui'
+import { asset } from '../lib/asset'
+
+/* --------------------------------- 공통 타입 --------------------------------- */
+
+/** 카드 하나가 보여 주는 렌즈 한 라인 (굴절률 여러 개를 한 카드로) */
+type Cell = { index: number; label: string; product?: Product }
+
+type Entry = {
+  key: string
+  brand: string
+  name: string
+  kind: Kind
+  design: string
+  desc: string
+  memo?: string
+  tags: string[]
+  visual: VisualKey
+  cells: Cell[]
+  /** 매장 기본 단가표 라인업이면 그 key — 굴절률 비교표를 엽니다 */
+  groupKey?: string
+  /** 브랜드 가격표 품목이면 브랜드 key */
+  brandKey?: BrandKey
+}
+
+const groupOf = (key: string) => BASIC_GROUPS.find((g) => g.key === key)
+
+/** 금액을 카드 칩에 짧게 — 380,000 → 38만 */
+function short(n: number | null): string {
+  if (n == null) return '—'
+  if (n >= 10_000) {
+    const man = n / 10_000
+    return `${man >= 10 ? Math.round(man) : Math.round(man * 10) / 10}만`
+  }
+  return `${Math.round(n / 1000)}천`
+}
+
+function basicEntry(g: BasicGroup): Entry {
+  const cols = basicColumns(g)
+  return {
+    key: g.key,
+    brand: g.brandLabel ?? '매장',
+    name: g.name,
+    kind: g.kind,
+    design: DESIGN_LABEL[g.design] || '',
+    desc: g.desc,
+    memo: g.memo,
+    tags: g.tags,
+    visual: g.visual,
+    groupKey: g.key,
+    cells: cols.map((c) => ({
+      index: c.index,
+      label: c.label,
+      product: basicColumnProduct(g.key, c.key),
+    })),
+  }
+}
+
+/** 같은 이름의 브랜드 품목(굴절률별)을 한 줄로 묶습니다. */
+function productEntries(list: Product[]): Entry[] {
+  const map = new Map<string, Product[]>()
+  for (const p of list) {
+    const key = `${p.brand}|${p.name}`
+    const arr = map.get(key)
+    if (arr) arr.push(p)
+    else map.set(key, [p])
+  }
+  return [...map.entries()].map(([key, items]) => {
+    const sorted = [...items].sort((a, b) => a.index - b.index)
+    const head = sorted[0]
+    return {
+      key,
+      brand: brandBy(head.brand).name,
+      name: head.name,
+      kind: head.kind,
+      design: DESIGN_LABEL[head.design] || '',
+      desc: '',
+      memo: head.memo,
+      tags: head.tags,
+      visual: visualOf(head),
+      brandKey: head.brand,
+      cells: sorted.map((p) => ({ index: p.index, label: p.index.toFixed(2), product: p })),
+    }
+  })
+}
+
+/** 라인업들을 가격순(최저 굴절률 가격 기준)으로 정렬합니다. */
+function byPrice(entries: Entry[]): Entry[] {
+  const priceOf = (e: Entry) => {
+    const prices = e.cells.map((c) => c.product?.price).filter((n): n is number => n != null)
+    return prices.length ? Math.min(...prices) : Number.MAX_SAFE_INTEGER
+  }
+  return [...entries].sort((a, b) => priceOf(a) - priceOf(b))
+}
+
+/* --------------------------------- 카드 · 안내 --------------------------------- */
+
+function EntryCard({ entry, rank }: { entry: Entry; rank?: string }) {
+  const { settings, storePrice, inQuote, toggleQuote } = useStore()
+  const { go } = usePageNav()
+  const first = entry.cells.findIndex((c) => c.product && storePrice(c.product) != null)
+  const [pick, setPick] = useState(first < 0 ? 0 : first)
+  const cell = entry.cells[Math.min(pick, entry.cells.length - 1)]
+  const product = cell?.product
+  const price = product ? storePrice(product) : null
+  const picked = product ? inQuote(product.id) : false
+
+  return (
+    <article className="card flex flex-col p-3.5" data-line={entry.key}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1">
+            {rank && <span className="mono text-[10.5px] font-extrabold text-[var(--sub-2)]">{rank}</span>}
+            <span className="tag tag-blue">{entry.brand}</span>
+            <span className="text-[10.5px] font-extrabold tracking-[0.05em] text-[var(--sub-2)]">
+              {KIND_LABEL[entry.kind]}
+            </span>
+          </div>
+          <h3 className="mt-1 text-[15.5px] font-extrabold leading-snug">{entry.name}</h3>
+        </div>
+        {entry.design && <span className="tag shrink-0 tag-gray">{entry.design}</span>}
+      </div>
+
+        {entry.desc ? (
+          <p className="mt-1.5 text-[11.5px] leading-[1.55] text-[var(--sub)]">{entry.desc}</p>
+        ) : (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {entry.tags.slice(0, 3).map((t) => (
+              <span key={t} className="tag tag-gray">
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+        {!settings.consultMode && entry.memo && (
+          <p className="mt-1.5 line-clamp-2 text-[10.5px] leading-snug text-[var(--sub-2)]">안경사 · {entry.memo}</p>
+        )}
+
+        <div className="mt-auto pt-3">
+          <div className="flex items-end justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold text-[var(--sub-2)]">
+                {cell ? `${cell.label} 기준` : ''} · 매장 단가
+              </div>
+              <div className="mono mt-0.5 text-[20px] font-extrabold leading-none text-[var(--brand)]">
+                {price != null ? won(price) : '상담'}
+              </div>
+            </div>
+            <button
+              onClick={() => product && toggleQuote(product.id)}
+              disabled={!product}
+              className={`focus-ring flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[12px] font-extrabold transition-colors ${
+                picked
+                  ? 'bg-[var(--brand)] text-white'
+                  : product
+                    ? 'bg-[var(--brand-soft)] text-[var(--brand-ink)] hover:bg-[#e3ebf7]'
+                    : 'bg-[#f1f2f4] text-[var(--sub-2)]'
+              }`}
+            >
+              <Icon name={picked ? 'check' : 'basket'} size={14} /> {picked ? '담김' : '견적'}
+            </button>
+          </div>
+
+          {entry.cells.length > 1 && (
+          <div
+            className="mt-2.5 grid gap-1 border-t border-[var(--line)] pt-2.5"
+            style={{ gridTemplateColumns: `repeat(${entry.cells.length}, minmax(0,1fr))` }}
+          >
+            {entry.cells.map((c, i) => {
+              const cp = c.product ? storePrice(c.product) : null
+              const on = i === pick
+              return (
+                <button
+                  key={c.label + i}
+                  onClick={() => setPick(i)}
+                  className={`focus-ring rounded-[8px] px-0.5 py-1 text-center transition-colors ${
+                    on ? 'bg-[var(--ink)] text-white' : 'text-[var(--sub)] hover:bg-[#f4f5f7]'
+                  }`}
+                  aria-label={`${c.label} 가격 보기`}
+                >
+                  <span className={`block text-[9px] font-bold ${on ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>
+                    {chipLabel(entry.cells, c)}
+                  </span>
+                  <span className={`mono block text-[11px] font-extrabold ${on ? 'text-white' : 'text-[var(--ink-2)]'}`}>
+                    {short(cp)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          )}
+
+          {entry.groupKey ? (
+            <CompareButton groupKey={entry.groupKey} count={entry.cells.length} />
+          ) : entry.brandKey ? (
+            <button
+              onClick={() => go(`#/prices?brand=${entry.brandKey}&kind=${entry.kind}`)}
+              className="focus-ring mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-[9px] border border-[var(--line-2)] text-[11px] font-extrabold text-[var(--sub)] transition-colors hover:border-[var(--brand-2)] hover:text-[var(--brand)]"
+            >
+              <Icon name="chart" size={12} /> 브랜드 가격표에서 보기 <Icon name="right" size={11} />
+            </button>
+          ) : null}
+        </div>
+      </article>
+  )
+}
+
+/** 같은 굴절률이 둘 이상이면(1.60 SP·ASP) 칩에도 설계를 붙여 구분합니다. */
+function chipLabel(cells: Cell[], c: Cell): string {
+  const dup = cells.filter((x) => x.index === c.index).length > 1
+  if (!dup) return c.index.toFixed(2)
+  const suffix = c.label.replace(c.index.toFixed(2), '').trim()
+  return suffix ? `${c.index.toFixed(2)} ${suffix}` : c.index.toFixed(2)
+}
+
+/** 카드의 '굴절률 비교' 버튼 — BasicCompare 시트를 엽니다. */
+function CompareButton({ groupKey, count }: { groupKey: string; count: number }) {
+  const { openDetail } = usePageNav()
+  return (
+    <button
+      onClick={() => openDetail(groupKey)}
+      className="focus-ring mt-2 flex h-8 w-full items-center justify-center gap-1.5 rounded-[9px] border border-[var(--line-2)] text-[11px] font-extrabold text-[var(--sub)] transition-colors hover:border-[var(--brand-2)] hover:text-[var(--brand)]"
+    >
+      <Icon name="grid" size={12} /> 굴절률 {count}종 한눈에 비교 <Icon name="right" size={11} />
+    </button>
+  )
+}
+
+/**
+ * 카드 아래 버튼이 페이지 이동·상세 열기를 쓰도록, 페이지가 내려주는 컨텍스트.
+ * (깊게 props를 넘기지 않으려고 얇은 컨텍스트 하나만 둡니다.)
+ */
+const PageNav = createContext<{ go: (p: string) => void; openDetail: (key: string) => void }>({
+  go: () => {},
+  openDetail: () => {},
+})
+const usePageNav = () => useContext(PageNav)
+
+function SectionHead({ tag, title, sub, right }: { tag: string; title: string; sub?: string; right?: ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-wrap items-end justify-between gap-2 first:mt-0">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="tag tag-blue">{tag}</span>
+          <h2 className="text-[16px] font-extrabold tracking-tight">{title}</h2>
+        </div>
+        {sub && <p className="mt-1 max-w-[760px] text-[11.5px] leading-snug text-[var(--sub)]">{sub}</p>}
+      </div>
+      {right}
+    </div>
+  )
+}
+
+function GuideBanner({ href, title, desc, icon = 'layers' }: { href: string; title: string; desc: string; icon?: string }) {
+  const { go } = usePageNav()
+  return (
+    <button
+      onClick={() => go(href)}
+      className="focus-ring card card-hover mt-3 flex w-full items-center justify-between gap-4 p-4 text-left"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
+          <Icon name={icon} size={18} />
+        </span>
+        <div className="min-w-0">
+          <div className="text-[13.5px] font-extrabold">{title}</div>
+          <div className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">{desc}</div>
+        </div>
+      </div>
+      <span className="flex shrink-0 items-center gap-1 text-[11.5px] font-extrabold text-[var(--brand)]">
+        비교샷 <Icon name="right" size={13} />
+      </span>
+    </button>
+  )
+}
+
+/* ---------------------------------- 페이지 ---------------------------------- */
+
+export default function LensCategory({ id, go }: { id: string; go: (p: string) => void }) {
+  const cat = categoryById(id) ?? CATEGORIES[0]
+  const [detail, setDetail] = useState<string | null>(null)
+
+  const lead: Record<string, string> = {
+    basic: '국산·아사히 프리미엄 단초점을 1.50부터 1.74까지. 라인업을 누르면 굴절률별 가로 비교표가 열립니다.',
+    double: '앞뒤를 모두 다듬은 양면비구면. 두께·눈 크기·가장자리 왜곡을 비교샷으로 보여 주고, 라인업별 단가를 바로 봅니다.',
+    function: '오피스와 피로완화 렌즈를 브랜드별로 나눠 놓았습니다. 손님의 사용 환경에 맞는 브랜드부터 골라 설명하세요.',
+    progressive: '니콘 누진 8라인을 입문 → 프리미엄 가격순으로 배열했습니다. 아사히렌즈·토니폼은 카탈로그 사진을 받으면 이 틀에 그대로 채웁니다.',
+    special: '드라이브·변색·편광·근적외선·가디언. 같은 사진에서 렌즈 효과만 바꾼 비교샷으로 바로 보여 줍니다.',
+    myopia: '근시억제 렌즈의 원리 비교샷과 스텔리스트·마이오케어 가격.',
+  }
+
+  return (
+    <PageNav.Provider value={{ go, openDetail: setDetail }}>
+      <div className="mx-auto w-full max-w-[1240px] px-4 py-5 md:px-7 md:py-8">
+        {/* 카테고리 이동 줄 */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => go('#/')}
+            className="focus-ring flex items-center gap-1.5 rounded-lg text-[12.5px] font-bold text-[var(--sub)] hover:text-[var(--ink)]"
+          >
+            <Icon name="left" size={15} /> 홈
+          </button>
+          <div className="-mx-1 flex flex-1 gap-1.5 overflow-x-auto px-1 py-0.5 thin-scroll">
+            {CATEGORIES.map((c) => {
+              const on = c.id === cat.id
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => go(c.href)}
+                  data-cat={c.id}
+                  className={`focus-ring flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-[12px] font-bold transition-colors ${
+                    on
+                      ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                      : 'border-[var(--line-2)] bg-white text-[var(--sub)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <span className={`mono text-[10px] ${on ? 'text-white/70' : 'text-[var(--sub-2)]'}`}>{c.no}</span>
+                  {c.title}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <div className="eyebrow">{cat.en}</div>
+          <h1 className="h1 mt-1">{cat.title}</h1>
+          <p className="lead mt-2 max-w-[760px]">{lead[cat.id]}</p>
+        </div>
+
+        {cat.id === 'basic' && <BasicPage />}
+        {cat.id === 'double' && <DoublePage />}
+        {cat.id === 'function' && <FunctionPage />}
+        {cat.id === 'progressive' && <ProgressivePage />}
+        {cat.id === 'special' && <SpecialPage />}
+
+        <BasicCompare group={BASIC_GROUPS.find((g) => g.key === detail) ?? null} onClose={() => setDetail(null)} />
+      </div>
+    </PageNav.Provider>
+  )
+}
+
+/* --------------------------------- ① 기본렌즈 --------------------------------- */
+
+function BasicPage() {
+  const { go } = usePageNav()
+  const groups = ['kr', 'asahi'].map(groupOf).filter(Boolean) as BasicGroup[]
+  return (
+    <>
+      <SectionHead
+        tag="단초점"
+        title="기본렌즈 단가표"
+        sub="국산 단초점과 아사히 프리미엄 단초점. 굴절률 칸을 눌러 가격을 보고, 라인업을 누르면 카탈로그형 가로 비교표가 열립니다."
+        right={
+          <button
+            onClick={() => go('#/prices?tab=basic')}
+            className="focus-ring flex items-center gap-1 text-[11.5px] font-extrabold text-[var(--brand)]"
+          >
+            매장 전체 단가표 (변색·누진) <Icon name="right" size={12} />
+          </button>
+        }
+      />
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        {groups.map((g) => (
+          <EntryCard key={g.key} entry={basicEntry(g)} />
+        ))}
+      </div>
+
+      <BasicPriceTable groups={groups} />
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <button
+          onClick={() => go('#/lens/double')}
+          className="focus-ring card card-hover flex items-center justify-between gap-3 p-4 text-left"
+        >
+          <div>
+            <div className="eyebrow">NEXT</div>
+            <div className="mt-1 text-[13.5px] font-extrabold">고도수·얇은 렌즈는 양면비구면</div>
+            <div className="text-[11.5px] text-[var(--sub)]">국산·아사히 양면, 니콘 마이옵시, 씨맥스 INF</div>
+          </div>
+          <Icon name="right" size={16} className="shrink-0 text-[var(--sub)]" />
+        </button>
+        <button
+          onClick={() => go('#/lens/special')}
+          className="focus-ring card card-hover flex items-center justify-between gap-3 p-4 text-left"
+        >
+          <div>
+            <div className="eyebrow">OPTION</div>
+            <div className="mt-1 text-[13.5px] font-extrabold">변색·편광을 더하려면 특수렌즈</div>
+            <div className="text-[11.5px] text-[var(--sub)]">기본 변색·아사히 변색 단가와 비교샷</div>
+          </div>
+          <Icon name="right" size={16} className="shrink-0 text-[var(--sub)]" />
+        </button>
+      </div>
+    </>
+  )
+}
+
+/** 기본렌즈 전 라인업 × 굴절률 가격을 한 표에 — "쫙 보이게" */
+function BasicPriceTable({ groups }: { groups: BasicGroup[] }) {
+  const { storePrice } = useStore()
+  const indices = [1.5, 1.56, 1.6, 1.67, 1.74]
+  return (
+    <div className="mt-4 overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] bg-[#fafbfc] px-4 py-2.5">
+        <div className="text-[12px] font-extrabold">기본렌즈 단가 한눈에</div>
+        <div className="text-[10.5px] font-semibold text-[var(--sub-2)]">코팅·가공·부가세 포함 · 매장 판매가</div>
+      </div>
+      <div className="overflow-x-auto thin-scroll">
+        <table className="tbl">
+          <thead>
+            <tr>
+              <th style={{ minWidth: 168 }}>라인업</th>
+              {indices.map((i) => (
+                <th key={i} className="whitespace-nowrap" style={{ textAlign: 'right', width: 104 }}>
+                  {i.toFixed(2)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => (
+              <tr key={g.key}>
+                <td>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {g.brandLabel && <span className="tag tag-blue">{g.brandLabel}</span>}
+                    <span className="text-[13px] font-extrabold">{g.name}</span>
+                  </div>
+                </td>
+                {indices.map((i) => {
+                  const cols = basicColumns(g).filter((c) => c.index === i)
+                  return (
+                    <td key={i} className="text-right">
+                      {cols.length === 0 ? (
+                        <span className="text-[12px] text-[var(--sub-2)]">—</span>
+                      ) : (
+                        cols.map((c) => {
+                          const p = basicColumnProduct(g.key, c.key)
+                          const price = p ? storePrice(p) : c.price
+                          const suffix = c.label.replace(i.toFixed(2), '').trim()
+                          return (
+                            <div key={c.key} className="whitespace-nowrap">
+                              {suffix && suffix !== 'SP' && (
+                                <span className="mr-1 text-[9.5px] font-bold text-[var(--sub-2)]">{suffix}</span>
+                              )}
+                              <span className="mono text-[12.5px] font-extrabold">{short(price ?? null)}</span>
+                            </div>
+                          )
+                        })
+                      )}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+/* -------------------------------- ② 양면비구면 -------------------------------- */
+
+function DoublePage() {
+  const groups = ['kr-dbl', 'asahi-dbl', 'myopsi', 'seemax-inf'].map(groupOf).filter(Boolean) as BasicGroup[]
+  const nikonDouble = useMemo(
+    () => productEntries(PRODUCTS.filter((p) => p.brand === 'nikon' && p.design === 'double')),
+    [],
+  )
+  return (
+    <>
+      <GuideBanner
+        href="#/guide/surface"
+        title="양면비구면 비교샷"
+        desc="두께 3단 비교 · 눈이 작아 보이는 정도 · 가장자리 왜곡을 같은 사진에서 비교합니다."
+      />
+      <SectionHead tag="매장 단가" title="양면비구면 라인업" sub="카드를 누르면 굴절률별 가로 비교표가 열립니다. 전 품목 주문 가공(2~3일)입니다." />
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        {groups.map((g) => (
+          <EntryCard key={g.key} entry={basicEntry(g)} />
+        ))}
+      </div>
+
+      <SectionHead tag="브랜드" title="니콘 브랜드 양면비구면" sub="니콘 NL EP 양면비구면 — 권장소비자가 기준으로 매장가를 계산합니다." />
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        {nikonDouble.map((e) => (
+          <EntryCard key={e.key} entry={e} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+/* -------------------------------- ③ 기능성렌즈 -------------------------------- */
+
+type BrandBlock = { name: string; en: string; groups: string[]; pick?: (p: Product) => boolean }
+
+function BrandSection({ block }: { block: BrandBlock }) {
+  const groups = block.groups.map(groupOf).filter(Boolean) as BasicGroup[]
+  const entries = [...groups.map(basicEntry), ...(block.pick ? productEntries(PRODUCTS.filter(block.pick)) : [])]
+  if (entries.length === 0) return null
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2 px-0.5">
+        <span className="text-[13px] font-extrabold">{block.name}</span>
+        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--sub-2)]">{block.en}</span>
+        <span className="ml-auto mono text-[10.5px] font-bold text-[var(--sub-2)]">{entries.length}라인</span>
+      </div>
+      <div className="mt-2 grid gap-3 lg:grid-cols-2">
+        {entries.map((e) => (
+          <EntryCard key={e.key} entry={e} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+const OFFICE_BLOCKS: BrandBlock[] = [
+  { name: '니콘', en: 'Nikon', groups: ['home-office-pro', 'soltes-pro', 'soltes-neo'] },
+  { name: '에실로·바리락스', en: 'Essilor', groups: [], pick: (p) => p.brand === 'essilor' && p.kind === 'office' },
+  { name: '자이스', en: 'ZEISS', groups: [], pick: (p) => p.brand === 'zeiss' && p.kind === 'office' },
+  { name: '매장 기본', en: 'BASIC', groups: ['office'] },
+]
+
+const RELAX_BLOCKS: BrandBlock[] = [
+  { name: '니콘', en: 'Nikon', groups: ['relaxsee-plus', 'relaxsee-neo', 'bluv-plus'] },
+  { name: '에실로', en: 'Essilor', groups: [], pick: (p) => p.brand === 'essilor' && p.name.includes('아이젠') },
+  {
+    name: '자이스',
+    en: 'ZEISS',
+    groups: [],
+    pick: (p) => p.brand === 'zeiss' && p.name.startsWith('스마트라이프 단초점'),
+  },
+]
+
+function FunctionPage() {
+  return (
+    <>
+      <GuideBanner
+        href="#/guide/office"
+        title="오피스 시야 거리 비교"
+        desc="2m 노트북 · 3m 테이블 · 4m 회의실 — 실내에서 어디까지 편하게 보이는지 부채꼴로 보여 줍니다."
+      />
+
+      <SectionHead
+        tag="오피스"
+        title="오피스 렌즈"
+        sub="실내 전용. 모니터·서류·회의실 거리에 맞춰 설계가 나뉩니다. 운전·원거리에는 쓰지 않는다고 꼭 안내하세요."
+      />
+      {OFFICE_BLOCKS.map((b) => (
+        <BrandSection key={`office-${b.name}`} block={b} />
+      ))}
+
+      <SectionHead
+        tag="피로완화"
+        title="피로완화 렌즈"
+        sub="가까운 거리를 오래 볼 때 조절 부담을 덜어 주는 설계. 40대 전후·스마트폰 사용이 많은 손님에게."
+      />
+      {RELAX_BLOCKS.map((b) => (
+        <BrandSection key={`relax-${b.name}`} block={b} />
+      ))}
+    </>
+  )
+}
+
+/* -------------------------------- ④ 누진다초점 -------------------------------- */
+
+function ProgressivePage() {
+  const { go } = usePageNav()
+  const [brand, setBrand] = useState<'nikon' | 'asahi' | 'toniform'>('nikon')
+  const nikon = useMemo(
+    () => byPrice(productEntries(PRODUCTS.filter((p) => p.brand === 'nikon' && p.kind === 'progressive'))),
+    [],
+  )
+  const active = PROGRESSIVE_BRANDS.find((b) => b.key === brand)!
+
+  return (
+    <>
+      <GuideBanner
+        href="#/guide/progressive"
+        title="누진 시야폭 비교"
+        desc="입문·고급·최고급 설계에서 편하게 보이는 통로 폭과 가장자리 흔들림을 나란히 봅니다."
+        icon="target"
+      />
+
+      {/* 브랜드 탭 */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="flex w-full gap-1.5 rounded-[14px] border border-[var(--line)] bg-white p-1.5 sm:w-auto">
+          {PROGRESSIVE_BRANDS.map((b) => {
+            const on = brand === b.key
+            return (
+              <button
+                key={b.key}
+                onClick={() => setBrand(b.key)}
+                data-brand-tab={b.key}
+                className={`focus-ring flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-4 text-[13.5px] font-extrabold transition-colors sm:flex-none ${
+                  on ? 'bg-[var(--brand)] text-white' : 'text-[var(--sub)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {b.name}
+                {!b.ready && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ${
+                      on ? 'bg-white/20 text-white' : 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                    }`}
+                  >
+                    준비중
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        {!active.ready && (
+          <span className="text-[11.5px] font-semibold text-[var(--sub-2)] sm:ml-auto">{active.note}</span>
+        )}
+      </div>
+
+      {brand === 'nikon' ? (
+        <>
+          <SectionHead
+            tag="니콘"
+            title="니콘 누진 8라인 · 가격순"
+            sub={`입문 프레지오 엔트리 ${won(210_000)}에서 씨맥스 얼티밋 Z ${won(2_100_000)}까지. 굴절률 칸을 눌러 가격을 보고 견적으로 담으세요.`}
+            right={<span className="mono text-[11px] font-bold text-[var(--sub-2)]">8라인 · 1.50~1.74</span>}
+          />
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            {nikon.map((e, i) => (
+              <EntryCard key={e.key} entry={e} rank={String(i + 1).padStart(2, '0')} />
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="mt-4 rounded-[20px] border border-dashed border-[var(--line-2)] bg-white p-8 text-center md:p-12">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)]">
+            <Icon name="layers" size={22} />
+          </span>
+          <div className="mt-3 text-[16px] font-extrabold">{active.name} 카탈로그</div>
+          <div className="mt-1 text-[13px] font-extrabold text-[var(--warn)]">카탈로그 사진 준비 중 (업데이트 예정)</div>
+          <p className="mx-auto mt-2 max-w-[440px] text-[11.5px] leading-relaxed text-[var(--sub)]">
+            사진을 찍어 보내주시면 이 틀에 브랜드별 라인업·가격·특징을 그대로 채워 넣습니다. 지금은 니콘 탭에서
+            누진 상담을 이어가세요.
+          </p>
+          <button
+            onClick={() => setBrand('nikon')}
+            className="btn btn-soft focus-ring mt-4"
+          >
+            <Icon name="chart" size={15} /> 니콘 누진 가격 보기
+          </button>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
+        <div className="min-w-0">
+          <div className="text-[13px] font-extrabold">자이스 · 에실로(바리락스) 누진도 있습니다</div>
+          <p className="mt-0.5 text-[11.5px] leading-snug text-[var(--sub)]">
+            스마트라이프·프리시전, 바리락스 XR·컴포트 맥스·리버티 3.0·피지오. 브랜드 가격표에서 권장가와 매장가를
+            함께 봅니다.
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button onClick={() => go('#/prices?brand=zeiss&kind=progressive')} className="btn btn-ghost btn-sm">
+            자이스 누진
+          </button>
+          <button onClick={() => go('#/prices?brand=essilor&kind=progressive')} className="btn btn-ghost btn-sm">
+            에실로 누진
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/* -------------------------------- ⑤ 특수렌즈 -------------------------------- */
+
+function SpecialPage() {
+  const { go } = usePageNav()
+  return (
+    <>
+      <SectionHead
+        tag="비교샷"
+        title="특수렌즈 5종"
+        sub="손님 앞에서 눌러 바로 보여 주는 순서입니다. 각 카드에서 비교샷과 가격으로 들어갑니다."
+      />
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {SPECIAL_ITEMS.map((s) => (
+          <article key={s.id} className="card flex flex-col overflow-hidden" data-special={s.id}>
+            <button onClick={() => go(s.href)} className="focus-ring group relative block aspect-[16/9] w-full overflow-hidden bg-[var(--media)]">
+              <img
+                src={asset(s.image)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+              <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[var(--brand-ink)]">
+                <Icon name={s.icon} size={16} />
+              </span>
+              <div className="absolute inset-x-3 bottom-2.5">
+                <div className="text-[17px] font-extrabold tracking-tight text-white">{s.title}</div>
+                <div className="text-[10.5px] font-semibold text-white/80">{s.scene}</div>
+              </div>
+            </button>
+            <div className="flex flex-1 flex-col p-4">
+              <div className="flex flex-wrap gap-1">
+                {s.chips.map((c) => (
+                  <span key={c} className="tag tag-gray">
+                    {c}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11.5px] leading-[1.55] text-[var(--sub)]">{s.desc}</p>
+              <div className="mt-auto flex gap-2 pt-3">
+                <button onClick={() => go(s.href)} className="btn btn-primary btn-sm focus-ring flex-1">
+                  비교샷 보기 <Icon name="right" size={13} />
+                </button>
+                <button onClick={() => go(s.priceHref)} className="btn btn-ghost btn-sm focus-ring shrink-0">
+                  가격
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="mt-4 rounded-[16px] bg-[#eef1f5] p-4 text-[11.5px] leading-relaxed text-[var(--sub)]">
+        비교샷은 렌즈 효과를 이해하기 위한 근사 시뮬레이션입니다. 실제 착용감·색·두께는 도수, 안테, 제조사 사양에 따라
+        달라집니다. 드라이브는 주·야간 대비감도, 가디언은 야간운전 전용으로 구분해 설명하세요.
+      </div>
+    </>
+  )
+}

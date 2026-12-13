@@ -6,6 +6,7 @@ import { Icon, Btn, Sheet, Switch, TextInput } from './ui'
 import { won, brandEn, brandName, KIND_LABEL } from './data/lenses'
 import Home from './pages/Home'
 import Consult from './pages/Consult'
+import LensCategory from './pages/LensCategory'
 import Guides from './pages/Guides'
 import GuideView from './pages/GuideView'
 import Prices from './pages/Prices'
@@ -185,7 +186,7 @@ function Shell() {
     return () => window.removeEventListener('er:open-quote', open)
   }, [])
   const { settings, setSettings, quote } = useStore()
-  const active = route.name === 'guide' ? 'guides' : route.name
+  const active = route.name === 'guide' ? 'guides' : route.name === 'lens' ? 'home' : route.name
   // 메인 탭 5개를 좌우로 밀어서 넘깁니다(탭 버튼은 그대로).
   const { contentRef } = useSwipeNav({ tabs: NAV.map((n) => n.path), go })
 
@@ -261,6 +262,7 @@ function Shell() {
       <main ref={contentRef} className="pb-24 md:pb-16">
         {route.name === 'home' && <Home go={go} />}
         {route.name === 'consult' && <Consult go={go} />}
+        {route.name === 'lens' && <LensCategory id={route.id} go={go} />}
         {route.name === 'guides' && <Guides go={go} />}
         {route.name === 'guide' && <GuideView id={route.id} go={go} />}
         {route.name === 'prices' && <Prices go={go} />}

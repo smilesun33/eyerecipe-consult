@@ -50,6 +50,7 @@ export function useImage(src: string | null): HTMLImageElement | null {
 export type Route =
   | { name: 'home' }
   | { name: 'consult' }
+  | { name: 'lens'; id: string }
   | { name: 'guides' }
   | { name: 'guide'; id: string }
   | { name: 'prices' }
@@ -58,6 +59,7 @@ export type Route =
 function parse(hash: string): Route {
   const h = hash.replace(/^#\/?/, '').split('?')[0]
   if (h.startsWith('guide/')) return { name: 'guide', id: h.slice(6) }
+  if (h.startsWith('lens/')) return { name: 'lens', id: h.slice(5) }
   if (h.startsWith('guides')) return { name: 'guides' }
   if (h.startsWith('consult')) return { name: 'consult' }
   if (h.startsWith('prices') || h.startsWith('guide-price')) return { name: 'prices' }
