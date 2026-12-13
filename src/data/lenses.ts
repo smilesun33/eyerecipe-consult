@@ -1127,7 +1127,8 @@ export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
     .map((c) => ({
       id: `basic-${g.key}-${c.key}`,
       brand: 'basic' as BrandKey,
-      name: g.name,
+      // 같은 굴절률에 설계가 둘 이상이면(1.60 SP·ASP) 견적에서도 구분되게 이름에 붙입니다.
+      name: c.key === c.index.toFixed(2) ? g.name : `${g.name} ${c.label}`,
       kind: g.kind,
       design: g.design,
       index: c.index,
