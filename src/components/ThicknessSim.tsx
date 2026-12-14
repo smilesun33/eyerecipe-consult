@@ -298,6 +298,17 @@ export function ThicknessSim() {
       >
         <canvas ref={canvasRef} className="block h-full w-full cursor-grab active:cursor-grabbing" />
 
+        {/* 3D 준비 중 (three 청크는 이 탭을 열 때만 받습니다) */}
+        {!ready && !fallback && (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center">
+            <div className="dep-window" />
+            <div className="dep-grid" />
+            <span className="relative rounded-full bg-black/55 px-3 py-1 text-[11px] font-extrabold text-white/70 backdrop-blur">
+              3D 렌즈 준비 중…
+            </span>
+          </div>
+        )}
+
         {fallback && (
           <>
             <div className="dep-window" />
