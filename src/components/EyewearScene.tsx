@@ -159,25 +159,44 @@ function paintScene(ctx: CanvasRenderingContext2D, r: Rect, img: HTMLImageElemen
   ctx.fill()
   ctx.restore()
   // 화면
-  ctx.fillStyle = '#fbfdff'
+  const pscreen = ctx.createLinearGradient(px, py, px + pw, py + ph)
+  pscreen.addColorStop(0, '#dfe9f4')
+  pscreen.addColorStop(1, '#c9d8ea')
+  ctx.fillStyle = pscreen
   roundRect(ctx, px + pw * 0.05, py + ph * 0.035, pw * 0.9, ph * 0.93, pw * 0.13)
+  ctx.fill()
+  // 화면 상단 띠 — 흰 화면이 번져 보이지 않게
+  ctx.fillStyle = '#1f4e8c'
+  roundRect(ctx, px + pw * 0.05, py + ph * 0.035, pw * 0.9, ph * 0.11, pw * 0.1)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  roundRect(ctx, px + pw * 0.12, py + ph * 0.075, pw * 0.34, ph * 0.018, ph * 0.009)
   ctx.fill()
   // 노치
   ctx.fillStyle = 'rgba(16,24,34,0.22)'
   roundRect(ctx, px + pw * 0.42, py + ph * 0.05, pw * 0.16, pw * 0.05, pw * 0.03)
   ctx.fill()
-  // 작은 글씨 — 근거리 판독
+  // 근거리 판독 — 큰 숫자와 굵은 글씨 줄
   ctx.fillStyle = '#16263a'
-  ctx.font = `800 ${pw * 0.17}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
-  ctx.fillText(focus === 'near' ? '가까운 글씨' : '40cm', px + pw / 2, py + ph * 0.185)
-  ctx.fillStyle = 'rgba(22,38,58,0.72)'
-  ctx.font = `700 ${pw * 0.098}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
-  ctx.fillText('이 글씨가 보이나요?', px + pw / 2, py + ph * 0.245)
-  ctx.fillStyle = 'rgba(40,60,84,0.16)'
-  for (let i = 0; i < 6; i++) {
-    const w = i % 3 === 2 ? 0.48 : 0.72
-    ctx.fillRect(px + pw * (0.5 - w / 2), py + ph * (0.31 + i * 0.068), pw * w, ph * 0.02)
-  }
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.font = `800 ${pw * 0.26}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+  ctx.fillText('40cm', px + pw / 2, py + ph * 0.17)
+  ctx.fillStyle = 'rgba(22,38,58,0.6)'
+  ctx.font = `700 ${pw * 0.11}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+  ctx.fillText(focus === 'near' ? '가까운 글씨' : '읽어 보세요', px + pw / 2, py + ph * 0.25)
+  const bars: [number, number][] = [
+    [0.72, 0.34],
+    [0.56, 0.42],
+    [0.66, 0.5],
+    [0.44, 0.58],
+  ]
+  ctx.fillStyle = 'rgba(36,58,84,0.32)'
+  bars.forEach(([w, v]) => {
+    roundRect(ctx, px + pw * (0.5 - w / 2), py + ph * v, pw * w, ph * 0.045, ph * 0.022)
+    ctx.fill()
+  })
+
   ctx.fillStyle = 'rgba(31,78,140,0.13)'
   roundRect(ctx, px + pw * 0.14, py + ph * 0.78, pw * 0.72, ph * 0.11, pw * 0.06)
   ctx.fill()
@@ -301,16 +320,27 @@ export function buildEyewear(opt: SceneOpt) {
         const strength = 1 - addK
         if (strength > 0.02) {
           const nb = makeCanvas(W, H)
-          nb.ctx.filter = `blur(${Math.max(0.6, r.w * 0.013 * strength)}px)`
+          nb.ctx.filter = `blur(${Math.max(0.6, r.w * 0.0085 * strength)}px)`
           nb.ctx.drawImage(filtered, 0, 0)
           nb.ctx.filter = 'none'
           // 아래 40%에만 적용
           nb.ctx.globalCompositeOperation = 'destination-in'
-          const gd = nb.ctx.createLinearGradient(0, r.y + r.h * 0.42, 0, r.y + r.h * 0.72)
-          gd.addColorStop(0, 'rgba(0,0,0,0)')
-          gd.addColorStop(1, `rgba(0,0,0,${Math.min(1, strength * 0.95)})`)
-          nb.ctx.fillStyle = gd
-          nb.ctx.fillRect(0, 0, W, H)
+          // 가까운 글씨(스마트폰) 주변만 부드럽게 — 화면 전체를 흐리면 뿌옇게 번집니다.
+          nb.ctx.filter = `blur(${Math.max(6, r.w * 0.035)}px)`
+          nb.ctx.fillStyle = `rgba(0,0,0,${Math.min(1, strength * 0.8)})`
+          const mx = r.x + r.w * 0.34
+          const my = r.y + r.h * 0.5
+          const mw = r.w * 0.32
+          const mh = r.h * 0.5
+          nb.ctx.beginPath()
+          nb.ctx.moveTo(mx + 18, my)
+          nb.ctx.arcTo(mx + mw, my, mx + mw, my + mh, 18)
+          nb.ctx.arcTo(mx + mw, my + mh, mx, my + mh, 18)
+          nb.ctx.arcTo(mx, my + mh, mx, my, 18)
+          nb.ctx.arcTo(mx, my, mx + mw, my, 18)
+          nb.ctx.closePath()
+          nb.ctx.fill()
+          nb.ctx.filter = 'none'
           nearBlur = nb.c
         }
       }
@@ -404,7 +434,7 @@ export function buildEyewear(opt: SceneOpt) {
       ctx.shadowBlur = 5
       const labels: [string, number][] = opt.mode === 'prog'
         ? [['원거리', 0.1], ['중간거리', 0.4], ['근거리', 0.86]]
-        : [['중심', 0.12], ['가까운 글씨', 0.86]]
+        : [['중심', 0.1], ['가까운 글씨', 0.66]]
       labels.forEach(([t, v]) => {
         ctx.fillStyle = 'rgba(255,255,255,0.78)'
         ctx.fillText(t, r.x + r.w * 0.055, r.y + r.h * v)
