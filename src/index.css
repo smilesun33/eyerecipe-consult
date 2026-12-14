@@ -786,3 +786,515 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   디지털 카탈로그 · 시뮬레이터 (2종 나란히 비교 / 시야 / 두께)
+   — 태블릿 가로 화면에서 손님과 마주 보고 쓰는 화면의 공통 스타일
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ------------------------------- 비교 화면 뼈대 ------------------------------- */
+
+.dx-page {
+  background:
+    radial-gradient(1200px 420px at 50% -140px, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    #eceff3;
+}
+
+.dx-card {
+  background: #fff;
+  border: 1px solid rgba(16, 20, 28, 0.085);
+  border-radius: 18px;
+  box-shadow:
+    0 1px 2px rgba(16, 20, 28, 0.05),
+    0 22px 44px -34px rgba(16, 20, 28, 0.45);
+}
+
+.dx-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(16, 20, 28, 0.07);
+  background: linear-gradient(180deg, #ffffff, #fbfcfd);
+  border-radius: 18px 18px 0 0;
+}
+
+/* 라인업 등급 표시 — 왼쪽 색 띠 + 라벨 */
+.dx-side-a { --side: #1f4e8c; }
+.dx-side-b { --side: #a9762a; }
+
+.dx-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--side, #1f4e8c);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ------------------------------- 가격표 ------------------------------- */
+
+.dx-tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.dx-tbl th,
+.dx-tbl td {
+  padding: 0;
+  border-bottom: 1px solid #eceef1;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.dx-tbl tr:last-child th,
+.dx-tbl tr:last-child td {
+  border-bottom: 0;
+}
+
+.dx-tbl thead th {
+  height: 34px;
+  background: #f7f8fa;
+  color: #8b8f97;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #e6e9ee;
+}
+
+.dx-tbl thead th.first,
+.dx-tbl tbody th {
+  text-align: left;
+  padding-left: 11px;
+  color: #6b7079;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.dx-tbl tbody th {
+  background: #fbfcfd;
+  width: 74px;
+}
+
+.dx-tbl .idx {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #14161a;
+  letter-spacing: -0.01em;
+}
+
+.dx-tbl .idx-cap {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #a2a7ae;
+  margin-top: -1px;
+}
+
+.dx-tbl td.cell {
+  height: 46px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: #14161a;
+}
+
+.dx-tbl td.list {
+  color: #a2a7ae;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dx-tbl td.list s {
+  color: #b6bac0;
+  font-weight: 600;
+  font-size: 10.5px;
+  margin-right: 2px;
+}
+
+.dx-tbl td.sale button {
+  color: #1f4e8c;
+}
+
+.dx-tbl td.sale button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dx-tbl tr.pick td,
+.dx-tbl tr.pick th {
+  background: #f2f6fc;
+}
+
+/* 한 열 강조 (선택한 굴절률) */
+.dx-tbl .on {
+  background: #f4f7fb;
+}
+
+.dx-quote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid #dfe4ea;
+  color: #62666e;
+  background: #fff;
+}
+.dx-quote[data-on='true'] {
+  background: #1f4e8c;
+  border-color: #1f4e8c;
+  color: #fff;
+}
+
+/* ------------------------------- 성능 게이지 ------------------------------- */
+
+.dx-gauge {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 8px;
+}
+
+.dx-gauge > span:first-child {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #4d525a;
+  white-space: nowrap;
+}
+
+.dx-gauge .track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #eaecf0;
+  overflow: hidden;
+}
+
+.dx-gauge .track > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1a1e24, #3d444d);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  transition: width 0.45s cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+.dx-gauge .val {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8b8f97;
+  text-align: right;
+}
+
+/* ------------------------------- 기능 카드 ------------------------------- */
+
+.dx-feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border-radius: 11px;
+  background: #f8f9fb;
+  border: 1px solid #eef0f3;
+}
+
+.dx-feat .ic {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  background: #fff;
+  border: 1px solid #e4e8ee;
+  color: #2c3038;
+}
+
+/* ------------------------------- 시야 썸네일 ------------------------------- */
+
+.dx-vision {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0d1116;
+}
+.dx-vision img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dx-vision .blur {
+  filter: blur(5px) saturate(0.92) brightness(0.92);
+  transform: scale(1.06);
+}
+.dx-vision .clear {
+  -webkit-mask-image: radial-gradient(circle at 50% 52%, #000 var(--r, 42%), rgba(0, 0, 0, 0.55) calc(var(--r, 42%) + 14%), rgba(0, 0, 0, 0) calc(var(--r, 42%) + 26%));
+  mask-image: radial-gradient(circle at 50% 52%, #000 var(--r, 42%), rgba(0, 0, 0, 0.55) calc(var(--r, 42%) + 14%), rgba(0, 0, 0, 0) calc(var(--r, 42%) + 26%));
+}
+.dx-vision .ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: calc(var(--r, 42%) * 2);
+  height: calc(var(--r, 42%) * 2);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(10, 13, 18, 0.18);
+}
+
+/* ------------------------------- 펜 메모 ------------------------------- */
+
+.dx-pen-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  touch-action: none;
+  cursor: crosshair;
+}
+.dx-pen-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dx-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #4d525a;
+  border: 1px solid #dfe4ea;
+  background: #fff;
+  transition: all 0.13s ease;
+}
+.dx-tool[data-on='true'] {
+  background: #14161a;
+  border-color: #14161a;
+  color: #fff;
+}
+.dx-tool:disabled {
+  opacity: 0.4;
+}
+
+/* ------------------------------- 시뮬레이터 (다크) ------------------------------- */
+
+.sim-shell {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 84px),
+    radial-gradient(120% 90% at 50% 0%, #2a3340 0%, #171d25 48%, #0d1116 100%);
+}
+.sim-shell-dep {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 72px),
+    radial-gradient(120% 100% at 50% 0%, #3a4350 0%, #232a34 55%, #141a21 100%);
+}
+
+.sim-tab {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.sim-tab[data-on='true'] {
+  background: #f4f6f9;
+  border-color: #f4f6f9;
+  color: #14161a;
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.9);
+}
+
+.sim-index {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+.sim-index[data-on='true'] {
+  background: #f4f6f9;
+  border-color: #f4f6f9;
+  color: #14161a;
+}
+.sim-index .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.sim-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  transition: all 0.13s ease;
+}
+.sim-btn[data-on='true'] {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(255, 255, 255, 0.94);
+  color: #14161a;
+}
+.sim-btn:active {
+  transform: scale(0.985);
+}
+
+.sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+/* 다크 슬라이더 */
+.sim-rng {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.sim-rng::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.9) var(--fill, 50%), rgba(255, 255, 255, 0.16) var(--fill, 50%));
+}
+.sim-rng::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.sim-rng::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.1);
+}
+.sim-rng::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.sim-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+/* 안경테 위에 얹는 렌즈 무늬 */
+.lens-surface {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(90% 70% at 30% 12%, rgba(180, 214, 255, 0.16), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* 창문 격자 배경(두께 시뮬레이터) */
+.dep-window {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(24, 30, 38, 0.55), rgba(10, 14, 19, 0.78));
+}
+.dep-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(190, 205, 220, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(190, 205, 220, 0.16) 1px, transparent 1px);
+  background-size: 78px 78px;
+  mask-image: radial-gradient(120% 90% at 50% 40%, #000 40%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+/* 비교 화면 상단 카테고리 칩 */
+.dx-cat {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #5b6068;
+  background: #fff;
+  border: 1px solid #dfe4ea;
+  white-space: nowrap;
+}
+.dx-cat[data-on='true'] {
+  background: #14161a;
+  border-color: #14161a;
+  color: #fff;
+}

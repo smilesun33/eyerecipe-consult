@@ -565,13 +565,20 @@ export default function Prices({ go }: { go: (p: string) => void }) {
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-[var(--sub)]">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11.5px] text-[var(--sub)]">
             <span>
               총 <b className="text-[var(--ink)]">{rows.length}</b>개 품목
             </span>
             <span className="text-[var(--sub-2)]">
               {settings.discount > 0 ? `정상가 → 할인 ${settings.discount}%` : '2026-12-13 카탈로그 정상가'} · 근시억제는 정찰가
             </span>
+            <button
+              onClick={() => go(`#/compare?${brand !== 'all' ? `brand=${brand}&` : ''}${kind !== 'all' ? `kind=${kind}` : ''}`)}
+              className="focus-ring flex items-center gap-1 rounded-full bg-[var(--ink)] px-3 py-1 text-[11.5px] font-bold text-white"
+              data-compare-entry="brand"
+            >
+              <Icon name="grid" size={13} /> 2종 나란히 비교
+            </button>
             {kind === 'myopia' && (
               <button onClick={() => go('#/guide/myopia')} className="focus-ring flex items-center gap-1 rounded-full bg-[var(--brand-soft)] px-3 py-1 text-[11.5px] font-bold text-[var(--brand-ink)]">
                 <Icon name="layers" size={13} /> 근시억제 원리 비교샷 보기

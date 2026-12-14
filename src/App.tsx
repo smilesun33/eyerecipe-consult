@@ -12,6 +12,7 @@ import Guides from './pages/Guides'
 import GuideView from './pages/GuideView'
 import Prices from './pages/Prices'
 import Markings from './pages/Markings'
+import Compare from './pages/Compare'
 
 const NAV = [
   { key: 'home', label: '홈', path: '#/', icon: 'home' },
@@ -193,7 +194,7 @@ function Shell() {
     return () => window.removeEventListener('er:open-quote', open)
   }, [])
   const { settings, setSettings, quote } = useStore()
-  const active = route.name === 'guide' ? 'guides' : route.name === 'lens' ? 'home' : route.name
+  const active = route.name === 'guide' ? 'guides' : route.name === 'lens' ? 'home' : route.name === 'compare' ? 'prices' : route.name
   // 메인 탭 5개를 좌우로 밀어서 넘깁니다(탭 버튼은 그대로).
   const { contentRef } = useSwipeNav({ tabs: NAV.map((n) => n.path), go })
 
@@ -266,7 +267,7 @@ function Shell() {
         </div>
       </header>
 
-      <main ref={contentRef} className="pb-24 md:pb-16">
+      <main ref={contentRef} className={route.name === 'compare' ? '' : 'pb-24 md:pb-16'}>
         {route.name === 'home' && <Home go={go} />}
         {route.name === 'consult' && <Consult go={go} />}
         {route.name === 'lens' && <LensCategory id={route.id} go={go} />}
@@ -274,6 +275,7 @@ function Shell() {
         {route.name === 'guide' && <GuideView id={route.id} go={go} />}
         {route.name === 'prices' && <Prices go={go} />}
         {route.name === 'markings' && <Markings go={go} />}
+        {route.name === 'compare' && <Compare go={go} />}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[rgba(255,255,255,0.92)] backdrop-blur-xl md:hidden">

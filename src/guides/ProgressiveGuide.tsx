@@ -1,207 +1,246 @@
-import { useState } from 'react'
-import { SceneCanvas, Stage } from '../components/Scene'
+import { useMemo, useState } from 'react'
 import { GuideShell } from '../components/GuideShell'
-import { applyLens, lensBase, makeCanvas } from '../lib/imaging'
-import { Seg, Slider } from '../ui'
+import { EyewearStage, PROG_GRADES, SINGLE_DESIGNS, type Grade, type SimMode, type ViewMode } from '../components/EyewearScene'
+import { Icon } from '../ui'
 import { asset } from '../lib/asset'
 
-type Grade = 'entry' | 'mid' | 'premium' | 'custom'
+const IMG = 'images/skyline.jpg'
 
-/** 등급이 올라갈수록 통로(모래시계)가 넓고 주변부 흐림이 적습니다. */
-const GRADE: Record<Grade, { label: string; half: number; blur: number; field: number }> = {
-  entry: { label: '기본', half: 0.118, blur: 0.028, field: 52 },
-  mid: { label: '고급', half: 0.158, blur: 0.02, field: 68 },
-  premium: { label: '최고급', half: 0.2, blur: 0.013, field: 82 },
-  custom: { label: '프리미엄', half: 0.238, blur: 0.007, field: 94 },
+/** 다크 하단 바 슬라이더 */
+function SimSlider({
+  label,
+  value,
+  display,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  label: string
+  value: number
+  display: string
+  min: number
+  max: number
+  step: number
+  onChange: (v: number) => void
+}) {
+  const pct = ((value - min) / (max - min)) * 100
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="sim-label">{label}</span>
+        <span className="mono text-[12px] font-extrabold text-white">{display}</span>
+      </div>
+      <input
+        type="range"
+        className="sim-rng"
+        style={{ ['--fill' as string]: `${pct}%` }}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </div>
+  )
 }
 
-const IMG = 'images/progressive-scene.jpg'
-
 export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
-  const [grade, setGrade] = useState<Grade>('premium')
-  const [add, setAdd] = useState(2)
+  const [mode, setMode] = useState<SimMode>('prog')
+  const [twoUp, setTwoUp] = useState(true)
+  const [view, setView] = useState<ViewMode>('blur')
+  const [sph, setSph] = useState(-5.5)
+  const [add, setAdd] = useState(1.5)
+  const [cyl, setCyl] = useState(0)
+  const [leftKey, setLeftKey] = useState('advanced')
+  const [rightKey, setRightKey] = useState('entry')
 
-  const render = (gr: Grade) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
-    const base = applyLens(lensBase(img, W, H), { contrast: 1.06, saturate: 1.04, brightness: 1.02, gamma: 1.18 })
-    ctx.drawImage(base, 0, 0)
+  const grades = mode === 'prog' ? PROG_GRADES : SINGLE_DESIGNS
+  const left: Grade = grades.find((g) => g.key === leftKey) ?? grades[3] ?? grades[0]
+  const right: Grade = grades.find((g) => g.key === rightKey) ?? grades[1] ?? grades[0]
 
-    const g = GRADE[gr]
-    // 가입도가 높을수록 누진대가 좁아지고 주변부 흐림이 강해집니다.
-    const addK = (add - 1) / 3
-    const cx = W / 2
-    const padX = W * 0.035
-    const padY = H * 0.05
-    const lensW = W - padX * 2
-    const lensH = H - padY * 2
-    const wt = lensW * g.half * (1 - addK * 0.32) * 1.12
-    const wb = lensW * g.half * (1 - addK * 0.22) * 0.86
-    const topY = padY + lensH * 0.055
-    const botY = padY + lensH * 0.99
-    const blurPx = Math.max(1.2, W * g.blur * (1 + addK * 0.85))
-
-    // 통로 밖 주변부 흐림
-    const blurLayer = makeCanvas(W, H)
-    blurLayer.ctx.filter = `blur(${blurPx}px)`
-    blurLayer.ctx.drawImage(base, 0, 0)
-    blurLayer.ctx.filter = 'none'
-    const mask = makeCanvas(W, H)
-    mask.ctx.fillStyle = '#fff'
-    mask.ctx.fillRect(0, 0, W, H)
-    mask.ctx.globalCompositeOperation = 'destination-out'
-    mask.ctx.beginPath()
-    mask.ctx.moveTo(cx - wt, topY)
-    mask.ctx.bezierCurveTo(cx - wt * 0.55, H * 0.42, cx - wb * 1.25, H * 0.6, cx - wb, botY)
-    mask.ctx.lineTo(cx + wb, botY)
-    mask.ctx.bezierCurveTo(cx + wb * 1.25, H * 0.6, cx + wt * 0.55, H * 0.42, cx + wt, topY)
-    mask.ctx.closePath()
-    mask.ctx.fill()
-    blurLayer.ctx.globalCompositeOperation = 'destination-in'
-    blurLayer.ctx.drawImage(mask.c, 0, 0)
-    ctx.save()
-    ctx.globalAlpha = 0.88
-    ctx.drawImage(blurLayer.c, 0, 0)
-    ctx.restore()
-
-    /* 안경알 프레임 */
-    const lens = (c2: CanvasRenderingContext2D) => {
-      c2.beginPath()
-      const r = lensH * 0.3
-      c2.moveTo(padX + r, padY)
-      c2.lineTo(W - padX - r, padY)
-      c2.quadraticCurveTo(W - padX, padY, W - padX, padY + r)
-      c2.lineTo(W - padX, H - padY - r)
-      c2.quadraticCurveTo(W - padX, H - padY, W - padX - r, H - padY)
-      c2.lineTo(padX + r, H - padY)
-      c2.quadraticCurveTo(padX, H - padY, padX, H - padY - r)
-      c2.lineTo(padX, padY + r)
-      c2.quadraticCurveTo(padX, padY, padX + r, padY)
-      c2.closePath()
+  const switchMode = (m: SimMode) => {
+    setMode(m)
+    if (m === 'single') {
+      setLeftKey('double')
+      setRightKey('spherical')
+      setAdd(0.75)
+    } else {
+      setLeftKey('advanced')
+      setRightKey('entry')
+      setAdd(1.5)
     }
-    ctx.save()
-    lens(ctx)
-    ctx.strokeStyle = 'rgba(255,255,255,.95)'
-    ctx.lineWidth = Math.max(2, W * 0.004)
-    ctx.stroke()
-    ctx.restore()
-
-    /* 점선 모래시계 — 원용 / 누진대 / 근용 */
-    ctx.save()
-    lens(ctx)
-    ctx.clip()
-    ctx.setLineDash([5, 5])
-    ctx.lineWidth = 1.4
-    ctx.strokeStyle = 'rgba(255,255,255,.9)'
-    // 원용부 상단 경계
-    ctx.beginPath()
-    ctx.moveTo(padX + lensW * 0.03, topY + lensH * 0.2)
-    ctx.quadraticCurveTo(cx, topY + lensH * 0.29, W - padX - lensW * 0.03, topY + lensH * 0.2)
-    ctx.stroke()
-    // 원용부 → 누진대 좌우
-    ctx.beginPath()
-    ctx.moveTo(padX + lensW * 0.03, topY + lensH * 0.2)
-    ctx.bezierCurveTo(cx - wt * 0.5, H * 0.47, cx - wb * 1.2, H * 0.62, cx - wb, botY - lensH * 0.12)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.moveTo(W - padX - lensW * 0.03, topY + lensH * 0.2)
-    ctx.bezierCurveTo(cx + wt * 0.5, H * 0.47, cx + wb * 1.2, H * 0.62, cx + wb, botY - lensH * 0.12)
-    ctx.stroke()
-    // 근용부 하단 경계
-    ctx.beginPath()
-    ctx.moveTo(cx - wb, botY - lensH * 0.12)
-    ctx.quadraticCurveTo(cx, botY - lensH * 0.03, cx + wb, botY - lensH * 0.12)
-    ctx.stroke()
-    ctx.restore()
-
-    // 통로 폭 라벨
-    ctx.save()
-    ctx.font = `800 ${Math.round(W * 0.021)}px -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
-    ctx.fillStyle = 'rgba(255,255,255,.92)'
-    ctx.shadowColor = 'rgba(0,0,0,.45)'
-    ctx.shadowBlur = 6
-    ctx.fillText(`가입도 +${add.toFixed(2)}`, padX + W * 0.02, padY + H * 0.075)
-    ctx.textAlign = 'right'
-    ctx.fillText(`시야 ${g.field}%`, W - padX - W * 0.02, padY + H * 0.075)
-    ctx.restore()
   }
 
-  const current = GRADE[grade]
+  const addRange = mode === 'prog' ? { min: 0.75, max: 3, step: 0.25 } : { min: 0, max: 2.5, step: 0.25 }
+  const addK = mode === 'prog' ? Math.max(0, Math.min(1, (add - 0.75) / 1.75)) : Math.max(0, Math.min(1, 1 - add / 2.5))
+
+  const summary = useMemo(() => {
+    if (mode === 'prog') {
+      return [
+        { label: '왼쪽 렌즈', value: left.label, note: `시야 폭 ${left.field}%` },
+        { label: '오른쪽 렌즈', value: right.label, note: `시야 폭 ${right.field}%` },
+        { label: '가입도', value: `+${add.toFixed(2)}`, note: add >= 2 ? '통로가 좁아짐' : '무난한 통로' },
+      ]
+    }
+    return [
+      { label: '왼쪽 렌즈', value: left.label, note: left.note },
+      { label: '오른쪽 렌즈', value: right.label, note: right.note },
+      { label: '근거리', value: add <= 0.5 ? '흐림' : '보정', note: add <= 0.5 ? '가입도가 없어 가까운 글씨가 번짐' : '가입도로 가까운 글씨를 보정' },
+    ]
+  }, [mode, left, right, add])
 
   return (
     <GuideShell
       id="progressive"
       go={go}
       scene={
-        <>
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {(['entry', grade === 'entry' ? 'mid' : grade] as Grade[]).map((gr, i) => (
-              <div key={gr + i}>
-                <div className="mb-1.5 flex items-center justify-between px-0.5">
-                  <span className="text-[11.5px] font-extrabold" style={{ color: i === 0 ? 'var(--sub)' : 'var(--brand)' }}>
-                    {i === 0 ? '기본 설계' : `${GRADE[gr].label} 설계`}
-                  </span>
-                  <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">시야 폭 {GRADE[gr].field}%</span>
+        <div className="sim-shell overflow-hidden rounded-[20px] p-2 sm:p-2.5">
+          {/* 상단 탭 */}
+          <div className="flex flex-wrap items-center gap-1.5 px-1 pb-2">
+            <span className="mr-1 text-[9.5px] font-extrabold tracking-[0.16em] text-white/35">VISION SIMULATOR</span>
+            <button className="sim-tab focus-ring" data-on={mode === 'prog'} onClick={() => switchMode('prog')}>
+              누진다초점
+            </button>
+            <button className="sim-tab focus-ring" data-on={mode === 'single'} onClick={() => switchMode('single')}>
+              단초점
+            </button>
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                className="sim-btn focus-ring"
+                data-on={!twoUp}
+                onClick={() => setTwoUp(false)}
+                title="렌즈 한 개만 크게 보기"
+              >
+                <Icon name="eye" size={13} /> 1개
+              </button>
+              <button className="sim-btn focus-ring" data-on={twoUp} onClick={() => setTwoUp(true)} title="왼쪽·오른쪽 나란히 보기">
+                <Icon name="grid" size={13} /> 2개 나란히
+              </button>
+            </div>
+          </div>
+
+          {/* 안경 장면 */}
+          <EyewearStage src={asset(IMG)} opt={{ mode, left, right, twoUp, view, sph, add, cyl }} aspect={2.2} />
+
+          {/* 왼쪽 / 오른쪽 렌즈 등급 */}
+          <div className="mt-2 grid gap-1.5">
+            {[
+              { side: '왼쪽 렌즈', g: left, set: setLeftKey },
+              { side: '오른쪽 렌즈', g: right, set: setRightKey },
+            ].map(({ side, g, set }) => (
+              <div key={side} className="flex items-center gap-1.5 rounded-[10px] bg-white/[0.05] px-2 py-1.5">
+                <span className="w-[52px] shrink-0 text-[9.5px] font-extrabold tracking-[0.03em] text-white/45">{side}</span>
+                <div className="flex flex-1 gap-1 overflow-x-auto no-scrollbar">
+                  {grades.map((x) => (
+                    <button
+                      key={x.key}
+                      className="sim-index focus-ring"
+                      data-on={x.key === g.key}
+                      onClick={() => set(x.key)}
+                      disabled={!twoUp ? side === '오른쪽 렌즈' : false}
+                      style={!twoUp && side === '오른쪽 렌즈' ? { opacity: 0.35 } : undefined}
+                    >
+                      {x.label}
+                    </button>
+                  ))}
                 </div>
-                <Stage aspect={4 / 3} maxVh={42}>
-                  <SceneCanvas src={asset(IMG)} render={render(gr)} version={`p-${gr}-${add}`} />
-                </Stage>
+                <span className="hidden shrink-0 text-[10px] font-semibold text-white/35 sm:inline">{g.note}</span>
               </div>
             ))}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-0.5">
-            <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--sub)]">
-              <span className="h-2 w-2 rounded-full bg-white ring-1 ring-black/20" /> 안경알
-            </span>
-            <span className="text-[11px] text-[var(--sub-2)]">
-              점선 안쪽(원용 → 누진대 → 근용)이 편하게 보이는 통로입니다. 바깥은 흐려집니다.
+
+          {/* 하단 컨트롤 바 */}
+          <div className="mt-1.5 flex flex-wrap items-end gap-x-4 gap-y-2 rounded-[12px] bg-[#0c1016]/80 px-3 py-2.5">
+            <div className="w-[150px] shrink-0">
+              <SimSlider label="SPH" value={sph} display={`${sph.toFixed(2)}`} min={-8} max={-1} step={0.25} onChange={setSph} />
+            </div>
+            <div className="w-[150px] shrink-0">
+              <SimSlider
+                label={mode === 'prog' ? 'ADD 가입도' : 'ADD 근거리'}
+                value={add}
+                display={`+${add.toFixed(2)}`}
+                min={addRange.min}
+                max={addRange.max}
+                step={addRange.step}
+                onChange={setAdd}
+              />
+            </div>
+            <div className="ml-auto flex items-center gap-1.5">
+              <span className="hidden text-[10px] font-extrabold text-white/30 sm:block">
+                {mode === 'prog' ? `통로 ${left.field}% / ${right.field}%` : `근거리 ${addK < 0.5 ? '흐림' : '보정'}`}
+              </span>
+              <button className="sim-btn focus-ring" data-on={view === 'blur'} onClick={() => setView('blur')}>
+                블러
+              </button>
+              <button className="sim-btn focus-ring" data-on={view === 'contour'} onClick={() => setView('contour')}>
+                등고선
+              </button>
+              <button
+                className="sim-btn focus-ring"
+                onClick={() => {
+                  setSph(-5.5)
+                  setAdd(mode === 'prog' ? 1.5 : 0.75)
+                  setView('blur')
+                  setTwoUp(true)
+                }}
+              >
+                <Icon name="refresh" size={12} /> 복귀
+              </button>
+            </div>
+          </div>
+
+          {/* 안내 한 줄 */}
+          <div className="mt-1.5 flex items-start gap-1.5 px-1 text-[10.5px] leading-snug text-white/45">
+            <Icon name="info" size={12} className="mt-[1px] shrink-0" />
+            <span>
+              {mode === 'prog'
+                ? '원거리(도시) → 중간거리(노트북 글씨) → 근거리(스마트폰 글씨) 순으로 통로가 이어집니다. 등급이 높을수록 양옆이 덜 흐려집니다.'
+                : '중심은 선명하고, 가입도가 낮으면 가까운 글씨가 흐려집니다. 구면보다 양면비구면이 가장자리까지 덜 흐립니다.'}
             </span>
           </div>
-        </>
+        </div>
       }
       controls={
-        <div className="grid gap-3 md:grid-cols-[auto_1fr] md:items-end">
-          <Seg
-            value={grade}
-            onChange={setGrade}
-            label="설계 등급"
-            options={[
-              { value: 'entry', label: '기본' },
-              { value: 'mid', label: '고급' },
-              { value: 'premium', label: '최고급' },
-              { value: 'custom', label: '프리미엄' },
-            ]}
-          />
-          <Slider
-            label="가입도"
-            display={`+${add.toFixed(2)}`}
-            min={1}
-            max={4}
-            step={0.25}
-            value={add}
-            onChange={setAdd}
-            minLabel="+1.00"
-            maxLabel="+4.00"
-            brandTrack
-          />
+        <div className="grid gap-3">
+          <div className="grid gap-2 sm:grid-cols-3">
+            {summary.map((s) => (
+              <div key={s.label} className="rounded-[12px] border border-[var(--line)] bg-[var(--card-2)] px-3 py-2">
+                <div className="text-[10px] font-extrabold tracking-[0.02em] text-[var(--sub-2)]">{s.label}</div>
+                <div className="mt-0.5 text-[14px] font-extrabold">{s.value}</div>
+                <div className="text-[10.5px] leading-snug text-[var(--sub)]">{s.note}</div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={() => go('#/prices?kind=progressive')} className="btn btn-soft btn-sm focus-ring">
+              누진 가격 보기 <Icon name="right" size={13} />
+            </button>
+            <button onClick={() => go('#/compare?cat=progressive')} className="btn btn-ghost btn-sm focus-ring">
+              <Icon name="grid" size={13} /> 2종 나란히 비교
+            </button>
+          </div>
         </div>
       }
       facts={[
-        { label: '시야 폭', value: `${current.field}%` },
-        { label: '가입도', value: `+${add.toFixed(2)}` },
-        { label: '적응', value: grade === 'entry' ? '3~7일' : '1~3일' },
+        { label: '왼쪽', value: left.label },
+        { label: '오른쪽', value: right.label },
+        { label: 'ADD', value: `+${add.toFixed(2)}` },
       ]}
       notes={[
         {
           title: '등급이 올라가면',
-          body: '원·중·근거리 사이 전환부가 부드러워지고, 곁눈질로 볼 때 흔들리는 면적이 줄어듭니다. 같은 도수라도 체감이 크게 다릅니다.',
+          body: '원·중·근거리로 이어지는 통로가 넓어지고, 곁눈질할 때 흔들리는 면적이 줄어듭니다. 같은 도수라도 체감 차이가 큽니다.',
           tone: 'brand',
         },
         {
           title: '가입도가 높아지면',
-          body: '가까운 거리에 맞춰지는 힘이 커지는 대신 누진대(통로)가 좁아지고 주변부 흐림이 강해집니다. +2.00를 넘으면 등급을 한 단계 올리는 편이 편합니다.',
+          body: '가까운 거리에 맞춰지는 힘이 커지는 대신 통로가 좁아지고 주변부 흐림이 강해집니다. +2.00를 넘으면 등급을 한 단계 올리는 편이 편합니다.',
         },
         {
-          title: '처음 쓰는 분',
-          body: '기본 설계는 가격 부담이 적지만 시야 폭이 좁아 적응이 오래 걸릴 수 있습니다. 40대 중반 첫 누진이라면 고급 이상을 권합니다.',
+          title: '단초점 손님께',
+          body: '단초점 탭에서 같은 장면을 보여 주면 "가까운 글씨가 왜 흐린지"가 한 번에 설명됩니다. 가입도를 올린 안경과 비교해 보세요.',
           tone: 'gold',
         },
       ]}

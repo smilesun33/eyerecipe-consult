@@ -6,6 +6,7 @@ import { edgeThickness, eyeShrink, fieldOfView } from '../lib/optics'
 import { EYE_LENS, type Poly } from '../data/lensShapes'
 import { Slider, Seg, Icon } from '../ui'
 import { asset } from '../lib/asset'
+import { ThicknessSim } from '../components/ThicknessSim'
 
 type Design = 'spherical' | 'aspheric' | 'double'
 type Tab = 'edge' | 'grid' | 'eye' | 'thick' | 'triple'
@@ -327,39 +328,27 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
             </p>
           </div>
         ) : tab === 'thick' ? (
-          <div className="overflow-hidden rounded-[16px] bg-[#0f1319] ring-1 ring-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-3 pt-3.5 text-[11px] font-bold text-white/60 md:px-5">
-              <span>렌즈 단면 (가로 68mm 기준) — 구면 / 비구면 / 양면비구면</span>
-              <span>
-                도수 {power.toFixed(2)}D · 굴절률 {index.toFixed(2)}
-              </span>
-            </div>
-            <img
-              src={asset('images/surface-thickness.jpg')}
-              alt="구면·비구면·양면비구면 렌즈 단면 비교 — 비구면은 앞면(위)을, 양면비구면은 앞면과 뒷면을 함께 깎습니다"
-              width={1600}
-              height={1200}
-              className="block w-full select-none"
-              draggable={false}
-            />
-            <div className="grid gap-x-2 gap-y-1.5 px-4 pb-4 pt-3 sm:grid-cols-3 md:px-5">
+          <div className="grid gap-2.5">
+            <ThicknessSim />
+            <div className="grid gap-x-2 gap-y-1.5 sm:grid-cols-3">
               {(['spherical', 'aspheric', 'double'] as Design[]).map((d) => {
                 const on = d === design
                 return (
                   <div
                     key={d}
-                    className="flex items-center justify-between gap-2 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-extrabold"
-                    style={{ background: on ? 'rgba(255,255,255,.94)' : 'rgba(255,255,255,.07)', color: on ? '#14161a' : 'rgba(255,255,255,.66)' }}
+                    className="flex items-center justify-between gap-2 rounded-[9px] border border-[var(--line)] px-2.5 py-1.5 text-[11.5px] font-extrabold"
+                    style={{ background: on ? 'var(--brand-soft)' : '#fff', color: on ? 'var(--brand-ink)' : 'var(--sub)' }}
                   >
                     <span>{DESIGN_LABEL[d]}</span>
                     <span className="mono">{edgeThickness(d, power, index).toFixed(1)}mm</span>
                   </div>
                 )
               })}
-              <p className="text-[10.5px] leading-relaxed text-white/40 sm:col-span-3">
-                같은 도수·굴절률에서의 가장자리 두께입니다. 실제 두께는 렌즈 지름과 재질에 따라 달라집니다.
-              </p>
             </div>
+            <p className="text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+              왼쪽·오른쪽 렌즈의 굴절률과 설계를 각각 바꿔 보세요. 단면 비교에서 오른쪽 렌즈가 기준보다 몇 % 얇은지 배지로 나옵니다.
+              같은 도수·지름(70mm) 기준 근사값이며, 실제 두께는 렌즈 지름과 재질에 따라 달라집니다.
+            </p>
           </div>
         ) : tab === 'grid' ? (
           <SplitStage

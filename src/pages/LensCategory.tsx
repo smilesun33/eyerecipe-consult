@@ -375,10 +375,19 @@ export default function LensCategory({ id, go }: { id: string; go: (p: string) =
           </div>
         </div>
 
-        <div className="mt-4">
-          <div className="eyebrow">{cat.en}</div>
-          <h1 className="h1 mt-1">{cat.title}</h1>
-          <p className="lead mt-2 max-w-[760px]">{lead[cat.id]}</p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <div className="eyebrow">{cat.en}</div>
+            <h1 className="h1 mt-1">{cat.title}</h1>
+            <p className="lead mt-2 max-w-[760px]">{lead[cat.id]}</p>
+          </div>
+          <button
+            onClick={() => go(`#/compare?cat=${cat.id === 'special' ? 'special' : cat.id}`)}
+            className="btn btn-dark focus-ring shrink-0"
+            data-compare-entry={cat.id}
+          >
+            <Icon name="grid" size={15} /> 2종 나란히 비교
+          </button>
         </div>
 
         {cat.id === 'basic' && <BasicPage />}
