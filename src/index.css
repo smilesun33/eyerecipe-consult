@@ -1507,6 +1507,8 @@ body {
   padding: 2px 4px;
 }
 .dx-disc em {
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-style: normal;
   font-size: 10.5px;
   font-weight: 800;
@@ -1578,6 +1580,23 @@ body {
   background: rgba(255, 255, 255, 0.22);
   border-color: #fff;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+/* 폰 화면 — 게이지를 짜부라뜨리지 않게 라벨 폭을 줄입니다 */
+@media (max-width: 639px) {
+  .dx-gauge {
+    grid-template-columns: 76px minmax(0, 1fr) 30px;
+    gap: 8px;
+  }
+  .dx-gauge > span:first-child {
+    font-size: 10px;
+  }
+  .dx-gauge .track {
+    height: 12px;
+  }
+  .dx-descored {
+    display: none;
+  }
 }
 
 /* ------------------------- 시뮬레이터 · 등급 칩 컬럼색 ------------------------- */

@@ -400,7 +400,7 @@ function SideCard({
         <PriceGrid line={line} unit={unit} />
 
         {/* 시야 썸네일 + 5개 게이지 — 남는 높이는 여기서 흡수해 하단 빈 공간을 없앱니다 */}
-        <div className="grid flex-1 grid-cols-[172px_minmax(0,1fr)] items-stretch gap-3">
+        <div className="grid flex-1 grid-cols-[112px_minmax(0,1fr)] items-stretch gap-2.5 sm:grid-cols-[172px_minmax(0,1fr)] sm:gap-3">
           <VisionThumb line={line} label="시야 영역" />
           <div className="flex h-full flex-col justify-between gap-[11px] py-0.5">
             {labels.map((l, i) => (
@@ -577,7 +577,7 @@ export default function Compare({ go }: { go: (p: string) => void }) {
             {scoped && <div className="flex-1" />}
 
             {/* 단위 · 할인율 · 펜 — 좁은 가로(1080)에서는 한 줄 아래로 내려 잘리지 않게 */}
-            <div className="ml-auto flex items-center gap-2 max-[1150px]:basis-full max-[1150px]:justify-end">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-[1150px]:basis-full max-[1150px]:justify-end">
             <div className="dx-unit" data-swipe-ignore>
               <button type="button" data-on={unit === 'man'} onClick={() => setUnit('man')} title="만원 단위로 보기">
                 만원
