@@ -17,11 +17,12 @@ import {
 } from '../data/lenses'
 import { CATEGORIES, PROGRESSIVE_BRANDS, SPECIAL_ITEMS, categoryById } from '../data/categories'
 import { PriceText } from '../lib/priceEdit'
-import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, ToniformPanel, VariluxEyezenPanel, AsahiReliefPanel } from './FunctionPanels'
+import { MiniCard, NikonOfficePanel, VariluxOfficePanel, AsahiOfficePanel, ToniformPanel, VariluxEyezenPanel, AsahiReliefPanel, OfficeVisuals, ReliefVisuals } from './FunctionPanels'
 import { useStore } from '../lib/store'
 import { BasicCompare } from '../components/BasicCompare'
 import { Icon } from '../ui'
 import { asset } from '../lib/asset'
+import { INFOGRAPHICS, Infographic } from '../components/Infographic'
 
 /* --------------------------------- 공통 타입 --------------------------------- */
 
@@ -554,18 +555,11 @@ function DoublePage() {
         sub="100% 개인 맞춤형 단초점. 주변부 흐림(수차)을 최소화해 넓고 편안한 단초점 시야를 만듭니다."
       />
       <div className="mt-3 grid gap-3 md:grid-cols-[1.15fr_1fr]">
-        <figure className="card overflow-hidden">
-          <img
-            src={asset('images/asahi-monovision-compare.jpg')}
-            alt="일반렌즈와 다스 모노비전·모노비전의 주변부 흐림 비교"
-            loading="lazy"
-            className="block w-full bg-[#faf8f2] object-contain"
-          />
-          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-            일반렌즈는 주변부 흐림 현상이 남습니다. 다스 모노비전·모노비전은 하이테크놀로지 점 가공으로 수차를 최소화해 넓이
-            편안한 시야를 제공합니다.
-          </figcaption>
-        </figure>
+        <Infographic
+          src={INFOGRAPHICS.monovision}
+          alt="모노비전 vs 양안 누진 — 한쪽은 먼 곳, 한쪽은 가까운 곳을 맡는 방식"
+          caption="모노비전과 양안 누진의 차이. 다스 모노비전·모노비전은 점 가공으로 수차를 최소화해 주변부 흐림을 줄입니다."
+        />
         <div className="grid gap-3">
           <MiniCard
             name="다스 모노비전 프로"
@@ -700,8 +694,7 @@ function NikonReliefPanel() {
   return (
     <div className="mt-3 grid gap-3">
       <div className="card overflow-hidden">
-        <div className="grid md:grid-cols-[1.02fr_1fr]">
-          <div className="p-4 md:p-5">
+        <div className="p-4 md:p-5">
             <div className="eyebrow">NIKON · RELAXSEE NEO</div>
             <h3 className="mt-1 text-[16.5px] font-extrabold leading-snug">가까운 곳을 오래 보면 모양체근이 긴장합니다</h3>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sub)]">
@@ -721,44 +714,22 @@ function NikonReliefPanel() {
                 </div>
               ))}
             </div>
-          </div>
-          <figure className="flex flex-col border-t border-[var(--line)] bg-[#f7f3ea] p-3 md:border-l md:border-t-0">
-            <img
-              src={asset('images/nikon-relief-eye.jpg')}
-              alt="먼 곳과 가까운 곳을 볼 때 수정체와 모양체근의 상태"
-              loading="lazy"
-              className="block h-full w-full flex-1 rounded-[10px] object-cover object-center"
-            />
-            <figcaption className="mt-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
-              먼 곳 ↔ 가까운 곳 · 가까이 볼수록 과도하게 긴장되는 모양체근 (니콘 카탈로그)
-            </figcaption>
-          </figure>
         </div>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2">
-        <figure className="card overflow-hidden">
-          <img
-            src={asset('images/nikon-relief-zone.jpg')}
-            alt="릴랙씨 네오의 클리어존과 릴랙스존"
-            loading="lazy"
-            className="block aspect-[16/9] w-full object-cover object-center"
-          />
-          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-            <b className="text-[var(--ink)]">클리어존</b>은 먼 거리를 선명하게, <b className="text-[var(--ink)]">릴랙스존</b>은 가까운 거리에서 눈의 긴장을 최소화합니다.
-          </figcaption>
-        </figure>
-        <figure className="card overflow-hidden">
-          <img
-            src={asset('images/nikon-relief-bluv.jpg')}
-            alt="BLUV PLUS — 양면 자외선 차단 · 블루라이트 눈 보호 · 스마트폰을 고려한 설계"
-            loading="lazy"
-            className="block aspect-[16/9] w-full bg-[#faf8f2] object-contain object-top"
-          />
-          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">클리어존 · 릴랙스존</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            <b className="text-[var(--ink)]">클리어존</b>은 먼 거리를 선명하게, <b className="text-[var(--ink)]">릴랙스존</b>은 가까운 거리에서 눈의 긴장을 최소화합니다. 가까이 볼수록 과도하게 긴장되는 모양체근의 부담을 렌즈가 나눠 맡습니다.
+          </p>
+        </div>
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">BLUV PLUS</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
             <b className="text-[var(--ink)]">BLUV PLUS</b> — 양면 자외선 차단(E-SPF 25) · 블루라이트 평균 34.5% 이상 필터링(청광영역 380~500nm) · 스크린 부스터로 근용 시야 최대 8% 확대.
-          </figcaption>
-        </figure>
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-3 md:grid-cols-[1.15fr_1fr]">
@@ -814,6 +785,7 @@ function FunctionPage() {
         title="오피스 렌즈"
         sub="실내 전용. 모니터·서류·회의실 거리에 맞춰 설계가 나뉩니다. 운전·원거리에는 쓰지 않는다고 꼭 안내하세요."
       />
+      <OfficeVisuals />
       <NikonOfficePanel />
       <BrandSection block={NIKON_OFFICE_BLOCK} />
       <VariluxOfficePanel />
@@ -829,6 +801,7 @@ function FunctionPage() {
         title="피로완화 렌즈"
         sub="가까운 거리를 오래 볼 때 조절 부담을 덜어 주는 설계. 40대 전후·스마트폰 사용이 많은 손님에게."
       />
+      <ReliefVisuals />
       <NikonReliefPanel />
       <BrandSection block={NIKON_RELAX_BLOCK} />
       <VariluxEyezenPanel />
@@ -844,16 +817,16 @@ function FunctionPage() {
 /* -------------------------------- ④ 누진다초점 -------------------------------- */
 
 
-/** 니콘 누진 8라인 — 카탈로그 시야 비교 컷과 추천 고객 */
-const PROGRESSIVE_SHOTS: { name: string; img: string; who: string[] }[] = [
-  { name: '프레지오 엔트리', img: 'images/prog-entry.jpg', who: ['초기 노안의 첫 누진렌즈 착용자'] },
-  { name: '프레지오 퍼스트', img: 'images/prog-first.jpg', who: ['일상생활 중 운전이 잦은 고객', '좌우 시야 움직임에 울렁임을 느끼는 고객'] },
-  { name: '프레지오 무브 INF', img: 'images/prog-move.jpg', who: ['다양한 프레임 선택과 개인 안면 구조에 맞는 편안한 렌즈를 원하는 고객'] },
-  { name: '프레지오 어드밴스 Z', img: 'images/prog-advance.jpg', who: ['다양한 디지털 기기를 사용하는 고객', '편안하고 빠른 적응을 원하는 고객'] },
-  { name: '프레지오 와이드 Z', img: 'images/prog-wide.jpg', who: ['동적 시선 이동이 많은 고객', '울렁임에 예민하며 넓은 원용 시야를 원하는 고객'] },
-  { name: '프레지오 파워 Z', img: 'images/prog-power.jpg', who: ['가입도 2.00 이상 고객', '울렁임과 시야 왜곡에 민감한 고객', '골프 등 활동적인 고객·스포츠를 즐기는 고객'] },
-  { name: '씨맥스 마스터 Z', img: 'images/prog-master.jpg', who: ['고도수·고난시에도 안정적인 시야를 원하는 고객', '누진렌즈 장시간 사용 시 피로함을 느끼는 고객'] },
-  { name: '씨맥스 얼티밋 Z', img: 'images/prog-ultimate.jpg', who: ['도수 변화에 예민하며, 밝기에 따라 시력 변화를 많이 느끼는 고객'] },
+/** 니콘 누진 8라인 — 추천 고객 (시야 폭은 아래 등급 인포그래픽으로 한 번에 설명) */
+const PROGRESSIVE_SHOTS: { name: string; who: string[] }[] = [
+  { name: '프레지오 엔트리', who: ['초기 노안의 첫 누진렌즈 착용자'] },
+  { name: '프레지오 퍼스트', who: ['일상생활 중 운전이 잦은 고객', '좌우 시야 움직임에 울렁임을 느끼는 고객'] },
+  { name: '프레지오 무브 INF', who: ['다양한 프레임 선택과 개인 안면 구조에 맞는 편안한 렌즈를 원하는 고객'] },
+  { name: '프레지오 어드밴스 Z', who: ['다양한 디지털 기기를 사용하는 고객', '편안하고 빠른 적응을 원하는 고객'] },
+  { name: '프레지오 와이드 Z', who: ['동적 시선 이동이 많은 고객', '울렁임에 예민하며 넓은 원용 시야를 원하는 고객'] },
+  { name: '프레지오 파워 Z', who: ['가입도 2.00 이상 고객', '울렁임과 시야 왜곡에 민감한 고객', '골프 등 활동적인 고객·스포츠를 즐기는 고객'] },
+  { name: '씨맥스 마스터 Z', who: ['고도수·고난시에도 안정적인 시야를 원하는 고객', '누진렌즈 장시간 사용 시 피로함을 느끼는 고객'] },
+  { name: '씨맥스 얼티밋 Z', who: ['도수 변화에 예민하며, 밝기에 따라 시력 변화를 많이 느끼는 고객'] },
 ]
 
 
@@ -861,14 +834,12 @@ const PROGRESSIVE_SHOTS: { name: string; img: string; who: string[] }[] = [
 const VARILUX_SERIES: {
   title: string
   lines: string[]
-  img?: string
   points: string[]
   who: string[]
 }[] = [
   {
     title: '리버티',
     lines: ['리버티 클래식', '리버티 3.0', '리버티 3.0 Fit'],
-    img: 'images/varilux-prog-liberty.jpg',
     points: ['넓은 근거리 시야로 편안한 근거리 시생활', '선명한 초점으로 깨끗한 시야', '매끄러운 시선 이동으로 빠르고 편안한 적응'],
     who: ['쉽고 편안한 누진 렌즈 적응을 원하는 고객', '첫 누진 렌즈 착용 고객', '합리적인 가격으로 고품질 누진을 원하는 고객'],
   },
@@ -902,10 +873,14 @@ function VariluxProgressivePanel() {
 
   return (
     <div className="mt-3 grid gap-3">
+      <Infographic
+        src={INFOGRAPHICS.progGrades}
+        alt="누진렌즈 등급별 시야 폭 — 입문 52% · 실속 62% · 고급 74% · 최고급 88%"
+        caption="리버티에서 Varilux XR로 올라갈수록 시야 폭이 넓어집니다. 어느 단계까지 올릴지 이 한 장으로 정합니다."
+      />
       {VARILUX_SERIES.map((s) => (
         <div key={s.title} className="card overflow-hidden">
-          <div className={`grid ${s.img ? 'md:grid-cols-[1fr_1.1fr]' : ''}`}>
-            <div className="p-4 md:p-5">
+          <div className="p-4 md:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="tag tag-blue">바리락스</span>
                 <span className="text-[15.5px] font-extrabold">{s.title}</span>
@@ -929,15 +904,6 @@ function VariluxProgressivePanel() {
               <div className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
                 추천 · {s.who.join(' / ')}
               </div>
-            </div>
-            {s.img && (
-              <figure className="border-t border-[var(--line)] bg-[#0d1116] p-3 md:border-l md:border-t-0">
-                <img src={asset(s.img)} alt={`${s.title} 시야 비교`} loading="lazy" className="block w-full rounded-[10px]" />
-                <figcaption className="mt-2 text-[10.5px] leading-snug text-white/60">
-                  {s.title} 제품 이점 — 근거리 시야와 시선 이동 (바리락스 카탈로그)
-                </figcaption>
-              </figure>
-            )}
           </div>
         </div>
       ))}
@@ -1077,29 +1043,27 @@ function ProgressivePage() {
           <SectionHead
             tag="니콘"
             title="니콘 누진 8라인 · 시야 비교"
-            sub="카탈로그 시야 비교 컷으로 라인별 차이를 먼저 보여 주고, 아래 가격 카드에서 굴절률별 금액을 확인하세요."
+            sub="등급이 올라갈수록 원거리·근거리 시야 폭이 넓어집니다. 라인별 추천 고객을 함께 보세요."
           />
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Infographic
+            className="mt-3"
+            src={INFOGRAPHICS.progGrades}
+            alt="누진렌즈 등급별 시야 폭 — 입문 52% · 실속 62% · 고급 74% · 최고급 88%"
+            caption="등급이 높을수록 원거리·근거리 시야가 넓어집니다 — 라인업을 올릴 이유를 이 한 장으로 설명합니다."
+          />
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {PROGRESSIVE_SHOTS.map((p) => (
-              <figure key={p.name} className="card overflow-hidden">
-                <img
-                  src={asset(p.img)}
-                  alt={`${p.name} 시야 비교`}
-                  loading="lazy"
-                  className="block aspect-[16/9] w-full bg-[#0b0f14] object-cover object-center"
-                />
-                <figcaption className="p-3">
-                  <div className="text-[12.5px] font-extrabold">{p.name}</div>
-                  <ul className="mt-1 grid gap-0.5">
-                    {p.who.map((w) => (
-                      <li key={w} className="flex items-start gap-1 text-[10.5px] leading-snug text-[var(--sub)]">
-                        <span className="mt-[2px] shrink-0 text-[var(--brand)]">·</span>
-                        {w}
-                      </li>
-                    ))}
-                  </ul>
-                </figcaption>
-              </figure>
+              <div key={p.name} className="card p-3">
+                <div className="text-[12.5px] font-extrabold">{p.name}</div>
+                <ul className="mt-1 grid gap-0.5">
+                  {p.who.map((w) => (
+                    <li key={w} className="flex items-start gap-1 text-[10.5px] leading-snug text-[var(--sub)]">
+                      <span className="mt-[2px] shrink-0 text-[var(--brand)]">·</span>
+                      {w}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
 

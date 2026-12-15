@@ -704,17 +704,6 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         ))}
       </div>
 
-      <details className="border-t border-[var(--line)] px-3.5 py-2">
-        <summary className="cursor-pointer list-none text-[10px] font-extrabold text-[var(--sub-2)]">
-          트랜지션스 공식 인포그래픽 원본 <span className="ml-1 font-semibold">(눌러서 펼치기)</span>
-        </summary>
-        <img
-          src={asset('images/gen-s-tech.jpg')}
-          alt="트랜지션스 GEN S 공식 인포그래픽 — GEN SPEED 2분 이내 탈색, GEN STYLE 8컬러, GEN SMART 최대 40%"
-          className="mx-auto mt-2 block w-full max-w-[380px] rounded-[10px]"
-          loading="lazy"
-        />
-      </details>
     </div>
   )
 

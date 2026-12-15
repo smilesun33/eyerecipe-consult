@@ -5,3 +5,4 @@ dist
 qa/*.png
 .libs
 .tmp-gen
+.qa-serve

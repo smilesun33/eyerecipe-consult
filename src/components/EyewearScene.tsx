@@ -425,19 +425,46 @@ export function buildEyewear(opt: SceneOpt) {
       ctx.fillStyle = vig
       ctx.fillRect(r.x, r.y, r.w, r.h)
 
-      // 거리 라벨 — 상담할 때 "어디를 보는지" 짚어 주기 좋게
+      // 거리 존 라벨 — 프레임 안에 알약(칩)으로 얹어 "어디를 보는지"가 한눈에 들어오게
       ctx.save()
-      ctx.font = `800 ${Math.max(8, r.w * 0.026)}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
       ctx.textAlign = 'left'
       ctx.textBaseline = 'middle'
-      ctx.shadowColor = 'rgba(0,0,0,0.55)'
-      ctx.shadowBlur = 5
-      const labels: [string, number][] = opt.mode === 'prog'
-        ? [['원거리', 0.1], ['중간거리', 0.4], ['근거리', 0.86]]
-        : [['중심', 0.1], ['가까운 글씨', 0.66]]
-      labels.forEach(([t, v]) => {
-        ctx.fillStyle = 'rgba(255,255,255,0.78)'
-        ctx.fillText(t, r.x + r.w * 0.055, r.y + r.h * v)
+      const fs = Math.max(7, r.w * 0.0235)
+      const sub = Math.max(6, r.w * 0.0185)
+      const padX = fs * 0.62
+      const pillH = fs * 1.95
+      ctx.font = `800 ${fs}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+      const labels: [string, string, number][] =
+        opt.mode === 'prog'
+          ? [
+              ['원거리', '스카이라인', 0.1],
+              ['중간거리', '간판·노트북', 0.4],
+              ['근거리', '스마트폰 40cm', 0.855],
+            ]
+          : [
+              ['원거리', '중심', 0.1],
+              ['근거리', '스마트폰 40cm', 0.74],
+            ]
+      labels.forEach(([t, s, v]) => {
+        const wMain = ctx.measureText(t).width
+        ctx.font = `700 ${sub}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+        const wSub = ctx.measureText(`· ${s}`).width
+        const gap = fs * 0.9
+        const w = padX * 2 + wMain + gap + wSub
+        const x = r.x + r.w * 0.045
+        const y = r.y + r.h * v
+        ctx.shadowColor = 'rgba(0,0,0,0.35)'
+        ctx.shadowBlur = 4
+        ctx.fillStyle = 'rgba(5,10,18,0.62)'
+        roundRect(ctx, x, y - pillH / 2, w, pillH, pillH / 2)
+        ctx.fill()
+        ctx.shadowBlur = 0
+        ctx.font = `800 ${fs}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+        ctx.fillStyle = '#ffffff'
+        ctx.fillText(t, x + padX, y)
+        ctx.font = `700 ${sub}px Pretendard, -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif`
+        ctx.fillStyle = 'rgba(214,229,245,0.9)'
+        ctx.fillText(`· ${s}`, x + padX + wMain + gap, y)
       })
       ctx.restore()
 

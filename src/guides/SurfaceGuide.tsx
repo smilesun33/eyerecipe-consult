@@ -7,6 +7,7 @@ import { EYE_LENS, type Poly } from '../data/lensShapes'
 import { Slider, Seg, Icon } from '../ui'
 import { asset } from '../lib/asset'
 import { ThicknessSim } from '../components/ThicknessSim'
+import { INFOGRAPHICS, Infographic } from '../components/Infographic'
 
 type Design = 'spherical' | 'aspheric' | 'double'
 type Tab = 'edge' | 'grid' | 'eye' | 'thick' | 'triple'
@@ -398,6 +399,11 @@ export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
       controls={controls}
       extra={
         <div className="grid gap-3">
+        <Infographic
+          src={INFOGRAPHICS.thicknessIndex}
+          alt="굴절률별 렌즈 두께 비교 — 1.50 기준, 1.60 약 25% · 1.67 약 41% · 1.74 약 57% 얇음"
+          caption="같은 도수라도 굴절률이 높을수록 가장자리가 얇아집니다 — 손님이 고민하는 '두께'를 숫자 대신 그림으로 설명합니다."
+        />
         <div className="rounded-[16px] border border-[var(--line)] bg-white p-3.5 sm:p-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>

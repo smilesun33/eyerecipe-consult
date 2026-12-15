@@ -124,39 +124,45 @@ export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
           {/* 안경 장면 */}
           <EyewearStage src={asset(IMG)} opt={{ mode, left, right, twoUp, view, sph, add, cyl }} aspect={2.2} />
 
-          {/* 왼쪽 / 오른쪽 렌즈 등급 */}
+          {/* 왼쪽 / 오른쪽 렌즈 등급 — 좌 블루 / 우 레드로 통일 */}
           <div className="mt-2 grid gap-1.5">
             {[
-              { side: '왼쪽 렌즈', g: left, set: setLeftKey },
-              { side: '오른쪽 렌즈', g: right, set: setRightKey },
-            ].map(({ side, g, set }) => (
-              <div key={side} className="flex items-center gap-1.5 rounded-[10px] bg-white/[0.05] px-2 py-1.5">
-                <span className="w-[52px] shrink-0 text-[9.5px] font-extrabold tracking-[0.03em] text-white/45">{side}</span>
-                <div className="flex flex-1 gap-1 overflow-x-auto no-scrollbar">
-                  {grades.map((x) => (
-                    <button
-                      key={x.key}
-                      className="sim-index focus-ring"
-                      data-on={x.key === g.key}
-                      onClick={() => set(x.key)}
-                      disabled={!twoUp ? side === '오른쪽 렌즈' : false}
-                      style={!twoUp && side === '오른쪽 렌즈' ? { opacity: 0.35 } : undefined}
-                    >
-                      {x.label}
-                    </button>
-                  ))}
+              { side: 'a' as const, name: '왼쪽 렌즈', g: left, set: setLeftKey },
+              { side: 'b' as const, name: '오른쪽 렌즈', g: right, set: setRightKey },
+            ].map(({ side, name, g, set }) => {
+              const off = !twoUp && side === 'b'
+              return (
+                <div key={name} className="flex items-center gap-1.5 rounded-[10px] bg-white/[0.05] px-2 py-1.5">
+                  <span className="sim-side-chip shrink-0" data-side={side}>
+                    {name}
+                  </span>
+                  <div className="flex flex-1 gap-1 overflow-x-auto no-scrollbar">
+                    {grades.map((x) => (
+                      <button
+                        key={x.key}
+                        className="sim-index focus-ring"
+                        data-side={side}
+                        data-on={x.key === g.key}
+                        onClick={() => set(x.key)}
+                        disabled={off}
+                        style={off ? { opacity: 0.35 } : undefined}
+                      >
+                        {x.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="hidden shrink-0 text-[10px] font-semibold text-white/35 sm:inline">{g.note}</span>
                 </div>
-                <span className="hidden shrink-0 text-[10px] font-semibold text-white/35 sm:inline">{g.note}</span>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
-          {/* 하단 컨트롤 바 */}
-          <div className="mt-1.5 flex flex-wrap items-end gap-x-4 gap-y-2 rounded-[12px] bg-[#0c1016]/80 px-3 py-2.5">
-            <div className="w-[150px] shrink-0">
-              <SimSlider label="SPH" value={sph} display={`${sph.toFixed(2)}`} min={-8} max={-1} step={0.25} onChange={setSph} />
+          {/* 하단 한 줄 컨트롤 — 슬라이더와 블러·등고선·복귀를 같은 줄에 */}
+          <div className="mt-1.5 flex flex-wrap items-end gap-x-3 gap-y-2 rounded-[12px] bg-[#0c1016]/80 px-3 py-2.5 md:flex-nowrap">
+            <div className="min-w-[132px] flex-1">
+              <SimSlider label="SPH 구면도수" value={sph} display={`${sph.toFixed(2)}`} min={-8} max={-1} step={0.25} onChange={setSph} />
             </div>
-            <div className="w-[150px] shrink-0">
+            <div className={`min-w-[132px] flex-1 ${mode === 'single' ? 'sim-off' : ''}`}>
               <SimSlider
                 label={mode === 'prog' ? 'ADD 가입도' : 'ADD 근거리'}
                 value={add}
@@ -167,18 +173,15 @@ export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
                 onChange={setAdd}
               />
             </div>
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="hidden text-[10px] font-extrabold text-white/30 sm:block">
-                {mode === 'prog' ? `통로 ${left.field}% / ${right.field}%` : `근거리 ${addK < 0.5 ? '흐림' : '보정'}`}
-              </span>
-              <button className="sim-btn focus-ring" data-on={view === 'blur'} onClick={() => setView('blur')}>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button className="sim-btn focus-ring !h-[38px] !px-4 !text-[12px]" data-on={view === 'blur'} onClick={() => setView('blur')}>
                 블러
               </button>
-              <button className="sim-btn focus-ring" data-on={view === 'contour'} onClick={() => setView('contour')}>
+              <button className="sim-btn focus-ring !h-[38px] !px-4 !text-[12px]" data-on={view === 'contour'} onClick={() => setView('contour')}>
                 등고선
               </button>
               <button
-                className="sim-btn focus-ring"
+                className="sim-btn focus-ring !h-[38px] !px-3 !text-[12px]"
                 onClick={() => {
                   setSph(-5.5)
                   setAdd(mode === 'prog' ? 1.5 : 0.75)

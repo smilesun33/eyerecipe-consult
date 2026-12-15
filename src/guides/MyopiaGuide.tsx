@@ -3,6 +3,7 @@ import { GuideShell } from '../components/GuideShell'
 import MyopiaProjection from '../components/MyopiaProjection'
 import { Icon, Seg } from '../ui'
 import { asset } from '../lib/asset'
+import { INFOGRAPHICS } from '../components/Infographic'
 import { won } from '../data/lenses'
 import { PriceText } from '../lib/priceEdit'
 
@@ -72,7 +73,7 @@ const PRICE_LIST: MyopiaProduct[] = [
 function CatalogShot({ src, caption, note }: { src: string; caption: string; note?: string }) {
   return (
     <figure className="overflow-hidden rounded-[16px] border border-[var(--line)] bg-white">
-      <img src={asset(src)} alt={caption} className="block w-full bg-white object-contain" />
+      <img src={asset(src)} alt={caption} className="block aspect-[16/10] w-full bg-white object-contain" />
       <figcaption className="border-t border-[var(--line)] bg-[#fafbfc] px-3.5 py-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
         {caption}
         {note && <span className="ml-1 text-[var(--sub)]">{note}</span>}
@@ -289,9 +290,9 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           </div>
         ) : (
           <CatalogShot
-            src="images/myopia-halt.jpg"
-            caption="바리락스 스텔리스트 H.A.L.T. — 중심부 착용 영역 약 9mm · 근시억제존 약 57.1mm · 11개 링"
-            note="고도화 비구면 마이크로렌즈 1,021개"
+            src={INFOGRAPHICS.myopiaPrinciple}
+            caption="근시억제 렌즈 원리 — 중심은 선명하게, 주변부는 근시 진행 신호를 줄입니다"
+            note="중심부 또렷한 시력 교정 · 주변부 미세렌즈 · 안구 길이 성장 속도 완화"
           />
         )
       }
@@ -459,18 +460,20 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
         <div className="grid gap-2">
         {tab === 'eye' && (
           <CatalogShot
-            src="images/myopia-eye.jpg"
-            caption="카탈로그 · 바리락스 스텔리스트 근시 진행 억제 원리"
-            note="망막 앞에 맺히는 억제 신호 / 황반에 초점을 맞혀 선명한 시력"
+            src={INFOGRAPHICS.myopiaPrinciple}
+            caption="근시억제 렌즈의 원리 — 중심부는 또렷하게 교정하고 주변부는 망막 앞쪽에 초점 신호를 둡니다"
+            note="스텔리스트 H.A.L.T. · 고도화 비구면 마이크로렌즈 1,021개 / 11개 링"
           />
         )}
         {tab === 'product' && (
           <div className="grid gap-2 sm:grid-cols-2">
-            <CatalogShot
-              src="images/myopia-lightsan.jpg"
-              caption="스텔리스트 프리벤시아 · Light Scan (E-SPF 35 · 블루 바이올렛 필터링)"
-              note="렌즈 앞·뒤면에서 자외선과 블루라이트를 함께 막습니다."
-            />
+            <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+              <div className="text-[11px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">LIGHT SCAN</div>
+              <div className="mt-1 text-[13.5px] font-extrabold">스텔리스트 프리벤시아 · Light Scan™</div>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--sub)]">
+                렌즈 앞·뒤면에서 자외선과 블루라이트를 함께 막습니다. E-SPF 35 · 블루 바이올렛 필터링.
+              </p>
+            </div>
             <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
               <div className="text-[11px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">CATALOG</div>
               <div className="mt-1 text-[13.5px] font-extrabold">스텔리스트 처방 범위</div>

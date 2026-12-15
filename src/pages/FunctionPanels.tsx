@@ -1,6 +1,7 @@
 import { asset } from '../lib/asset'
 import { Icon } from '../ui'
 import { PriceText } from '../lib/priceEdit'
+import { INFOGRAPHICS, Infographic } from '../components/Infographic'
 
 /** 기능성렌즈 화면의 카탈로그 패널 — 오피스(니콘 E-Life · 바리락스 이머시아)와 피로완화(니콘 릴랙씨 · 바리락스 아이젠 · 아사히라이트 이라이프). */
 
@@ -69,6 +70,42 @@ export function MiniCard({
   )
 }
 
+/** 오피스 섹션 공통 인포그래픽 — 브랜드와 상관없이 같은 두 장으로 설명합니다. */
+export function OfficeVisuals() {
+  return (
+    <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <Infographic
+        src={INFOGRAPHICS.officePosture}
+        alt="누진렌즈 vs 실내·오피스 렌즈의 자세 차이"
+        caption="누진 한 벌로 모든 거리를 보면 중·근거리에서 목을 젖히게 됩니다. 실내·오피스 렌즈는 존이 넓어 자세가 편합니다."
+      />
+      <Infographic
+        src={INFOGRAPHICS.officeZones}
+        alt="실내·오피스 렌즈 거리 존 — 근거리 전용 ~1m · 오피스 ~2m · 룸 ~4m"
+        caption="사용 거리에 맞춰 타입을 고릅니다 — 근거리 전용 ~1m · 오피스 ~2m · 룸 ~4m."
+      />
+    </div>
+  )
+}
+
+/** 피로완화 섹션 공통 인포그래픽 — 일반 단초점과 기능성 단초점, 눈의 조절 부담. */
+export function ReliefVisuals() {
+  return (
+    <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <Infographic
+        src={INFOGRAPHICS.functionalSingle}
+        alt="일반 단초점 vs 기능성 단초점 — 하부에 근거리 보조 도수"
+        caption="일반 단초점은 한 가지 도수라 가까운 거리에서 눈이 조절을 떠안습니다. 기능성 단초점은 하부에 보조 도수를 둡니다."
+      />
+      <Infographic
+        src={INFOGRAPHICS.relaxZone}
+        alt="눈의 피로를 줄이는 존 설계 — 클리어존·릴렉스존과 수정체 조절"
+        caption="클리어존은 먼 곳을 선명하게, 릴렉스존은 가까운 곳에서 조절 부담을 나눠 맡습니다."
+      />
+    </div>
+  )
+}
+
 /** 니콘 E-Life 오피스 — 자세 차이 · 시야/명시거리 · 3제품과 안경사 팁 */
 export function NikonOfficePanel() {
   const products = [
@@ -113,8 +150,7 @@ export function NikonOfficePanel() {
   return (
     <div className="mt-3 grid gap-3">
       <div className="card overflow-hidden">
-        <div className="grid md:grid-cols-[1fr_1.05fr]">
-          <div className="p-4 md:p-5">
+        <div className="p-4 md:p-5">
             <div className="eyebrow">NIKON · E-LIFE</div>
             <h3 className="mt-1 text-[16.5px] font-extrabold leading-snug">데스크 업무엔 실내 전용 렌즈를 따로 씁니다</h3>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sub)]">
@@ -133,33 +169,8 @@ export function NikonOfficePanel() {
                 </div>
               ))}
             </div>
-          </div>
-          <figure className="flex flex-col border-t border-[var(--line)] bg-[#f7f3ea] p-3 md:border-l md:border-t-0">
-            <img
-              src={asset('images/nikon-office-posture.jpg')}
-              alt="누진다초점 렌즈와 실내·오피스 전용 렌즈의 자세 차이"
-              loading="lazy"
-              className="block h-full w-full flex-1 rounded-[10px] object-cover object-center"
-            />
-            <figcaption className="mt-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
-              렌즈 타입에 따른 자세의 차이 — 누진다초점 vs 실내·오피스 전용 (니콘 카탈로그)
-            </figcaption>
-          </figure>
         </div>
       </div>
-
-      <figure className="card overflow-hidden">
-        <img
-          src={asset('images/nikon-office-range.jpg')}
-          alt="렌즈 종류에 따른 시야와 명시 거리 비교 — 니콘 누진 · 홈&오피스 · 솔테스 와이드 · 근용"
-          loading="lazy"
-          className="block w-full bg-[#faf8f2] object-contain"
-        />
-        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-          렌즈 종류에 따른 시야·명시거리 <b className="text-[var(--ink)]">니콘 누진 / 홈&오피스 / 솔테스 와이드 / 근용</b> — 오피스 렌즈는
-          원거리를 포기하는 대신 넓은 근거리 시야와 편한 자세를 얻습니다.
-        </figcaption>
-      </figure>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {products.map((p) => (
@@ -211,18 +222,12 @@ export function NikonOfficePanel() {
 export function VariluxOfficePanel() {
   return (
     <div className="mt-3 grid gap-3">
-      <figure className="card overflow-hidden">
-        <img
-          src={asset('images/varilux-office-range.jpg')}
-          alt="일반 누진렌즈 · 이머시아 Room(3m) · 이머시아 Mid(1.5m) · 일반 돋보기의 시야 비교"
-          loading="lazy"
-          className="block w-full bg-[#faf8f2] object-contain"
-        />
-        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-          일반 누진 대비 <b className="text-[var(--ink)]">최대 76% 더 넓고 선명한 근거리 시야</b>. 업무 스타일에 맞춰 Room(~3m) · Mid(~1.5m)
-          타입을 고릅니다.
-        </figcaption>
-      </figure>
+      <div className="card flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
+        <span className="tag tag-blue">근거리 시야 +76%</span>
+        <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-[var(--sub)]">
+          일반 누진 대비 <b className="text-[var(--ink)]">최대 76% 더 넓고 선명한 근거리 시야</b>. 업무 스타일에 맞춰 Room(~3m) · Mid(~1.5m) 타입을 고릅니다.
+        </span>
+      </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <MiniCard
@@ -250,19 +255,7 @@ export function VariluxOfficePanel() {
       </div>
 
       <div className="card overflow-hidden">
-        <div className="grid md:grid-cols-[1.15fr_1fr]">
-          <figure className="bg-[#f6f7fa] p-3">
-            <img
-              src={asset('images/varilux-office-3d.jpg')}
-              alt="기존 실내용렌즈와 바리락스 이머시아의 3D 환경 설계 비교"
-              loading="lazy"
-              className="block w-full rounded-[10px]"
-            />
-            <figcaption className="mt-2 text-[10.5px] leading-snug text-[var(--sub-2)]">
-              3D 환경 중·근거리 특화 설계 — 대화 거리 · 작업 거리 · 스마트폰 거리 (바리락스 카탈로그)
-            </figcaption>
-          </figure>
-          <div className="p-4 md:p-5">
+        <div className="p-4 md:p-5">
             <div className="eyebrow">VARILUX · IMMERSIA</div>
             <h3 className="mt-1 text-[15.5px] font-extrabold leading-snug">가까운 일상에 편안하게 스며들다</h3>
             <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--sub)]">
@@ -281,8 +274,10 @@ export function VariluxOfficePanel() {
                 </div>
               ))}
             </div>
+            <p className="mt-2.5 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+              3D 환경 중·근거리 특화 설계 — 대화 거리 · 작업 거리 · 스마트폰 거리를 기준으로 시뮬레이션합니다.
+            </p>
           </div>
-        </div>
       </div>
     </div>
   )
@@ -305,18 +300,10 @@ export function VariluxEyezenPanel() {
         </figcaption>
       </figure>
 
-      <figure className="card overflow-hidden">
-        <img
-          src={asset('images/eyezen-compare.jpg')}
-          alt="기존 단초점 렌즈의 한계와 아이젠 시리즈 비교"
-          loading="lazy"
-          className="block w-full bg-[#faf8f2] object-contain"
-        />
-        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-          기존 단초점은 렌즈 주변부·하단부를 볼 때 발생하는 도수 왜곡과 울렁임으로 피로도가 누적됩니다. 아이젠 시리즈는 근용
-          시생활을 반영한 설계로 도수 왜곡·울렁임을 최소화해 모든 거리에서 선명한 시야와 피로도 감소를 함께 봅니다.
-        </figcaption>
-      </figure>
+      <div className="card px-4 py-3 text-[11.5px] leading-relaxed text-[var(--sub)]">
+        기존 단초점은 렌즈 주변부·하단부를 볼 때 발생하는 도수 왜곡과 울렁임으로 피로도가 누적됩니다. 아이젠 시리즈는 근용 시생활을
+        반영한 설계로 도수 왜곡·울렁임을 최소화해 모든 거리에서 선명한 시야와 피로도 감소를 함께 봅니다.
+      </div>
 
       <div className="grid gap-3 md:grid-cols-2">
         <div className="card p-4">
@@ -335,18 +322,10 @@ export function VariluxEyezenPanel() {
         </div>
       </div>
 
-      <figure className="card overflow-hidden">
-        <img
-          src={asset('images/eyezen-dualoptim.jpg')}
-          alt="DualOptim 기술 — 일반 단초점 렌즈와 아이젠 스타트 렌즈의 시선 비교"
-          loading="lazy"
-          className="block w-full bg-[#faf8f2] object-contain"
-        />
-        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-          <b className="text-[var(--ink)]">DualOptim™</b> — 멀리 볼 때와 스마트폰 볼 때의 시선 각도·거리를 모두 계산해 렌즈 주변부의 울렁임과
-          왜곡을 최소화한 설계로, 선명함과 편안함을 동시에 제공합니다.
-        </figcaption>
-      </figure>
+      <div className="card px-4 py-3 text-[11.5px] leading-relaxed text-[var(--sub)]">
+        <b className="text-[var(--ink)]">DualOptim™</b> — 멀리 볼 때와 스마트폰 볼 때의 시선 각도·거리를 모두 계산해 렌즈 주변부의 울렁임과 왜곡을
+        최소화한 설계로, 선명함과 편안함을 동시에 제공합니다.
+      </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <MiniCard
@@ -390,31 +369,20 @@ export function VariluxEyezenPanel() {
         />
       </div>
 
-      <div className="grid gap-3 md:grid-cols-[1fr_0.8fr]">
-        <figure className="card overflow-hidden">
-          <img
-            src={asset('images/eyezen-k.jpg')}
-            alt="아이젠 K 기술 — 얼굴 형태 · 시선 방향 · 주시 거리와 각도"
-            loading="lazy"
-            className="block w-full bg-[#faf8f2] object-contain"
-          />
-          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-            아이젠 K는 성인과 다른 <b className="text-[var(--ink)]">얼굴 형태</b>, 작은 키에서 오는 잦은 눈 움직임(시선 방향), 짧은
-            주시거리와 큰 하방시 각도를 설계에 반영합니다.
-          </figcaption>
-        </figure>
-        <figure className="card overflow-hidden">
-          <img
-            src={asset('images/eyezen-focus.jpg')}
-            alt="Eyezen Focus — 렌즈 하단부에 미세 도수를 더한 설계"
-            loading="lazy"
-            className="block w-full bg-[#f6f3ea] object-contain"
-          />
-          <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-            <b className="text-[var(--ink)]">Eyezen Focus</b> — 근거리 시야를 위해 렌즈 하단부에 미세한 도수를 추가해 눈의 조절
-            부담을 낮춥니다.
-          </figcaption>
-        </figure>
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">아이젠 K · 아이 맞춤 설계</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            아이젠 K는 성인과 다른 <b className="text-[var(--ink)]">얼굴 형태</b>, 작은 키에서 오는 잦은 눈 움직임(시선 방향), 짧은 주시거리와
+            큰 하방시 각도를 설계에 반영합니다.
+          </p>
+        </div>
+        <div className="card p-4">
+          <div className="text-[12.5px] font-extrabold">Eyezen Focus</div>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--sub)]">
+            <b className="text-[var(--ink)]">Eyezen Focus</b> — 근거리 시야를 위해 렌즈 하단부에 미세한 도수를 추가해 눈의 조절 부담을 낮춥니다.
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -467,19 +435,6 @@ export function AsahiReliefPanel() {
 export function AsahiOfficePanel() {
   return (
     <div className="mt-3 grid gap-3">
-      <figure className="card overflow-hidden">
-        <img
-          src={asset('images/asahi-office-range.jpg')}
-          alt="명시거리 1~4m — 독서·스마트폰, PC·사무, 회의·실내활동"
-          loading="lazy"
-          className="block w-full bg-[#faf8f2] object-contain"
-        />
-        <figcaption className="border-t border-[var(--line)] p-3 text-[11px] leading-snug text-[var(--sub)]">
-          명시거리 <b className="text-[var(--ink)]">1~4m</b> — 0~1m 독서·스마트폰 / 1~2m PC·사무 / 2~4m 회의·실내활동. 오피스 렌즈는
-          앉은 자세를 편하게 유지하며 실내 활동 범위를 넓힙니다.
-        </figcaption>
-      </figure>
-
       <div className="grid gap-3 md:grid-cols-2">
         <MiniCard
           name="다스 오피스 프로"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CAT_META,
   GAUGE_LABELS,
@@ -11,10 +11,11 @@ import {
 } from '../data/compare'
 import { KIND_LABEL, brandBy, type BrandKey, type Kind, type Product } from '../data/lenses'
 import { useStore } from '../lib/store'
+import { useLocalState } from '../lib/hooks'
 import { requestPriceEdit } from '../lib/priceEdit'
 import { asset } from '../lib/asset'
 import { Icon } from '../ui'
-import { PenCanvas, PenToolbar, type PenMode } from '../components/PenLayer'
+import { PenCanvas, type PenMode } from '../components/PenLayer'
 import { CATEGORIES } from '../data/categories'
 
 /* --------------------------------- 유틸 --------------------------------- */
@@ -45,10 +46,14 @@ const KIND_TO_CAT: Record<string, CatId> = {
 /** 굴절률 표기 — 1.60 → 1.60, 1.5 → 1.50 */
 const idxText = (n: number) => n.toFixed(2)
 
-/** 금액 — 표 안에서는 원 단위 그대로, 좁으면 만 단위 */
-function money(n: number | null | undefined): string {
+/** 단위 토글 — 만원이면 `208만`, 원이면 `2,080,000` */
+type Unit = 'man' | 'won'
+
+function money(n: number | null | undefined, unit: Unit): string {
   if (n == null) return '—'
-  return n.toLocaleString('ko-KR')
+  if (unit === 'won') return n.toLocaleString('ko-KR')
+  const man = n / 10_000
+  return `${Number.isInteger(man) ? man.toLocaleString('ko-KR') : man.toFixed(1)}만`
 }
 
 function shortWon(n: number | null | undefined): string {
@@ -87,14 +92,14 @@ function LinePicker({
   }, [lines, q])
 
   return (
-    <div className="relative">
+    <div className="relative min-w-0">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="focus-ring flex w-full items-center gap-1.5 rounded-[8px] text-left"
         data-picker={side}
       >
-        <span className="truncate text-[18px] font-extrabold leading-tight tracking-[-0.025em]">{current?.name ?? '라인업 선택'}</span>
+        <span className="truncate text-[19px] font-extrabold leading-tight tracking-[-0.025em]">{current?.name ?? '라인업 선택'}</span>
         <Icon name="down" size={13} className="shrink-0 text-[var(--sub-2)]" />
       </button>
 
@@ -154,7 +159,7 @@ function VisionThumb({ line, label }: { line: CmpLine; label: string }) {
   const avg = (line.gauge[0] + line.gauge[1] + line.gauge[2]) / 3
   const r = Math.round(calcR(avg))
   return (
-    <div className="dx-vision aspect-[4/3] w-full" style={{ ['--r' as string]: `${r}%` }}>
+    <div className="dx-vision aspect-[4/3] w-full self-center" style={{ ['--r' as string]: `${r}%` }}>
       <img src={asset(line.hero)} alt="" className="blur" loading="lazy" />
       <img src={asset(line.hero)} alt="" className="clear" loading="lazy" />
       <span className="ring" />
@@ -174,7 +179,7 @@ function calcR(avg: number): number {
 
 type PriceCell = { index: number; product?: Product; base: number | null; net?: boolean; manualId?: string; addon?: string }
 
-function PriceGrid({ line }: { line: CmpLine }) {
+function PriceGrid({ line, unit }: { line: CmpLine; unit: Unit }) {
   const { settings, storePrice, overrides, inQuote, toggleQuote } = useStore()
   const prices = linePrices(line)
   const hasList = prices.some((p) => p.base != null && !p.net)
@@ -203,140 +208,171 @@ function PriceGrid({ line }: { line: CmpLine }) {
 
   return (
     <>
-    <table className="dx-tbl hidden sm:table">
-      <thead>
-        <tr>
-          <th className="first">굴절률</th>
-          {prices.map((p) => (
-            <th key={p.index}>
-              <span className="idx">{idxText(p.index)}</span>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th>권장가</th>
-          {prices.map((p) => (
-            <td key={p.index} className="cell list">
-              {p.base != null && !p.net ? (
-                <span className={`mono ${settings.discount > 0 || overrides[p.product?.id ?? ''] != null ? 'line-through' : ''}`}>{money(p.base)}</span>
-              ) : (
-                <span className="text-[var(--sub-2)]">—</span>
-              )}
-            </td>
-          ))}
-        </tr>
-        <tr>
-          <th>{hasList ? (settings.discount > 0 ? `매장가 −${settings.discount}%` : '매장가') : '매장 단가'}</th>
+      <table className="dx-tbl hidden sm:table">
+        <thead>
+          <tr>
+            <th className="first">굴절률</th>
+            {prices.map((p) => (
+              <th key={p.index}>
+                <span className="idx">{idxText(p.index)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>정상가</th>
+            {prices.map((p) => (
+              <td key={p.index} className="cell list">
+                {p.base != null && !p.net ? (
+                  <span className={`mono ${settings.discount > 0 || overrides[p.product?.id ?? ''] != null ? 'line-through' : ''}`}>
+                    {money(p.base, unit)}
+                  </span>
+                ) : (
+                  <span className="text-[var(--sub-2)]">—</span>
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th>{hasList ? (settings.discount > 0 ? `매장가 −${settings.discount}%` : '매장가') : '매장 단가'}</th>
+            {prices.map((p) => {
+              const v = finalOf(p)
+              return (
+                <td key={p.index} className="cell sale">
+                  <button type="button" onClick={() => edit(p)} title="눌러서 매장가 수정" className="focus-ring mono rounded px-1">
+                    {v != null ? money(v, unit) : '상담'}
+                  </button>
+                </td>
+              )
+            })}
+          </tr>
+          <tr>
+            <th>추가금</th>
+            {prices.map((p) => (
+              <td key={p.index} className="cell addon !h-[26px] !text-[10px] !font-bold">
+                {p.addon ?? <span className="text-[var(--sub-2)]">—</span>}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <th>견적</th>
+            {prices.map((p) => {
+              const on = p.product ? inQuote(p.product.id) : false
+              return (
+                <td key={p.index} className="py-[3px]">
+                  <button
+                    type="button"
+                    className="dx-quote focus-ring"
+                    data-on={on}
+                    disabled={!p.product}
+                    onClick={() => p.product && toggleQuote(p.product.id)}
+                    style={!p.product ? { opacity: 0.35 } : undefined}
+                  >
+                    <Icon name={on ? 'check' : 'basket'} size={10} /> {on ? '담김' : '담기'}
+                  </button>
+                </td>
+              )
+            })}
+          </tr>
+        </tbody>
+      </table>
+
+      {/* 모바일 — 굴절률을 세로로 놓고 좁은 화면에서도 숫자가 겹치지 않게 */}
+      <table className="dx-tbl dx-tbl-m sm:hidden">
+        <thead>
+          <tr>
+            <th className="first">굴절률</th>
+            <th>정상가</th>
+            <th>매장가</th>
+            <th>담기</th>
+          </tr>
+        </thead>
+        <tbody>
           {prices.map((p) => {
             const v = finalOf(p)
-            return (
-              <td key={p.index} className="cell sale">
-                <button type="button" onClick={() => edit(p)} title="눌러서 매장가 수정" className="focus-ring mono rounded px-1">
-                  {v != null ? money(v) : '상담'}
-                </button>
-              </td>
-            )
-          })}
-        </tr>
-        <tr>
-          <th>추가금</th>
-          {prices.map((p) => (
-            <td key={p.index} className="cell !h-[28px] !text-[10px] !font-bold !text-[var(--brand)]">
-              {p.addon ?? <span className="text-[var(--sub-2)]">—</span>}
-            </td>
-          ))}
-        </tr>
-        <tr>
-          <th>견적</th>
-          {prices.map((p) => {
             const on = p.product ? inQuote(p.product.id) : false
             return (
-              <td key={p.index} className="py-[3px]">
-                <button
-                  type="button"
-                  className="dx-quote focus-ring"
-                  data-on={on}
-                  disabled={!p.product}
-                  onClick={() => p.product && toggleQuote(p.product.id)}
-                  style={!p.product ? { opacity: 0.35 } : undefined}
-                >
-                  <Icon name={on ? 'check' : 'basket'} size={10} /> {on ? '담김' : '담기'}
-                </button>
-              </td>
+              <tr key={p.index}>
+                <th className="!w-[54px] !py-0">
+                  <span className="mono text-[12px] font-extrabold text-[var(--ink)]">{idxText(p.index)}</span>
+                </th>
+                <td className="cell list !h-[36px] !text-[11px]">
+                  {p.base != null && !p.net ? <span className="mono">{money(p.base, unit)}</span> : <span className="text-[var(--sub-2)]">—</span>}
+                </td>
+                <td className="cell sale !h-[36px] !text-[13px]">
+                  <button type="button" onClick={() => edit(p)} className="focus-ring mono rounded px-0.5">
+                    {v != null ? money(v, unit) : '상담'}
+                  </button>
+                </td>
+                <td className="!py-1">
+                  <button
+                    type="button"
+                    className="dx-quote focus-ring !h-[22px] !px-1.5"
+                    data-on={on}
+                    disabled={!p.product}
+                    onClick={() => p.product && toggleQuote(p.product.id)}
+                    style={!p.product ? { opacity: 0.35 } : undefined}
+                  >
+                    <Icon name={on ? 'check' : 'basket'} size={10} />
+                  </button>
+                </td>
+              </tr>
             )
           })}
-        </tr>
-      </tbody>
-    </table>
-
-    {/* 모바일 — 굴절률을 세로로 놓고 좁은 화면에서도 숫자가 겹치지 않게 */}
-    <table className="dx-tbl dx-tbl-m sm:hidden">
-      <thead>
-        <tr>
-          <th className="first">굴절률</th>
-          <th>권장가</th>
-          <th>매장가</th>
-          <th>담기</th>
-        </tr>
-      </thead>
-      <tbody>
-        {prices.map((p) => {
-          const v = finalOf(p)
-          const on = p.product ? inQuote(p.product.id) : false
-          return (
-            <tr key={p.index}>
-              <th className="!w-[54px] !py-0">
-                <span className="mono text-[12px] font-extrabold text-[var(--ink)]">{idxText(p.index)}</span>
-              </th>
-              <td className="cell list !h-[38px] !text-[11.5px]">
-                {p.base != null && !p.net ? <span className="mono">{money(p.base)}</span> : <span className="text-[var(--sub-2)]">—</span>}
-              </td>
-              <td className="cell sale !h-[38px] !text-[13px]">
-                <button type="button" onClick={() => edit(p)} className="focus-ring mono rounded px-0.5">
-                  {v != null ? money(v) : '상담'}
-                </button>
-              </td>
-              <td className="!py-1">
-                <button
-                  type="button"
-                  className="dx-quote focus-ring !h-[22px] !px-1.5"
-                  data-on={on}
-                  disabled={!p.product}
-                  onClick={() => p.product && toggleQuote(p.product.id)}
-                  style={!p.product ? { opacity: 0.35 } : undefined}
-                >
-                  <Icon name={on ? 'check' : 'basket'} size={10} />
-                </button>
-              </td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
     </>
   )
 }
 
 /* -------------------------------- 좌우 카드 -------------------------------- */
 
+/** 어느 쪽을 ‘추천’, 어느 쪽을 ‘가성비’로 짚어 줄지 — 시야 지표와 가격으로 정합니다. */
+function flagFor(line: CmpLine, other: CmpLine): '추천' | '가성비' | null {
+  const avgOf = (l: CmpLine) => l.gauge.reduce((s, v) => s + v, 0) / (l.gauge.length || 1)
+  const priceOf = (l: CmpLine) => {
+    const v = linePrices(l)
+      .map((p) => p.base)
+      .filter((n): n is number => n != null)
+    return v.length ? v[Math.floor(v.length / 2)] : null
+  }
+  const pa = priceOf(line)
+  const pb = priceOf(other)
+  const better = avgOf(line) >= avgOf(other)
+  if (better) return '추천'
+  if (pa != null && pb != null && pa < pb) return '가성비'
+  return null
+}
+
 function SideCard({
   side,
   line,
+  peer,
   lines,
   onPick,
+  unit,
 }: {
   side: 'A' | 'B'
   line: CmpLine
+  peer: CmpLine
   lines: CmpLine[]
   onPick: (id: string) => void
+  unit: Unit
 }) {
   const labels = GAUGE_LABELS[line.cat]
+  const flag = flagFor(line, peer)
   return (
-    <article className={`dx-card dx-side-${side.toLowerCase()} flex min-w-0 flex-col overflow-visible`} data-side={side} data-line={line.id}>
-      <header className="dx-head !flex-wrap !gap-x-2.5 !gap-y-1">
-        <span className="dx-role">{side === 'A' ? '왼쪽 A' : '오른쪽 B'}</span>
+    <article
+      className={`dx-card dx-side-${side.toLowerCase()} flex min-w-0 flex-col overflow-visible`}
+      data-side={side}
+      data-line={line.id}
+    >
+      {/* 헤더 밴드 — 컬럼색 틴트가 아래로 사라집니다 */}
+      <header className="dx-head !flex-wrap !items-start !gap-x-2.5 !gap-y-1 !px-3.5 !py-2.5">
+        <span className="dx-role !h-[24px] !px-2.5 !text-[11px]">
+          {side === 'A' ? '왼쪽 A' : '오른쪽 B'}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="text-[10.5px] font-extrabold tracking-[0.03em] text-[var(--sub-2)]">{line.brand}</span>
@@ -344,16 +380,29 @@ function SideCard({
             {line.design && <span className="tag tag-gray !py-0 !text-[9.5px]">{line.design}</span>}
           </div>
           <LinePicker lines={lines} value={line.id} onPick={onPick} side={side} />
-          <div className="truncate text-[11px] font-semibold text-[var(--sub)]">{line.slogan}</div>
+          <div className="truncate text-[11.5px] font-semibold text-[var(--sub)]">{line.slogan}</div>
         </div>
+        {flag && (
+          <span
+            className="shrink-0 rounded-full px-2 py-[3px] text-[10.5px] font-extrabold"
+            style={
+              flag === '추천'
+                ? { background: 'var(--side)', color: '#fff' }
+                : { background: '#fff', color: 'var(--side-deep)', boxShadow: 'inset 0 0 0 1px var(--side-soft)' }
+            }
+          >
+            {flag}
+          </span>
+        )}
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3.5">
-        <PriceGrid line={line} />
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 px-3.5 pb-3 pt-2">
+        <PriceGrid line={line} unit={unit} />
 
-        <div className="grid grid-cols-[148px_minmax(0,1fr)] items-stretch gap-3">
+        {/* 시야 썸네일 + 5개 게이지 — 남는 높이는 여기서 흡수해 하단 빈 공간을 없앱니다 */}
+        <div className="grid flex-1 grid-cols-[172px_minmax(0,1fr)] items-stretch gap-3">
           <VisionThumb line={line} label="시야 영역" />
-          <div className="grid content-center gap-[9px]">
+          <div className="flex h-full flex-col justify-between gap-[11px] py-0.5">
             {labels.map((l, i) => (
               <div key={l} className="dx-gauge">
                 <span>{l}</span>
@@ -380,11 +429,16 @@ function SideCard({
           ))}
         </div>
 
-        {line.desc && <p className="mt-auto text-[10.5px] leading-[1.5] text-[var(--sub-2)]">{line.desc}</p>}
+        {line.desc && <p className="text-[10.5px] leading-[1.5] text-[var(--sub-2)]">{line.desc}</p>}
       </div>
     </article>
   )
 }
+
+/* --------------------------------- 펜 메모 --------------------------------- */
+
+const PEN_COLORS = { navy: '#1B3A6B', red: '#C62F3B' } as const
+type PenColor = keyof typeof PEN_COLORS
 
 /* --------------------------------- 페이지 --------------------------------- */
 
@@ -392,6 +446,8 @@ export default function Compare({ go }: { go: (p: string) => void }) {
   const { settings, setSettings, quote } = useStore()
   const [params, setParams] = useState(readParams)
   const [pen, setPen] = useState<PenMode>('off')
+  const [penColor, setPenColor] = useState<PenColor>('red')
+  const [unit, setUnit] = useLocalState<Unit>('er.unit.v1', 'man')
 
   useEffect(() => {
     const on = () => setParams(readParams())
@@ -426,77 +482,143 @@ export default function Compare({ go }: { go: (p: string) => void }) {
     ? `${scopeBrand ? brandBy(scopeBrand as BrandKey).name : '전체 브랜드'} · ${scopeKind ? KIND_LABEL[scopeKind as Kind] : '전체'}`
     : CAT_META[cat].title
 
+  const penOn = pen !== 'off'
+
   return (
-    <div className="dx-page flex min-h-[calc(100svh-64px)] flex-col pb-20 md:pb-3">
-      <PenCanvas mode={pen} />
-      {pen !== 'off' && (
-        <div
-          className="fixed bottom-4 right-4 z-[80] flex items-center gap-2 rounded-[12px] border border-[var(--line-2)] bg-[rgba(255,255,255,0.96)] px-2 py-1.5 shadow-[var(--shadow-lg)] backdrop-blur"
-          data-pen-tools
-        >
-          <span className="hidden text-[10.5px] font-extrabold text-[var(--brand)] sm:inline">펜 메모 켜짐</span>
-          <PenToolbar mode={pen} onChange={setPen} onClear={() => {}} />
-        </div>
-      )}
+    <div className="dx-page flex min-h-[calc(100svh-60px)] flex-col pb-20 md:min-h-[calc(100svh-66px)] md:pb-2">
+      <PenCanvas mode={pen} color={pen === 'highlighter' ? '#FFD640' : PEN_COLORS[penColor]} />
 
-      {/* 상단 바 */}
-      <div className="sticky top-0 z-30 border-b border-[var(--line)] bg-[rgba(255,255,255,0.92)] backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 md:px-5">
-          <button onClick={() => go('#/')} className="focus-ring flex items-center gap-1 rounded-lg text-[12px] font-bold text-[var(--sub)] hover:text-[var(--ink)]">
-            <Icon name="left" size={15} /> 닫기
-          </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="tag tag-blue !py-0 !text-[9.5px]">2종 나란히 비교</span>
-              <span className="text-[10px] font-extrabold tracking-[0.04em] text-[var(--sub-2)]">DIGITAL CATALOG</span>
-            </div>
-            <div className="truncate text-[14.5px] font-extrabold leading-tight">{title}</div>
-          </div>
-
-          {!scoped && (
-            <div className="-mx-1 flex flex-1 gap-1 overflow-x-auto px-1 py-0.5 thin-scroll no-scrollbar">
-              {CATS.map((c) => {
-                const on = c === cat
-                const meta = CATEGORIES.find((x) => x.id === c)
-                return (
-                  <button key={c} className="dx-cat focus-ring" data-on={on} onClick={() => go(`#/compare?cat=${c}`)}>
-                    {meta?.title ?? CAT_META[c].title}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-          {scoped && <div className="flex-1" />}
-
-          <div className="flex items-center gap-1 rounded-[10px] border border-[var(--line-2)] bg-white px-1.5 py-1">
-            <span className="pl-1 text-[10.5px] font-extrabold text-[var(--sub-2)]">할인율</span>
-            {[0, 10, 20, 30, 40, 50].map((d) => (
+      {/* 상단 바 — 펜 메모가 켜지면 도구 전용 바로 바뀝니다 */}
+      <div className={`sticky top-0 border-b backdrop-blur-xl ${penOn ? 'dx-penbar z-[80]' : 'z-30 border-[var(--line)] bg-[rgba(255,255,255,0.94)]'}`} data-pen-tools={penOn ? '' : undefined}>
+        {penOn ? (
+          <div className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 md:px-5">
+            <span className="lab inline-flex items-center gap-1.5">
+              <Icon name="edit" size={14} /> 펜 메모 켜짐
+            </span>
+            <div className="flex items-center gap-1.5" data-swipe-ignore>
               <button
-                key={d}
-                onClick={() => setSettings({ ...settings, discount: d })}
-                className={`focus-ring h-6 min-w-[34px] rounded-[6px] px-1 text-[11px] font-extrabold ${
-                  settings.discount === d ? 'bg-[var(--brand)] text-white' : 'text-[var(--sub)] hover:bg-[#f2f3f5]'
-                }`}
+                type="button"
+                className="dx-swatch focus-ring"
+                data-on={pen === 'pen' && penColor === 'navy'}
+                onClick={() => {
+                  setPenColor('navy')
+                  setPen('pen')
+                }}
+                title="네이비 펜"
               >
-                {d}
+                <i style={{ background: PEN_COLORS.navy }} />
               </button>
-            ))}
+              <button
+                type="button"
+                className="dx-swatch focus-ring"
+                data-on={pen === 'pen' && penColor === 'red'}
+                onClick={() => {
+                  setPenColor('red')
+                  setPen('pen')
+                }}
+                title="레드 펜"
+              >
+                <i style={{ background: PEN_COLORS.red }} />
+              </button>
+              <button
+                type="button"
+                className="dx-swatch focus-ring"
+                data-on={pen === 'highlighter'}
+                onClick={() => setPen('highlighter')}
+                title="형광노랑"
+              >
+                <i style={{ background: '#FFD640' }} />
+              </button>
+            </div>
+            <button type="button" className="dx-pen-btn focus-ring" data-on={pen === 'eraser'} onClick={() => setPen('eraser')}>
+              <Icon name="trash" size={12} /> 지우기
+            </button>
+            <div className="flex-1" />
+            <button
+              type="button"
+              className="dx-pen-btn focus-ring"
+              onClick={() => window.dispatchEvent(new Event('er:pen-clear'))}
+            >
+              모두 지움
+            </button>
+            <button type="button" className="dx-pen-btn focus-ring" onClick={() => setPen('off')}>
+              <Icon name="close" size={12} /> 펜 메모 끄기
+            </button>
           </div>
+        ) : (
+          <div className="mx-auto flex w-full max-w-[1640px] flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3 py-2 md:px-5">
+            <button
+              onClick={() => go('#/')}
+              className="focus-ring flex items-center gap-1 rounded-lg text-[12px] font-bold text-[var(--sub)] hover:text-[var(--ink)]"
+            >
+              <Icon name="left" size={15} /> 닫기
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="tag tag-blue !py-0 !text-[9.5px]">2종 나란히 비교</span>
+                <span className="hidden text-[10px] font-extrabold tracking-[0.04em] text-[var(--sub-2)] sm:inline">DIGITAL CATALOG</span>
+              </div>
+              <div className="truncate text-[14.5px] font-extrabold leading-tight">{title}</div>
+            </div>
 
-          <PenToolbar mode={pen} onChange={setPen} onClear={() => {}} />
-        </div>
+            {!scoped && (
+              <div className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-0.5 thin-scroll no-scrollbar" data-swipe-ignore>
+                {CATS.map((c) => {
+                  const on = c === cat
+                  const meta = CATEGORIES.find((x) => x.id === c)
+                  return (
+                    <button key={c} className="dx-cat focus-ring" data-on={on} onClick={() => go(`#/compare?cat=${c}`)}>
+                      {meta?.title ?? CAT_META[c].title}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {scoped && <div className="flex-1" />}
+
+            {/* 단위 · 할인율 · 펜 — 좁은 가로(1080)에서는 한 줄 아래로 내려 잘리지 않게 */}
+            <div className="ml-auto flex items-center gap-2 max-[1150px]:basis-full max-[1150px]:justify-end">
+            <div className="dx-unit" data-swipe-ignore>
+              <button type="button" data-on={unit === 'man'} onClick={() => setUnit('man')} title="만원 단위로 보기">
+                만원
+              </button>
+              <button type="button" data-on={unit === 'won'} onClick={() => setUnit('won')} title="원 단위로 보기">
+                원
+              </button>
+            </div>
+
+            <div className="dx-disc" data-swipe-ignore>
+              <em>할인율</em>
+              {[0, 10, 20, 30, 40, 50].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  data-on={settings.discount === d}
+                  onClick={() => setSettings({ ...settings, discount: d })}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+
+            <button type="button" className="dx-pen-btn focus-ring !border-[var(--line-2)] !bg-white !text-[var(--sub)]" onClick={() => setPen('pen')}>
+              <Icon name="edit" size={12} /> 펜 메모
+            </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* 두 장 카드 */}
-      <div className="mx-auto flex w-full max-w-[1640px] flex-1 flex-col px-3 py-3 md:px-5">
+      {/* 두 장 카드 — 태블릿 가로에서 하단까지 꽉 차게 */}
+      <div className="mx-auto flex w-full max-w-[1640px] flex-1 flex-col px-3 py-2.5 md:px-5">
         <div className="grid flex-1 gap-3 lg:grid-cols-2">
-          {lineA && <SideCard side="A" line={lineA} lines={lines} onPick={setA} />}
-          {lineB && <SideCard side="B" line={lineB} lines={lines} onPick={setB} />}
+          {lineA && <SideCard side="A" line={lineA} peer={lineB ?? lineA} lines={lines} onPick={setA} unit={unit} />}
+          {lineB && <SideCard side="B" line={lineB} peer={lineA ?? lineB} lines={lines} onPick={setB} unit={unit} />}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--line)] bg-white px-4 py-2.5 text-[11px] leading-relaxed text-[var(--sub)]">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--line)] bg-white px-4 py-2 text-[11px] leading-relaxed text-[var(--sub)]">
           <span>
-            금액을 누르면 그 자리에서 매장가를 고칠 수 있습니다 · 할인율은 권장가에만 적용되고, 이미 매장 단가인 품목(매장 표시)에는 적용되지 않습니다.
+            금액을 누르면 그 자리에서 매장가를 고칠 수 있습니다 · 할인율은 정상가에만 적용되고, 이미 매장 단가인 품목(매장 표시)에는 적용되지 않습니다.
           </span>
           <div className="flex items-center gap-2">
             {quote.length > 0 && (
