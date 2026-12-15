@@ -1,178 +1,186 @@
-import { useState } from 'react'
-import { CATEGORIES } from '../data/categories'
-import { GUIDES } from '../data/guides'
-import { QUICK } from '../lib/markings'
-import { useStore } from '../lib/store'
-import { asset } from '../lib/asset'
+import { astigLabel, eyeKind, fmtPower, stageOf, useConsult } from '../lib/consult'
+import { HomeLink, MemoPanel } from '../components/shell'
 import { Icon } from '../ui'
 
-/**
- * 첫 화면 — 6대 카테고리만 크게 보여 주는 클릭형 홈.
- * 카테고리를 고르면 그 렌즈의 라인업·가격·비교샷 화면으로 바로 들어갑니다.
- * 숨김마킹 검색은 한 줄로 줄여 아래에 두었습니다(기존 동선 유지).
- */
-export default function Home({ go }: { go: (p: string) => void }) {
-  const { consults } = useStore()
-  const [mark, setMark] = useState('')
+const CARDS = [
+  {
+    key: 'consult',
+    label: '상담하기',
+    lead: '도수 입력부터 렌즈 선택까지',
+    icon: 'user',
+    primary: true,
+  },
+  { key: 'lens', label: '안경렌즈', lead: '브랜드별 가격표·비교', icon: 'glasses' },
+  { key: 'catalog', label: '카탈로그', lead: '4사 가격표를 책처럼', icon: 'book' },
+  { key: 'library', label: '보관함', lead: '설명 자료·마킹 검색', icon: 'grid' },
+]
 
-  /** 숨김마킹 검색 — 코드·브랜드를 들고 검색 탭으로 넘깁니다. */
-  const openMarkings = (code?: string) => {
-    const q = (code ?? mark).trim()
-    go(q ? `#/markings?q=${encodeURIComponent(q)}` : '#/markings')
+export default function Home({ go }: { go: (p: string) => void }) {
+  const { rx, picked } = useConsult()
+  const now = new Date()
+  const dateText = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })
+  const hasRx = rx.cur.r.sph != null || rx.cur.l.sph != null
+
+  const target = (key: string) => {
+    if (key === 'consult') go('#/consult')
+    if (key === 'lens') go('#/matrix?cat=single-general')
+    if (key === 'catalog') go('#/catalog')
+    if (key === 'library') go('#/library')
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1240px] px-4 pb-8 pt-6 md:px-7 md:pt-8">
-      {/* 제목 */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="eyebrow flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-[var(--brand)]" /> EYERECIPE · LENS CONSULTATION
+    <div className="min-h-[100svh] bg-[var(--bg)]">
+      <div className="mx-auto flex min-h-[100svh] max-w-[1560px] flex-col px-4 pb-24 pt-4 sm:px-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[12px] font-bold text-[var(--sub)]">
+            <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-white shadow-sm">
+              <Icon name="eye" size={17} className="text-[var(--brand)]" />
+            </span>
+            아이레시피
           </div>
-          <h1 className="h1 mt-2">렌즈 6가지, 눌러서 바로 설명</h1>
-          <p className="lead mt-2 max-w-[640px]">
-            카테고리를 고르면 라인업·가격·비교샷이 한 화면에서 이어집니다. 아이패드에서 손님과 함께 보세요.
-          </p>
+          <div className="flex items-center gap-2">
+            {picked && (
+              <button
+                onClick={() => go('#/matrix?cat=single-general')}
+                className="hidden items-center gap-1.5 rounded-full border border-[#cfe0f7] bg-[#eef4fe] px-3 py-1.5 text-[11.5px] font-bold text-[var(--brand)] sm:flex"
+              >
+                <Icon name="check" size={12} /> 선택한 렌즈 · {picked.label}
+              </button>
+            )}
+            <HomeLink go={go} />
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={() => go('#/consult')} className="btn btn-primary focus-ring">
-            <Icon name="user" size={16} /> 상담 시작
-          </button>
-          {consults.length > 0 && (
-            <button onClick={() => go('#/consult')} className="btn btn-ghost focus-ring">
-              <Icon name="clock" size={15} /> 최근 상담 {consults.length}건
-            </button>
-          )}
-        </div>
-      </div>
 
-      {/* 6대 카테고리 — 태블릿에서 3×2 */}
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="home-categories">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => go(c.href)}
-            data-category={c.id}
-            className="card card-hover focus-ring group flex items-center gap-3.5 p-3.5 text-left"
-          >
-            <span className="relative h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[14px] bg-[var(--media)]">
-              <img
-                src={asset(c.image)}
-                alt=""
-                loading="eager"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.05]"
-              />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5">
-                <span className="mono text-[10.5px] font-extrabold text-[var(--brand)]">{c.no}</span>
-                <span className="text-[15.5px] font-extrabold tracking-tight">{c.title}</span>
-              </span>
-              <span className="mt-0.5 line-clamp-2 text-[11.5px] font-semibold leading-snug text-[var(--sub)]">
-                {c.items.join(' · ')}
-              </span>
-              <span className="mt-1 block truncate text-[10.5px] text-[var(--sub-2)]">{c.tagline}</span>
-            </span>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[var(--brand)] transition-colors group-hover:bg-[var(--brand)] group-hover:text-white">
-              <Icon name="right" size={15} />
-            </span>
-          </button>
-        ))}
-      </div>
+        <div className="mt-4 grid flex-1 gap-5 lg:grid-cols-[330px_minmax(0,1fr)]">
+          <div className="flex flex-col gap-4">
+            <MemoPanel />
 
-      {/* 숨김마킹 검색 — 한 줄 위젯 */}
-      <section className="card mt-4 p-3.5 md:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex shrink-0 items-center gap-2.5 lg:w-[232px]">
-            <span className="grid h-9 w-9 place-items-center rounded-[11px] bg-[var(--brand-soft)] text-[var(--brand)]">
-              <Icon name="search" size={17} />
-            </span>
-            <div className="min-w-0">
-              <div className="text-[13px] font-extrabold">렌즈 숨김마킹 검색</div>
-              <div className="text-[10.5px] font-semibold text-[var(--sub-2)]">국내 20개 브랜드 · 음각 코드로 확인</div>
+            <div className="mt-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[var(--sub)] shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#22a06b]" />
+                {hasRx ? `상담 도수 ${rx.cur.r.sph != null ? '입력됨' : '일부 입력'}` : '상담 준비됨'}
+              </div>
+              <h1 className="mt-3 text-[34px] font-extrabold leading-[1.12] tracking-[-0.03em] text-[#12161d] sm:text-[40px]">
+                방문해 주셔서
+                <br />
+                감사합니다.
+              </h1>
+              <p className="mt-3 text-[12.5px] font-semibold text-[var(--sub)]">{dateText}</p>
+              {hasRx && (
+                <p className="mt-1 text-[12px] text-[var(--sub-2)]">
+                  R {rx.cur.r.sph != null ? rx.cur.r.sph.toFixed(2) : '—'} · L {rx.cur.l.sph != null ? rx.cur.l.sph.toFixed(2) : '—'} ·{' '}
+                  {stageOf(rx.cur.r.sph ?? rx.cur.l.sph).label}
+                </p>
+              )}
             </div>
+
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              openMarkings()
-            }}
-            className="flex min-w-0 flex-1 gap-2"
-          >
-            <div className="relative min-w-0 flex-1">
-              <Icon
-                name="search"
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sub-2)]"
-              />
-              <input
-                value={mark}
-                onChange={(e) => setMark(e.target.value)}
-                placeholder="마킹 코드 · 브랜드 (예: I274, HOYA)"
-                aria-label="숨김마킹 코드 또는 브랜드"
-                className="h-11 w-full rounded-[12px] border border-[var(--line-2)] bg-white pl-10 pr-3 text-[13px] font-medium outline-none focus:border-[var(--brand-2)] focus:ring-4 focus:ring-[rgba(31,78,140,.08)]"
-              />
-            </div>
-            <button type="submit" className="btn btn-primary focus-ring h-11 shrink-0 px-4 text-[13px]">
-              마킹 찾기 <Icon name="right" size={14} />
-            </button>
-          </form>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {QUICK.slice(0, 3).map((c) => {
-              const code = c.code.split('/')[0].trim()
-              return (
+          <div>
+            <div className="mb-2 text-[11.5px] font-bold text-[var(--sub)]">가격표</div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {CARDS.map((c) => (
                 <button
-                  key={c.code + c.brand}
-                  onClick={() => openMarkings(code)}
-                  className="focus-ring flex items-center gap-1.5 rounded-full border border-[var(--line-2)] bg-white px-2.5 py-1 text-[11px] font-bold text-[var(--sub)] hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                  key={c.key}
+                  onClick={() => target(c.key)}
+                  className="focus-ring group relative flex aspect-[1/1.02] flex-col justify-between rounded-[18px] p-4 text-left transition-all hover:-translate-y-0.5"
+                  style={
+                    c.primary
+                      ? { background: 'linear-gradient(160deg,#0072ef,#0057c4)', boxShadow: '0 18px 40px -18px rgba(0,114,239,.62)' }
+                      : { background: '#fff', border: '1px solid rgba(16,20,28,.06)', boxShadow: '0 10px 30px -24px rgba(16,20,28,.5)' }
+                  }
                 >
-                  <span className="mono">{code}</span>
-                  <span className="text-[10px] font-semibold text-[var(--sub-2)]">{c.brand}</span>
+                  <span
+                    className="grid h-11 w-11 place-items-center rounded-[13px]"
+                    style={c.primary ? { background: 'rgba(255,255,255,.18)', color: '#fff' } : { background: '#f2f4f7', color: '#4a5567' }}
+                  >
+                    <Icon name={c.icon} size={21} />
+                  </span>
+                  <span>
+                    <span className={`block text-[15.5px] font-extrabold tracking-tight ${c.primary ? 'text-white' : 'text-[#12161d]'}`}>{c.label}</span>
+                    <span className={`mt-0.5 block text-[11px] leading-snug ${c.primary ? 'text-white/80' : 'text-[var(--sub-2)]'}`}>{c.lead}</span>
+                  </span>
                 </button>
-              )
-            })}
-            <button
-              onClick={() => openMarkings()}
-              className="focus-ring flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-[var(--brand)] hover:bg-[var(--brand-soft)]"
-            >
-              전체 보기 <Icon name="right" size={12} />
-            </button>
+              ))}
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <button
+                onClick={() => go('#/matrix?cat=prog-general')}
+                className="focus-ring rounded-[16px] border border-[var(--line)] bg-white p-4 text-left transition-colors hover:border-[#b9d4f6]"
+              >
+                <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#22314a]">
+                  <Icon name="layers" size={15} className="text-[var(--brand)]" /> 다초점 비교
+                </div>
+                <div className="mt-1 text-[11px] leading-relaxed text-[var(--sub)]">니콘·바리락스·아사히·토니폼 누진을 굴절률별로</div>
+              </button>
+              <button
+                onClick={() => go('#/matrix?cat=func-myopia')}
+                className="focus-ring rounded-[16px] border border-[var(--line)] bg-white p-4 text-left transition-colors hover:border-[#b9d4f6]"
+              >
+                <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#22314a]">
+                  <Icon name="shield" size={15} className="text-[var(--brand)]" /> 근시억제
+                </div>
+                <div className="mt-1 text-[11px] leading-relaxed text-[var(--sub)]">스텔리스트·프리벤시아 상담 자료</div>
+              </button>
+              <button
+                onClick={() => go('#/library?tab=marking')}
+                className="focus-ring rounded-[16px] border border-[var(--line)] bg-white p-4 text-left transition-colors hover:border-[#b9d4f6]"
+              >
+                <div className="flex items-center gap-2 text-[12px] font-extrabold text-[#22314a]">
+                  <Icon name="search" size={15} className="text-[var(--brand)]" /> 숨김마킹 검색
+                </div>
+                <div className="mt-1 text-[11px] leading-relaxed text-[var(--sub)]">타 매장에서 맞춘 렌즈 확인</div>
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11.5px] font-extrabold text-[var(--sub)]">이번 상담 도수</span>
+                  <button onClick={() => go('#/consult')} className="focus-ring text-[10.5px] font-bold text-[var(--brand)]">
+                    {hasRx ? '수정' : '입력'}
+                  </button>
+                </div>
+                <div className="mono mt-2 flex items-baseline gap-3 text-[17px] font-extrabold tracking-tight text-[#0f1e33]">
+                  <span>R {rx.cur.r.sph != null ? fmtPower(rx.cur.r.sph) : '—'}</span>
+                  <span className="text-[var(--sub-2)]">/</span>
+                  <span>L {rx.cur.l.sph != null ? fmtPower(rx.cur.l.sph) : '—'}</span>
+                </div>
+                <div className="mt-1 text-[11px] text-[var(--sub)]">
+                  {hasRx ? `${eyeKind(rx.cur.r.sph, rx.cur.r.cyl)} · ${astigLabel(rx.cur.r.cyl)}` : '상담을 시작하면 눈 상태 분석까지 이어집니다'}
+                </div>
+              </div>
+              <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+                <div className="text-[11.5px] font-extrabold text-[var(--sub)]">선택한 렌즈</div>
+                {picked ? (
+                  <>
+                    <div className="mt-2 line-clamp-1 text-[13.5px] font-extrabold text-[#0f1e33]">{picked.label}</div>
+                    <div className="mono mt-1 text-[13px] font-bold text-[var(--brand)]">{picked.total.toLocaleString('ko-KR')}원</div>
+                  </>
+                ) : (
+                  <div className="mt-2 text-[11.5px] leading-relaxed text-[var(--sub-2)]">가격표에서 렌즈를 고르면 여기에 남습니다.</div>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-3 rounded-[16px] bg-[#0f2a52] px-5 py-4 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-[13px] font-extrabold">상담을 시작하면 도수 3단계 → 눈 상태 분석 → 렌즈 선택으로 이어집니다</div>
+                  <div className="mt-1 text-[11.5px] text-white/70">상담을 저장해 두면 다음 손님 때 바로 이어서 쓸 수 있습니다.</div>
+                </div>
+                <button
+                  onClick={() => go('#/consult')}
+                  className="focus-ring shrink-0 rounded-full bg-white px-4 py-2 text-[12px] font-extrabold text-[#0f2a52] hover:bg-white/90"
+                >
+                  상담 시작
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </section>
-
-      {/* 바로가기 */}
-      <div className="mt-3 grid gap-2 sm:grid-cols-3">
-        {[
-          { label: '브랜드 가격표', desc: '니콘 · 바리락스 · 아사히라이트 · 토니폼', icon: 'chart', href: '#/prices?tab=brand' },
-          { label: '렌즈 시뮬레이션', desc: `비교샷 ${GUIDES.length}종 한 번에`, icon: 'layers', href: '#/guides' },
-          { label: '매장 기본 단가표', desc: '변색 · 누진 · 오피스 포함', icon: 'grid', href: '#/prices?tab=basic' },
-        ].map((q) => (
-          <button
-            key={q.label}
-            onClick={() => go(q.href)}
-            className="focus-ring flex items-center gap-2.5 rounded-[14px] border border-[var(--line)] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[var(--line-2)]"
-          >
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f1f2f4] text-[var(--sub)]">
-              <Icon name={q.icon} size={15} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[12.5px] font-extrabold">{q.label}</span>
-              <span className="block truncate text-[10.5px] text-[var(--sub-2)]">{q.desc}</span>
-            </span>
-          </button>
-        ))}
       </div>
-
-      <footer className="mt-8 flex flex-col items-center gap-1 border-t border-[var(--line)] pt-5 text-center">
-        <div className="text-[11px] font-bold tracking-[0.14em] text-[var(--sub-2)]">EYERECIPE</div>
-        <div className="text-[11px] leading-relaxed text-[var(--sub-2)]">
-          가격·시뮬레이션은 상담용 참고 자료입니다. 실제 처방과 제품 사양은 검안 결과와 제조사 자료를 따릅니다.
-        </div>
-      </footer>
     </div>
   )
 }

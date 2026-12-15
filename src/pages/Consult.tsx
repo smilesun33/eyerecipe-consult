@@ -1,427 +1,658 @@
-import { useMemo, useState } from 'react'
-import { useStore } from '../lib/store'
-import { recommend, AGE_OPTIONS, SCENE_OPTIONS, SYMPTOM_OPTIONS, BUDGET_OPTIONS, type Answers } from '../lib/recommend'
-import { KIND_LABEL, brandBy, won } from '../data/lenses'
-import { Icon, Btn, Chip, TextInput, Stat, Meter, Seg } from '../ui'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  EMPTY_RX,
+  astigLabel,
+  eyeKind,
+  fmtPower,
+  parseAxis,
+  parsePower,
+  stageOf,
+  summaryLine,
+  useConsult,
+  type RxEye,
+} from '../lib/consult'
+import { SplitStage, SceneCanvas } from '../components/Scene'
+import { applyLens, lensBase, type ScenePreset } from '../lib/imaging'
+import { asset } from '../lib/asset'
+import { Btn, Icon, Seg } from '../ui'
+import { HomeLink } from '../components/shell'
+import { StageLegend } from '../components/analysis'
 
-const STEP_TITLES = ['누구를 위한 상담인가요', '주로 어디에서 쓰나요', '무엇이 불편한가요', '예산과 누진 경험']
+type Step = 0 | 1 | 2
+type View = 'input' | 'analysis' | 'select'
+type Field = 'sph' | 'cyl' | 'axis' | 'add'
+type Target = { side: 'r' | 'l'; field: Field }
+
+const FIELD_LABEL: Record<Field, string> = { sph: 'SPH', cyl: 'CYL', axis: 'AXIS', add: 'ADD' }
+const FIELD_ORDER: Field[] = ['sph', 'cyl', 'axis', 'add']
+
+const WHEN_OPTIONS = ['1년 이내', '1~2년', '2~3년', '3년 이상', '처음 맞춤']
 
 export default function Consult({ go }: { go: (p: string) => void }) {
-  const { settings, storePrice, listPrice, saveConsult, toggleQuote, inQuote, consults, removeConsult } = useStore()
-  const [step, setStep] = useState(0)
-  const [customer, setCustomer] = useState('')
-  const [answers, setAnswers] = useState<Answers>({ age: '40', scenes: [], symptoms: [], budget: 'mid', progressive: 'none' })
-  const [done, setDone] = useState(false)
-  const [saved, setSaved] = useState(false)
+  const { rx, setRx, patchEye, patchTest, copyRtoL, reset } = useConsult()
+  const [step, setStep] = useState<Step>(0)
+  const [view, setView] = useState<View>('input')
+  const [target, setTarget] = useState<Target>({ side: 'r', field: 'sph' })
+  const [buf, setBuf] = useState('')
 
-  const picks = useMemo(() => (done ? recommend(answers) : []), [done, answers])
+  useEffect(() => {
+    if (!rx.at) setRx({ ...rx, at: new Date().toISOString() })
+    // 최초 진입에서만 상담 시각을 남깁니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
-  const toggle = (key: 'scenes' | 'symptoms', value: string) => {
-    setAnswers((a) => {
-      const cur = a[key]
-      return { ...a, [key]: cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value].slice(0, 3) }
-    })
+  const eye = (side: 'r' | 'l') => rx.cur[side]
+  const valueOf = (t: Target): number | null => eye(t.side)[t.field]
+
+  const commit = (then?: () => void) => {
+    if (buf !== '') {
+      const v = target.field === 'axis' ? parseAxis(buf) : parsePower(buf)
+      patchEye(target.side, { [target.field]: v } as Partial<RxEye>)
+    }
+    setBuf('')
+    then?.()
   }
 
-  const canNext = step === 0 ? true : step === 1 ? answers.scenes.length > 0 : step === 2 ? answers.symptoms.length > 0 : true
-
-  const finish = () => {
-    setDone(true)
-    const recs = recommend(answers)
-    saveConsult({ customer: customer.trim(), answers: answers as unknown as Record<string, string[]>, picks: recs.map((r) => r.product.id) })
-    setSaved(true)
+  const moveNext = () => {
+    const i = FIELD_ORDER.indexOf(target.field)
+    if (i < FIELD_ORDER.length - 1) setTarget({ ...target, field: FIELD_ORDER[i + 1] })
+    else if (target.side === 'r') setTarget({ side: 'l', field: 'sph' })
+    else moveNextSide()
   }
 
-  const restart = () => {
-    setDone(false)
-    setSaved(false)
-    setStep(0)
-    setCustomer('')
-    setAnswers({ age: '40', scenes: [], symptoms: [], budget: 'mid', progressive: 'none' })
+  const moveNextSide = () => {
+    setStep(2)
   }
 
-  if (done) {
-    return (
-      <div className="mx-auto w-full max-w-[1040px] px-4 py-6 md:px-7 md:py-9">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="eyebrow">CONSULT RESULT</div>
-            <h1 className="h1 mt-1">{customer ? `${customer} 님 추천 렌즈` : '추천 렌즈'}</h1>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              <span className="tag tag-blue">{AGE_OPTIONS.find((a) => a.value === answers.age)?.label}</span>
-              {answers.scenes.map((s) => (
-                <span key={s} className="tag tag-gray">
-                  {SCENE_OPTIONS.find((o) => o.value === s)?.label}
-                </span>
-              ))}
-              {answers.symptoms.map((s) => (
-                <span key={s} className="tag tag-gray">
-                  {SYMPTOM_OPTIONS.find((o) => o.value === s)?.label}
-                </span>
-              ))}
-              <span className="tag tag-gray">{BUDGET_OPTIONS.find((b) => b.value === answers.budget)?.label}</span>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Btn variant="ghost" size="sm" onClick={() => setDone(false)}>
-              문진 수정
-            </Btn>
-            <Btn variant="ghost" size="sm" onClick={restart}>
-              <Icon name="plus" size={14} /> 새 상담
-            </Btn>
+  const key = (k: string) => {
+    if (k === 'back') {
+      setBuf((b) => b.slice(0, -1))
+      return
+    }
+    if (k === 'sign') {
+      setBuf((b) => {
+        if (b.startsWith('+')) return `-${b.slice(1)}`
+        if (b.startsWith('-')) return b.slice(1)
+        return b ? `+${b}` : '+'
+      })
+      return
+    }
+    if (k === 'next') {
+      commit(moveNext)
+      return
+    }
+    if (k === 'down' || k === 'up') {
+      const cur = buf !== '' ? parsePower(buf) : valueOf(target)
+      const step = k === 'down' ? -0.25 : 0.25
+      const next = Math.round(((cur ?? 0) + step) * 100) / 100
+      patchEye(target.side, { [target.field]: next } as Partial<RxEye>)
+      setBuf('')
+      return
+    }
+    if (/^[0-9]$/.test(k)) {
+      setBuf((b) => (b.length >= 5 ? b : b + k))
+    }
+  }
+
+  const stepTitle = ['이전 안경', '현재 도수', '확인']
+  const dateText = new Date().toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit', weekday: 'short' })
+
+  return (
+    <div className="min-h-[100svh] bg-[var(--bg)] pb-24">
+      <div className="mx-auto max-w-[1320px] px-3 pt-3 sm:px-5">
+        <div className="flex items-center justify-between">
+          <button onClick={() => go('#/')} className="focus-ring inline-flex items-center gap-1.5 text-[12px] font-bold text-[var(--sub)]">
+            <Icon name="left" size={14} /> 메인
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full bg-white px-3 py-1.5 text-[11.5px] font-bold text-[var(--sub)] shadow-sm sm:inline-flex">
+              {rx.when ? `이전 안경 ${rx.when}` : '도수 입력 3단계'}
+            </span>
+            <HomeLink go={go} />
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 lg:grid-cols-3">
-          {picks.map((r, i) => {
-            const brand = brandBy(r.product.brand)
-            const store = storePrice(r.product)
-            const list = listPrice(r.product)
-            const guide =
-              r.product.kind === 'myopia'
-                ? 'myopia'
-                : r.product.fit.includes('night')
-                  ? 'drive'
-                  : r.product.kind === 'office' || r.product.fit.includes('monitor')
-                    ? 'office'
-                    : r.product.fit.includes('outdoor')
-                      ? 'photochromic'
-                      : r.product.kind === 'progressive'
-                        ? 'progressive'
-                        : 'surface'
-            return (
-              <div key={r.product.id} className="card flex flex-col overflow-hidden">
-                <div className="flex items-center justify-between border-b border-[var(--line)] bg-[#fafbfc] px-4 py-2.5">
-                  <span className="text-[11px] font-extrabold tracking-wide text-[var(--brand)]">
-                    {i === 0 ? '1순위 추천' : i === 1 ? '2순위 · 타 브랜드 대안' : '3순위 · 예산 대안'}
-                  </span>
-                  <span className="text-[11px] font-semibold text-[var(--sub-2)]">{brand?.name}</span>
-                </div>
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="text-[16.5px] font-extrabold leading-snug">{r.product.name}</div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    <span className="tag tag-gray">{KIND_LABEL[r.product.kind]}</span>
-                    <span className="tag tag-gray">{r.product.index.toFixed(2)}</span>
-                    {r.product.tags.filter((t) => t !== KIND_LABEL[r.product.kind]).slice(0, 2).map((t) => (
-                      <span key={t} className="tag tag-blue">
-                        {t}
+        {view === 'input' && (
+          <div className="mt-3 overflow-hidden rounded-[20px] border border-[var(--line)] bg-white shadow-[0_20px_60px_-40px_rgba(16,20,28,.55)]">
+            <header className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-6">
+              <div className="flex items-center gap-3">
+                <h1 className="text-[17px] font-extrabold tracking-tight sm:text-[19px]">도수 정보 입력</h1>
+                <span className="hidden items-center gap-1 text-[11.5px] text-[var(--sub)] sm:flex">
+                  <Icon name="clock" size={13} /> 오늘 {dateText}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setRx({ ...EMPTY_RX, at: new Date().toISOString() })}
+                  className="focus-ring rounded-full border border-[var(--line-2)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--sub)] hover:bg-[#f7f9fc]"
+                >
+                  새 상담
+                </button>
+                <button onClick={() => go('#/')} className="grid h-8 w-8 place-items-center rounded-full bg-[#f1f3f6] text-[var(--sub)]" aria-label="닫기">
+                  <Icon name="close" size={15} />
+                </button>
+              </div>
+            </header>
+
+            <div className="grid gap-0 lg:grid-cols-[190px_minmax(0,1fr)_250px]">
+              {/* 단계 */}
+              <ol className="flex gap-2 border-b border-[var(--line)] px-4 py-3 lg:flex-col lg:border-b-0 lg:border-r lg:px-4 lg:py-5">
+                {stepTitle.map((t, i) => (
+                  <li key={t}>
+                    <button
+                      onClick={() => setStep(i as Step)}
+                      className="focus-ring flex w-full items-center gap-2.5 rounded-[12px] px-2.5 py-2 text-left transition-colors"
+                      style={{ background: step === i ? '#f1f5fb' : undefined }}
+                    >
+                      <span
+                        className="mono grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-extrabold"
+                        style={{
+                          background: step === i ? '#1c2b3f' : '#fff',
+                          color: step === i ? '#fff' : 'var(--sub)',
+                          border: step === i ? 'none' : '1px solid var(--line-2)',
+                        }}
+                      >
+                        {i + 1}
                       </span>
-                    ))}
-                  </div>
+                      <span className={`text-[13px] ${step === i ? 'font-extrabold text-[#12161d]' : 'font-semibold text-[var(--sub)]'}`}>{t}</span>
+                    </button>
+                    {i === 0 && step === 0 && <div className="ml-5 mt-0.5 text-[10.5px] text-[var(--sub-2)]">타 매장 · 넘는 중</div>}
+                  </li>
+                ))}
+              </ol>
 
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[var(--sub-2)]">
-                      <span>추천 근거</span>
-                      <span className="mono">적합도 {r.score}%</span>
+              {/* 본문 */}
+              <div className="min-w-0 px-4 py-4 sm:px-6 sm:py-5">
+                {step === 0 && (
+                  <div>
+                    <div className="text-[12px] font-bold text-[var(--sub)]">지금 쓰는 안경은 언제 맞추셨나요?</div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {WHEN_OPTIONS.map((w) => (
+                        <button
+                          key={w}
+                          onClick={() => setRx({ ...rx, when: w })}
+                          className="focus-ring rounded-full border px-3.5 py-2 text-[12.5px] font-bold transition-colors"
+                          style={{ borderColor: rx.when === w ? 'var(--brand)' : 'var(--line-2)', background: rx.when === w ? '#eef4fe' : '#fff', color: rx.when === w ? 'var(--brand)' : '#4a5567' }}
+                        >
+                          {w}
+                        </button>
+                      ))}
                     </div>
-                    <div className="mt-1">
-                      <Meter value={r.score} />
+
+                    <div className="mt-5 text-[12px] font-bold text-[var(--sub)]">이전 안경 도수 (알고 있으면 입력)</div>
+                    <div className="mt-2 grid grid-cols-[44px_repeat(4,minmax(0,1fr))] gap-1.5">
+                      <div />
+                      {FIELD_ORDER.map((f) => (
+                        <div key={f} className="text-center text-[10.5px] font-bold text-[var(--sub-2)]">{FIELD_LABEL[f]}</div>
+                      ))}
+                      {(['r', 'l'] as const).map((side) => (
+                        <div key={side} className="contents">
+                          <div className="flex items-center gap-1 text-[11.5px] font-bold text-[var(--sub)]">
+                            {side === 'r' ? 'R 오른눈' : 'L 왼눈'}
+                          </div>
+                          {FIELD_ORDER.map((f) => (
+                            <PrevField key={f} side={side} field={f} value={rx.prev[side][f]} onChange={(v) => patchEye(side, { [f]: v } as Partial<RxEye>, 'prev')} />
+                          ))}
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  <ul className="mt-3 grid gap-1.5">
-                    {r.reasons.map((why) => (
-                      <li key={why} className="flex items-start gap-1.5 text-[12px] leading-snug text-[var(--sub)]">
-                        <Icon name="check" size={13} className="mt-[2px] shrink-0 text-[var(--brand)]" />
-                        {why}
-                      </li>
-                    ))}
-                  </ul>
+                )}
 
-                  <div className="mt-4 rounded-[12px] bg-[#fafbfc] p-3">
-                    <div className="flex items-baseline justify-between">
-                      <span className="text-[11px] font-bold text-[var(--sub)]">매장가</span>
-                      <span className="mono text-[17px] font-extrabold text-[var(--brand)]">{won(store)}</span>
-                    </div>
-                    {!settings.consultMode && list != null && list !== store && (
-                      <div className="mt-0.5 flex items-baseline justify-between">
-                        <span className="text-[10.5px] text-[var(--sub-2)]">권장가</span>
-                        <span className="mono text-[11px] text-[var(--sub-2)] line-through">{won(list)}</span>
+                {step === 1 && (
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[13px] font-extrabold text-[#12161d]">현재 도수</div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button onClick={copyRtoL} className="focus-ring inline-flex items-center gap-1 rounded-full border border-[var(--line-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--sub)] hover:bg-[#f7f9fc]">
+                          <Icon name="right" size={12} /> R → L
+                        </button>
+                        <button
+                          onClick={() => setRx({ ...rx, cur: { l: { ...rx.cur.r }, r: { ...rx.cur.r } } })}
+                          className="focus-ring rounded-full border border-[var(--line-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--sub)] hover:bg-[#f7f9fc]"
+                        >
+                          양쪽 같음
+                        </button>
+                        <button
+                          onClick={() => setRx({ ...rx, cur: { r: { ...rx.cur.r }, l: { ...rx.cur.r, axis: null } } })}
+                          className="focus-ring rounded-full border border-[var(--line-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--sub)] hover:bg-[#f7f9fc]"
+                        >
+                          축만 따로
+                        </button>
                       </div>
-                    )}
-                  </div>
+                    </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <Btn variant="soft" size="sm" onClick={() => go(`#/guide/${guide}`)}>
-                      <Icon name="layers" size={14} /> 비교샷
-                    </Btn>
-                    <Btn variant={inQuote(r.product.id) ? 'ghost' : 'primary'} size="sm" onClick={() => toggleQuote(r.product.id)}>
-                      <Icon name={inQuote(r.product.id) ? 'check' : 'basket'} size={14} />
-                      {inQuote(r.product.id) ? '담김' : '견적 담기'}
-                    </Btn>
+                    <div className="mt-3 grid grid-cols-[46px_repeat(4,minmax(0,1fr))] gap-1.5">
+                      <div />
+                      {FIELD_ORDER.map((f) => (
+                        <div key={f} className="text-center text-[10.5px] font-bold text-[var(--sub-2)]">{FIELD_LABEL[f]}</div>
+                      ))}
+                      {(['r', 'l'] as const).map((side) => (
+                        <div key={side} className="contents">
+                          <div className="flex flex-col justify-center text-[11.5px] font-bold leading-tight text-[var(--sub)]">
+                            {side === 'r' ? 'R 오른눈' : 'L 왼눈'}
+                          </div>
+                          {FIELD_ORDER.map((f) => {
+                            const active = target.side === side && target.field === f
+                            const raw = active && buf !== '' ? buf : null
+                            const shown =
+                              raw != null
+                                ? f === 'axis'
+                                  ? raw
+                                  : fmtPower(parsePower(raw)) || raw
+                                : f === 'axis'
+                                  ? eye(side)[f] != null
+                                    ? String(eye(side)[f])
+                                    : ''
+                                  : fmtPower(eye(side)[f])
+                            return (
+                              <button
+                                key={f}
+                                onClick={() => {
+                                  commit()
+                                  setTarget({ side, field: f })
+                                }}
+                                className="focus-ring flex h-11 items-center justify-center rounded-[10px] border bg-[#f7f8fa] text-[14px] font-bold transition-colors"
+                                style={{
+                                  borderColor: active ? 'var(--brand)' : 'transparent',
+                                  boxShadow: active ? '0 0 0 3px rgba(0,114,239,.12)' : undefined,
+                                  color: shown ? '#12161d' : 'var(--sub-2)',
+                                  background: active ? '#fff' : '#f7f8fa',
+                                }}
+                              >
+                                {shown || <span className="text-[11px] font-semibold">비어 있음</span>}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2 text-[10.5px] font-bold text-[var(--sub-2)]">
+                      <Icon name="info" size={12} /> 125 처럼 입력하면 -1.25 로 바뀝니다 · 숫자 키패드로 입력하세요
+                    </div>
+
+                    <div className="mt-4 text-[11.5px] font-bold text-[var(--sub)]">프리즘 · 시력</div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                      <MiniField label="PRISM R" value={eye('r').prism} onChange={(v) => patchEye('r', { prism: v })} />
+                      <MiniField label="PRISM L" value={eye('l').prism} onChange={(v) => patchEye('l', { prism: v })} />
+                      <MiniField label="나안 R" value={null} onChange={() => {}} placeholder="-" />
+                      <MiniField label="나안 L" value={null} onChange={() => {}} placeholder="-" />
+                    </div>
+
+                    <div className="mt-4 text-[11.5px] font-bold text-[var(--sub)]">테 값 (mm)</div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+                      <MiniField label="PD" value={rx.test.pd} onChange={(v) => patchTest({ pd: v })} placeholder="63.0" />
+                      <MiniField label="OH" value={rx.test.oh} onChange={(v) => patchTest({ oh: v })} placeholder="24.0" />
+                      <MiniField label="경사각" value={rx.test.tilt} onChange={(v) => patchTest({ tilt: v })} placeholder="8" />
+                      <MiniField label="안면각" value={rx.test.face} onChange={(v) => patchTest({ face: v })} placeholder="5" />
+                      <MiniField label="정점간거리" value={rx.test.vd} onChange={(v) => patchTest({ vd: v })} placeholder="12.0" />
+                    </div>
                   </div>
+                )}
+
+                {step === 2 && (
+                  <div>
+                    <div className="text-[13px] font-extrabold text-[#12161d]">입력한 도수 확인</div>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {(['r', 'l'] as const).map((side) => {
+                        const e = eye(side)
+                        const st = stageOf(e.sph)
+                        return (
+                          <div key={side} className="rounded-[14px] border border-[var(--line)] bg-[#fbfcfe] p-3.5">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[12px] font-extrabold text-[#22314a]">{side === 'r' ? '오른쪽 눈' : '왼쪽 눈'}</span>
+                              <span className="rounded-full bg-white px-2 py-0.5 text-[10.5px] font-bold text-[var(--brand)]">{eyeKind(e.sph, e.cyl)}</span>
+                            </div>
+                            <div className="mono mt-2 text-[22px] font-extrabold tracking-tight text-[#0f1e33]">
+                              {fmtPower(e.sph) || '—'} <span className="text-[14px] font-bold text-[var(--sub)]">/</span> {fmtPower(e.cyl) || '—'}
+                              <span className="text-[14px] font-bold text-[var(--sub)]"> × {e.axis ?? '—'}</span>
+                            </div>
+                            <div className="mt-1 text-[11px] text-[var(--sub)]">{st.label} · {astigLabel(e.cyl)}</div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                    <div className="mt-3 rounded-[12px] bg-[#f1f5fb] px-3.5 py-3 text-[12px] font-bold text-[#22314a]">{summaryLine(rx)}</div>
+                  </div>
+                )}
+              </div>
+
+              {/* 키패드 */}
+              <div className="border-t border-[var(--line)] px-4 py-4 lg:border-l lg:border-t-0">
+                <div className="rounded-[14px] bg-[#f4f6f9] p-3">
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[var(--sub)]">
+                    <span>
+                      {target.side === 'r' ? 'R 오른눈' : 'L 왼눈'} · {FIELD_LABEL[target.field]}
+                    </span>
+                    <span className="mono text-[13px] font-extrabold text-[#12161d]">
+                      {(buf
+                        ? target.field === 'axis'
+                          ? buf
+                          : fmtPower(parsePower(buf)) || buf
+                        : target.field === 'axis'
+                          ? valueOf(target) ?? ''
+                          : fmtPower(valueOf(target))) || '비어 있음'}
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'sign', '0', 'next'].map((k) => (
+                      <button
+                        key={k}
+                        onClick={() => key(k)}
+                        className="focus-ring grid h-11 place-items-center rounded-[10px] bg-white text-[15px] font-bold text-[#1c2b3f] shadow-sm hover:bg-[#f7f9fc]"
+                        style={k === 'next' ? { background: '#dbe9ff', color: '#0057c4' } : undefined}
+                      >
+                        {k === 'sign' ? '±' : k === 'next' ? <Icon name="right" size={16} /> : k}
+                      </button>
+                    ))}
+                    <button onClick={() => key('down')} className="focus-ring grid h-10 place-items-center rounded-[10px] bg-white text-[12px] font-bold text-[var(--sub)] shadow-sm">
+                      −0.25
+                    </button>
+                    <button onClick={() => key('back')} className="focus-ring grid h-10 place-items-center rounded-[10px] bg-white text-[var(--sub)] shadow-sm">
+                      <Icon name="left" size={15} />
+                    </button>
+                    <button onClick={() => key('up')} className="focus-ring grid h-10 place-items-center rounded-[10px] bg-white text-[12px] font-bold text-[var(--sub)] shadow-sm">
+                      +0.25
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-2 text-[10.5px] leading-relaxed text-[var(--sub-2)]">
+                  칸을 누르면 그 칸에 입력됩니다. ‘다음(→)’은 다음 칸으로 넘어가고, L 까지 끝나면 확인 단계로 갑니다.
                 </div>
               </div>
-            )
-          })}
-        </div>
+            </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
-          <div className="flex items-center gap-2 text-[12.5px] text-[var(--sub)]">
-            <Icon name="check" size={15} className="text-[var(--ok)]" />
-            {saved ? '이 상담을 저장했습니다. 상담 탭에서 다시 볼 수 있습니다.' : '상담을 저장했습니다.'}
+            <footer className="flex items-center justify-between border-t border-[var(--line)] px-4 py-3 sm:px-6">
+              <Btn variant="ghost" size="sm" onClick={() => (step === 0 ? setStep(0) : setStep((step - 1) as Step))}>
+                <Icon name="left" size={13} /> 이전
+              </Btn>
+              <Btn
+                size="sm"
+                onClick={() => {
+                  commit()
+                  if (step < 2) setStep((step + 1) as Step)
+                  else setView('analysis')
+                }}
+              >
+                {step < 2 ? '다음' : '눈 상태 분석'} <Icon name="right" size={13} />
+              </Btn>
+            </footer>
           </div>
-          <Btn size="sm" onClick={() => go('#/prices')}>
-            가격표에서 비교 <Icon name="right" size={14} />
-          </Btn>
-        </div>
+        )}
+
+        {view === 'analysis' && <AnalysisView onBack={() => setView('input')} onNext={() => setView('select')} />}
+
+        {view === 'select' && <SelectView go={go} onBack={() => setView('analysis')} />}
       </div>
-    )
+    </div>
+  )
+}
+
+/* ------------------------------ 작은 입력칸 ------------------------------ */
+
+function PrevField({ side, field, value, onChange }: { side: 'r' | 'l'; field: Field; value: number | null; onChange: (v: number | null) => void }) {
+  const [text, setText] = useState(value != null ? (field === 'axis' ? String(value) : fmtPower(value)) : '')
+  useEffect(() => {
+    setText(value != null ? (field === 'axis' ? String(value) : fmtPower(value)) : '')
+  }, [value, field])
+  return (
+    <input
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => onChange(field === 'axis' ? parseAxis(text) : parsePower(text))}
+      inputMode="text"
+      aria-label={`${side} ${field} 이전 도수`}
+      className="mono h-9 w-full rounded-[9px] border-none bg-[#f4f6f9] px-1 text-center text-[12.5px] font-bold text-[#12161d] outline-none focus:bg-white focus:ring-2 focus:ring-[rgba(0,114,239,.2)]"
+    />
+  )
+}
+
+function MiniField({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string
+  value: number | null
+  onChange: (v: number | null) => void
+  placeholder?: string
+}) {
+  const [text, setText] = useState(value != null ? String(value) : '')
+  return (
+    <label className="block">
+      <span className="text-[10px] font-bold text-[var(--sub-2)]">{label}</span>
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => onChange(text.trim() ? Number(text.replace(/[^0-9.]/g, '')) : null)}
+        placeholder={placeholder}
+        inputMode="decimal"
+        className="mono mt-0.5 h-9 w-full rounded-[9px] border border-[var(--line-2)] bg-white px-2 text-[12.5px] font-bold outline-none focus:border-[var(--brand)]"
+      />
+    </label>
+  )
+}
+
+/* ------------------------------ 눈 상태 분석 ------------------------------ */
+
+type SceneKey = 'street' | 'night' | 'office'
+
+const SCENES: Record<SceneKey, { src: string; label: string }> = {
+  street: { src: 'images/skyline.jpg', label: '길거리' },
+  night: { src: 'images/drive-night.jpg', label: '야간 운전' },
+  office: { src: 'images/office-room.jpg', label: '사무실' },
+}
+
+function AnalysisView({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
+  const { rx } = useConsult()
+  const [scene, setScene] = useState<SceneKey>('street')
+  const [side, setSide] = useState<'r' | 'l'>('r')
+  const [full, setFull] = useState(false)
+
+  const e = rx.cur[side]
+  const st = stageOf(e.sph)
+  const power = Math.abs(e.sph ?? 0) + Math.abs(e.cyl ?? 0) * 0.6
+  const k = Math.min(1.9, power / 3)
+
+  const before: ScenePreset = {
+    veiling: 0.16 + k * 0.16,
+    bloomStrength: scene === 'night' ? 1.5 + k : 0.5 + k * 0.5,
+    bloomThreshold: 0.6 - k * 0.15,
+    soften: { amount: 0.45 + k * 0.4, radius: 2.4 + k * 4.6 },
+  } as ScenePreset
+
+  const after: ScenePreset = {
+    contrast: 1.12,
+    saturate: 1.04,
+    sharpen: { amount: 0.45, radius: 1.7 },
+    gamma: scene === 'night' ? 1.06 : 1,
+  }
+
+  const render = (p: ScenePreset) => (ctx: CanvasRenderingContext2D, W: number, H: number, img: HTMLImageElement) => {
+    const out = applyLens(lensBase(img, W, H), p)
+    ctx.drawImage(out, 0, 0, W, H)
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] px-4 py-6 md:px-7 md:py-9">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <div className="eyebrow">CONSULT</div>
-          <h1 className="h1 mt-1">4단계 문진</h1>
-        </div>
-        <button onClick={restart} className="text-[12px] font-bold text-[var(--sub)] hover:text-[var(--ink)]">
-          처음부터
+    <div className="mt-3 overflow-hidden rounded-[20px] border border-[var(--line)] bg-white shadow-[0_20px_60px_-40px_rgba(16,20,28,.55)]">
+      <header className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-6">
+        <h2 className="text-[17px] font-extrabold tracking-tight">눈 상태 분석 결과</h2>
+        <button onClick={onBack} className="grid h-8 w-8 place-items-center rounded-full bg-[#f1f3f6] text-[var(--sub)]" aria-label="닫기">
+          <Icon name="close" size={15} />
         </button>
+      </header>
+
+      <div className="grid gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div className="rounded-[16px] border border-[var(--line)] p-4">
+          <div className="flex items-center justify-between">
+            <div className="flex gap-1">
+              <span className="rounded-full bg-[#1c2b3f] px-2.5 py-1 text-[11px] font-bold text-white">{eyeKind(rx.cur.r.sph, rx.cur.r.cyl)}</span>
+              <span className="rounded-full bg-[#f1f3f6] px-2.5 py-1 text-[11px] font-bold text-[var(--sub)]">{astigLabel(rx.cur.r.cyl)}</span>
+            </div>
+            <Seg value={side} options={[{ value: 'r', label: '오른눈' }, { value: 'l', label: '왼눈' }]} onChange={setSide} />
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            {(['r', 'l'] as const).map((s) => {
+              const ee = rx.cur[s]
+              const ss = stageOf(ee.sph)
+              return (
+                <div key={s} className="rounded-[12px] bg-[#f7f9fc] p-3">
+                  <div className="text-[11.5px] font-bold text-[var(--sub)]">{s === 'r' ? '오른쪽 눈' : '왼쪽 눈'}</div>
+                  <div className="mt-1 text-[17px] font-extrabold tracking-tight text-[#12161d]">
+                    {eyeKind(ee.sph, ee.cyl)} {ss.step === 1 ? '' : `${ss.step}단계`}
+                  </div>
+                  <StageLegend stage={ss} />
+                  <div className="mono mt-1.5 text-[11px] text-[var(--sub)]">S {fmtPower(ee.sph) || '—'} / C {fmtPower(ee.cyl) || '—'} × {ee.axis ?? '—'}</div>
+                </div>
+              )
+            })}
+          </div>
+
+          <div className="mt-4 rounded-[12px] border border-[var(--line)] p-3">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--sub)]">
+              <span>굴절력 추이</span>
+              <span className="text-[var(--sub-2)]">이전 → 현재</span>
+            </div>
+            <SphereChart side={side} prev={rx.prev[side].sph} cur={rx.cur[side].sph} />
+          </div>
+
+          <div className="mt-3 flex items-center gap-3 rounded-[12px] bg-[#fbfcfe] p-2.5">
+            <img src={asset('images/myopia-eye.jpg')} alt="근시 안구 단면" className="h-[74px] w-[110px] rounded-[8px] object-cover" />
+            <div className="text-[11px] leading-relaxed text-[var(--sub)]">
+              {e.sph != null && e.sph < 0
+                ? '근시 : 초점이 망막 앞에 맺혀 먼 곳이 흐립니다. 도수가 높을수록 안경 가장자리 왜곡과 두께가 함께 커집니다.'
+                : '원시 : 초점이 망막 뒤에 맺혀 가까운 곳이 흐립니다. 가까운 작업에서 눈이 쉽게 피로해집니다.'}
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-[16px] border border-[var(--line)] p-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(Object.keys(SCENES) as SceneKey[]).map((key) => (
+              <button
+                key={key}
+                onClick={() => setScene(key)}
+                className="focus-ring rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-colors"
+                style={{ borderColor: scene === key ? 'var(--brand)' : 'var(--line-2)', background: scene === key ? '#eef4fe' : '#fff', color: scene === key ? 'var(--brand)' : '#4a5567' }}
+              >
+                {SCENES[key].label}
+              </button>
+            ))}
+            <div className="ml-auto flex gap-1">
+              <button onClick={() => setSide(side === 'r' ? 'l' : 'r')} className="focus-ring rounded-full border border-[var(--line-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--sub)]">
+                {side === 'r' ? 'R' : 'L'}
+              </button>
+              <button onClick={() => setFull((v) => !v)} className="focus-ring rounded-full border border-[var(--line-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--sub)]">
+                전체 화면
+              </button>
+            </div>
+          </div>
+
+          <div className={full ? 'fixed inset-3 z-[80] overflow-hidden rounded-[18px] bg-[#0b1220] p-2' : 'mt-3'}>
+            <SplitStage
+              before={<SceneCanvas src={SCENES[scene].src} render={render(before)} version={`b-${scene}-${k}`} />}
+              after={<SceneCanvas src={SCENES[scene].src} render={render(after)} version={`a-${scene}`} />}
+              beforeLabel="교정 전"
+              afterLabel="교정 후"
+              aspect={full ? 16 / 10 : 4 / 3}
+              maxVh={full ? 78 : 50}
+            />
+          </div>
+          <div className="mt-2 flex items-center justify-between text-[10.5px] text-[var(--sub-2)]">
+            <span>도수 {fmtPower(e.sph) || '—'} 기준 흐림 시뮬레이션 · 좌우로 밀어 비교</span>
+            <span>{SCENES[scene].label} · {side === 'r' ? '오른눈' : '왼눈'}</span>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-4 grid items-start gap-3 md:grid-cols-[240px_minmax(0,1fr)] md:gap-5 lg:grid-cols-[240px_minmax(0,1fr)_260px]">
-        {/* progress / recent */}
-        <aside className="grid content-start gap-3">
-          <div className="card p-4">
-            <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">STEP {step + 1} / 4</div>
-            <div className="mt-2 grid gap-2">
-              {STEP_TITLES.map((t, i) => (
-                <button
-                  key={t}
-                  onClick={() => i < step && setStep(i)}
-                  className={`flex items-center gap-2 text-left text-[12.5px] font-bold ${
-                    i === step ? 'text-[var(--ink)]' : i < step ? 'text-[var(--sub)]' : 'text-[var(--sub-2)]'
-                  }`}
-                >
-                  <span
-                    className="grid h-5 w-5 place-items-center rounded-full text-[10px] font-extrabold"
-                    style={{
-                      background: i === step ? 'var(--brand)' : i < step ? 'var(--brand-soft)' : '#eef0f3',
-                      color: i === step ? '#fff' : i < step ? 'var(--brand)' : 'var(--sub-2)',
-                    }}
-                  >
-                    {i < step ? '✓' : i + 1}
-                  </span>
-                  {t}
-                </button>
-              ))}
-            </div>
-            <div className="mt-4">
-              <Meter value={((step + 1) / 4) * 100} />
-            </div>
-          </div>
-
-          {consults.length > 0 && (
-            <div className="card p-4">
-              <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">최근 상담</div>
-              <div className="mt-2 grid gap-2">
-                {consults.slice(0, 3).map((c) => (
-                  <div key={c.id} className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="truncate text-[12px] font-bold">{c.customer || '이름 없음'}</div>
-                      <div className="text-[10.5px] text-[var(--sub-2)]">
-                        {new Date(c.at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} · {c.picks.length}개 추천
-                      </div>
-                    </div>
-                    <button onClick={() => removeConsult(c.id)} aria-label="상담 삭제" className="grid h-7 w-7 place-items-center rounded-full text-[var(--sub-2)] hover:bg-[#f1f2f4]">
-                      <Icon name="close" size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </aside>
-
-        {/* question */}
-        <div className="card p-5 md:p-7">
-          {step === 0 && (
-            <>
-              <div className="h2">{STEP_TITLES[0]}</div>
-              <p className="small mt-1">손님 이름은 선택입니다. 저장해 두면 다음에 이어서 상담할 수 있습니다.</p>
-              <div className="mt-4 max-w-[320px]">
-                <TextInput value={customer} onChange={setCustomer} placeholder="예: 김민수 (선택)" />
-              </div>
-              <div className="mt-6 text-[12.5px] font-bold text-[var(--sub)]">연령대</div>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {AGE_OPTIONS.map((a) => (
-                  <button
-                    key={a.value}
-                    onClick={() => setAnswers({ ...answers, age: a.value })}
-                    className={`focus-ring rounded-[12px] border px-2 py-3 text-center text-[13px] font-bold transition-all ${
-                      answers.age === a.value ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-ink)]' : 'border-[var(--line-2)] bg-white text-[var(--sub)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {a.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {step === 1 && (
-            <>
-              <div className="h2">{STEP_TITLES[1]}</div>
-              <p className="small mt-1">가장 중요한 환경을 최대 3개까지.</p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {SCENE_OPTIONS.map((s) => {
-                  const on = answers.scenes.includes(s.value)
-                  return (
-                    <button
-                      key={s.value}
-                      onClick={() => toggle('scenes', s.value)}
-                      className={`focus-ring flex items-center justify-between gap-3 rounded-[14px] border p-4 text-left transition-all ${
-                        on ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line-2)] bg-white hover:border-[rgba(16,20,28,.24)]'
-                      }`}
-                    >
-                      <div>
-                        <div className={`text-[14px] font-extrabold ${on ? 'text-[var(--brand-ink)]' : ''}`}>{s.label}</div>
-                        <div className="text-[11.5px] text-[var(--sub)]">{s.hint}</div>
-                      </div>
-                      <span className={`grid h-6 w-6 place-items-center rounded-full ${on ? 'bg-[var(--brand)] text-white' : 'bg-[#eef0f3] text-transparent'}`}>
-                        <Icon name="check" size={13} />
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <div className="h2">{STEP_TITLES[2]}</div>
-              <p className="small mt-1">불편한 점을 최대 3개까지.</p>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {SYMPTOM_OPTIONS.map((s) => {
-                  const on = answers.symptoms.includes(s.value)
-                  return (
-                    <button
-                      key={s.value}
-                      onClick={() => toggle('symptoms', s.value)}
-                      className={`focus-ring flex items-center justify-between gap-3 rounded-[14px] border p-4 text-left transition-all ${
-                        on ? 'border-[var(--brand)] bg-[var(--brand-soft)]' : 'border-[var(--line-2)] bg-white hover:border-[rgba(16,20,28,.24)]'
-                      }`}
-                    >
-                      <div>
-                        <div className={`text-[14px] font-extrabold ${on ? 'text-[var(--brand-ink)]' : ''}`}>{s.label}</div>
-                        <div className="text-[11.5px] text-[var(--sub)]">{s.hint}</div>
-                      </div>
-                      <span className={`grid h-6 w-6 place-items-center rounded-full ${on ? 'bg-[var(--brand)] text-white' : 'bg-[#eef0f3] text-transparent'}`}>
-                        <Icon name="check" size={13} />
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <div className="h2">{STEP_TITLES[3]}</div>
-              <div className="mt-5 text-[12.5px] font-bold text-[var(--sub)]">렌즈 예산 (양안 1조)</div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {BUDGET_OPTIONS.map((b) => (
-                  <Chip key={b.value} on={answers.budget === b.value} onClick={() => setAnswers({ ...answers, budget: b.value })}>
-                    {b.label}
-                  </Chip>
-                ))}
-              </div>
-              <div className="mt-6 text-[12.5px] font-bold text-[var(--sub)]">누진다초점 경험</div>
-              <div className="mt-2">
-                <Seg
-                  value={answers.progressive}
-                  onChange={(v) => setAnswers({ ...answers, progressive: v })}
-                  label="누진 경험"
-                  options={[
-                    { value: 'none', label: '처음' },
-                    { value: 'some', label: '써 봤지만 불편' },
-                    { value: 'wearing', label: '지금도 착용' },
-                  ]}
-                />
-              </div>
-              <div className="mt-6 rounded-[14px] bg-[#fafbfc] p-4 text-[12px] leading-relaxed text-[var(--sub)]">
-                추천은 사용 환경·불편·예산을 점수로 합산해 2~3개를 고릅니다. 최종 선택은 검안 결과와 착용 테스트로 정하세요.
-              </div>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {[
-                  '추천 렌즈는 브랜드가 겹치지 않게 3개',
-                  '비교샷으로 빛·두께를 바로 확인',
-                  '가격표에서 2~3개 견적 비교',
-                ].map((t) => (
-                  <div key={t} className="flex items-start gap-1.5 rounded-[10px] border border-[var(--line)] px-2.5 py-2 text-[11px] font-semibold text-[var(--sub)]">
-                    <Icon name="check" size={12} className="mt-[1px] shrink-0 text-[var(--brand)]" />
-                    {t}
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-
-          <div className="mt-7 flex items-center justify-between">
-            <Btn variant="ghost" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0}>
-              <Icon name="left" size={15} /> 이전
-            </Btn>
-            {step < 3 ? (
-              <Btn onClick={() => setStep((s) => s + 1)} disabled={!canNext}>
-                다음 <Icon name="right" size={15} />
-              </Btn>
-            ) : (
-              <Btn onClick={finish}>
-                추천 보기 <Icon name="sparkle" size={15} />
-              </Btn>
-            )}
-          </div>
+      <footer className="flex items-center justify-between border-t border-[var(--line)] px-4 py-3 sm:px-6">
+        <Btn variant="ghost" size="sm" onClick={onBack}>
+          <Icon name="left" size={13} /> 다시 입력
+        </Btn>
+        <div className="flex gap-2">
+          <Btn size="sm" onClick={onNext}>
+            추천 렌즈 보기 <Icon name="right" size={13} />
+          </Btn>
         </div>
+      </footer>
+    </div>
+  )
+}
 
-        {/* right helper column */}
-        <aside className="hidden content-start gap-3 lg:grid">
-          <div className="card p-4">
-            <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">이렇게 이어집니다</div>
-            <div className="mt-2 grid gap-2.5">
-              {[
-                ['문진', '4단계, 1분'],
-                ['추천', '브랜드 겹치지 않게 3개'],
-                ['비교샷', '손님 앞에서 바로'],
-                ['견적', '2~3개 나란히'],
-              ].map(([t, d], i) => (
-                <div key={t} className="flex items-start gap-2">
-                  <span className="mono mt-[1px] grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--brand-soft)] text-[10px] font-extrabold text-[var(--brand)]">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <div className="text-[12.5px] font-bold">{t}</div>
-                    <div className="text-[10.5px] text-[var(--sub)]">{d}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="card p-4">
-            <div className="text-[10.5px] font-extrabold tracking-[0.1em] text-[var(--sub-2)]">바로 보여줄 비교샷</div>
-            <div className="mt-2 grid gap-1">
-              {[
-                ['drive', '주·야간 대비감도'],
-                ['photochromic', '변색 농도'],
-                ['surface', '구면 vs 양면비구면'],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => go(`#/guide/${id}`)}
-                  className="flex items-center justify-between rounded-[9px] bg-[#fafbfc] px-2.5 py-2 text-left text-[11.5px] font-bold text-[var(--sub)] hover:bg-[#f1f3f6] hover:text-[var(--ink)]"
-                >
-                  {label}
-                  <Icon name="right" size={12} />
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="rounded-[14px] bg-[var(--brand-soft)] p-3.5 text-[11px] leading-relaxed text-[var(--brand-ink)]">
-            상담 모드를 켜면 가격표에서 안경사 메모와 권장가가 숨고 매장가만 보입니다.
-          </div>
-        </aside>
+function SphereChart({ side, prev, cur }: { side: 'r' | 'l'; prev: number | null; cur: number | null }) {
+  const top = 1
+  const bottom = -9
+  const toY = (v: number) => 8 + ((top - v) / (top - bottom)) * 58
+  return (
+    <svg viewBox="0 0 220 78" className="mt-1 w-full" role="img" aria-label={`${side} 구면 도수 추이`}>
+      {[-2, -4, -6, -8].map((t) => (
+        <g key={t}>
+          <line x1="34" x2="212" y1={toY(t)} y2={toY(t)} stroke="#eef1f5" strokeWidth="1" />
+          <text x="28" y={toY(t) + 3} textAnchor="end" fontSize="8" fill="#9aa3b0">{t.toFixed(1)}</text>
+        </g>
+      ))}
+      <line x1="34" x2="212" y1={toY(0)} y2={toY(0)} stroke="#dfe4ea" strokeDasharray="3 3" />
+      {[prev, cur].map((v, i) => {
+        if (v == null) return null
+        const x = 78 + i * 92
+        return (
+          <g key={i}>
+            <circle cx={x} cy={toY(v)} r="4.5" fill={i === 1 ? '#0072ef' : '#fff'} stroke="#0072ef" strokeWidth="2" />
+            <text x={x} y={toY(v) - 9} textAnchor="middle" fontSize="9" fontWeight="700" fill={i === 1 ? '#0057c4' : '#7b8494'}>
+              {v.toFixed(2)}
+            </text>
+          </g>
+        )
+      })}
+      {prev != null && cur != null && (
+        <line x1="78" y1={toY(prev)} x2="170" y2={toY(cur)} stroke="#9dc4f2" strokeWidth="1.6" strokeDasharray="4 3" />
+      )}
+      <text x="78" y="74" textAnchor="middle" fontSize="8.5" fill="#9aa3b0">이전</text>
+      <text x="170" y="74" textAnchor="middle" fontSize="8.5" fill="#9aa3b0">현재</text>
+    </svg>
+  )
+}
+
+/* -------------------------------- 렌즈 선택 ------------------------------- */
+
+function SelectView({ go, onBack }: { go: (p: string) => void; onBack: () => void }) {
+  const cards = useMemo(
+    () => [
+      { key: 'single', label: '단초점', lead: '먼 곳·한 가지 용도', desc: '일반 · 변색 · 착색 · 선글라스 · 주문RX · 프리즘', icon: 'target', cat: 'single-general' },
+      { key: 'function', label: '기능성', lead: '근시억제 · 피로완화 · 드라이브 · 오피스', desc: '생활 장면에 맞춘 설계', icon: 'sparkle', cat: 'func-fatigue' },
+      { key: 'progressive', label: '다초점', lead: '먼 곳부터 가까운 곳까지 한 쌍', desc: '브랜드별 누진 라인업 비교', icon: 'layers', cat: 'prog-general' },
+    ],
+    [],
+  )
+  return (
+    <div className="mt-3 overflow-hidden rounded-[20px] border border-[var(--line)] bg-white p-4 shadow-[0_20px_60px_-40px_rgba(16,20,28,.55)] sm:p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-[18px] font-extrabold tracking-tight">어떤 렌즈를 찾으시나요?</h2>
+          <p className="mt-1 text-[12px] text-[var(--sub)]">상담한 도수를 기준으로 바로 가격표를 비교합니다.</p>
+        </div>
+        <button onClick={onBack} className="focus-ring text-[11.5px] font-bold text-[var(--sub)] hover:text-[var(--brand)]">눈 상태 분석</button>
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        {cards.map((c) => (
+          <button
+            key={c.key}
+            onClick={() => go(`#/matrix?cat=${c.cat}`)}
+            className="focus-ring group flex min-h-[190px] flex-col justify-between rounded-[16px] border border-[var(--line-2)] bg-white p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#8dbcf5] hover:shadow-[0_18px_40px_-26px_rgba(0,114,239,.5)]"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-[12px] bg-[#eef4fe] text-[var(--brand)]">
+              <Icon name={c.icon} size={21} />
+            </span>
+            <span>
+              <span className="block text-[17px] font-extrabold tracking-tight">{c.label}</span>
+              <span className="mt-1 block text-[11.5px] leading-relaxed text-[var(--sub)]">{c.lead}</span>
+              <span className="mt-1 block text-[10.5px] text-[var(--sub-2)]">{c.desc}</span>
+            </span>
+          </button>
+        ))}
       </div>
     </div>
   )

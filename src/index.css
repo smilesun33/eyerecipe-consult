@@ -1664,3 +1664,138 @@ body {
   opacity: 0.4;
   pointer-events: none;
 }
+
+/* ==========================================================================
+   아이즘 IA 재구축 (2026-12-16) — 디자인 토큰과 가로 비교 매트릭스
+   ========================================================================== */
+
+:root {
+  --brand: #0072ef;
+  --brand-2: #3b82f6;
+  --brand-soft: #eef4fe;
+  --brand-ink: #285496;
+  --navy: #285496;
+  --ink: #0f172a;
+  --ink-2: #1e293b;
+  --sub: #64748b;
+  --sub-2: #94a3b8;
+  --bg: #f4f6f9;
+  --line: rgba(15, 23, 42, 0.08);
+  --line-2: rgba(15, 23, 42, 0.14);
+  --gold: #b7791f;
+}
+
+/* 가로 비교 매트릭스 — 첫 열은 고정, 나머지는 안쪽에서만 가로 스크롤 */
+.mx-table {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+  min-width: max-content;
+  width: 100%;
+}
+
+.mx-grouphead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 6px;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, #2f5f9f 0%, #285496 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.mx-lab {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 8px;
+  text-align: left;
+  background: #f7f9fc;
+  border-right: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.18;
+  color: #475569;
+}
+
+.mx-lab.mx-grouphead {
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  font-size: 12px;
+  background: #285496;
+}
+
+.mx-pick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef3fa;
+  border-right: 1px solid #e2e9f2;
+  border-bottom: 1px solid #e2e9f2;
+}
+
+.mx-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 3px;
+  background: #fff;
+  border-right: 1px solid #f1f5f9;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.mx-idx {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  background: #fbfcfe;
+}
+
+.mx-optrow,
+.mx-perfrow {
+  display: contents;
+}
+
+.mx-lab-opt {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.mx-cell-opt {
+  padding: 3px;
+  min-height: 26px;
+}
+
+.mx-cell-perf {
+  justify-content: flex-start;
+  padding: 2px 4px;
+}
+
+.mx-cell-heat {
+  padding: 8px 6px;
+  background: radial-gradient(120% 120% at 50% 40%, #0f1a2b 0%, #0b1220 100%);
+  border-right: 1px solid #1e2a3d;
+}
+
+.mx-cell-lens {
+  padding: 8px 6px;
+  background: #eef1f6;
+}
+
+.mx-wrap {
+  scrollbar-width: thin;
+}
+
+.mx-cell-fov {
+  padding: 8px 6px;
+  background: #f7f9fc;
+}
