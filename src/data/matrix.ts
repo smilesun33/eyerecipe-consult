@@ -268,6 +268,13 @@ const hasOpt = (line: MatrixLine, key: OptKey): boolean => {
   return v.all != null && v.all !== 'no'
 }
 
+/** 금액이 카탈로그에 적힌 옵션만 (선글라스 다초점처럼 확실한 품목만 고를 때) */
+const hasPaidOpt = (line: MatrixLine, key: OptKey): boolean => {
+  const v = line.options[key]
+  if (typeof v.all === 'number') return true
+  return Object.values(v.by).some((x) => typeof x === 'number')
+}
+
 const keyword = (line: MatrixLine, words: string[]): boolean => {
   const text = `${line.name} ${line.memo}`
   return words.some((w) => text.includes(w))
@@ -376,7 +383,7 @@ export const RAIL_CATS: RailCat[] = [
     label: '선글라스 다초점',
     parent: 'progressive',
     lead: '변색·편광을 더한 누진 — 야외에서도 한 쌍으로.',
-    filter: (l) => l.kind === 'progressive' && (hasOpt(l, 'photo') || hasOpt(l, 'polar')),
+    filter: (l) => l.kind === 'progressive' && (hasPaidOpt(l, 'photo') || hasPaidOpt(l, 'polar')),
     groupBy: 'brand',
   },
 ]
