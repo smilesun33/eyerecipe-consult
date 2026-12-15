@@ -1799,3 +1799,13 @@ body {
   padding: 8px 6px;
   background: #f7f9fc;
 }
+
+/* 슬라이더 키보드 포커스가 검은 사각 테두리로 보이지 않게 */
+.rng:focus {
+  outline: none;
+}
+.rng:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
