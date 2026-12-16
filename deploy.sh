@@ -8,30 +8,35 @@ export PATH=/workspace/tools/node/bin:$PATH
 
 npm run build
 
-# 이전 배포본의 assets 를 보존 (없으면 건너뜀)
-PREV=$(mktemp -d)
-if git clone -q --depth 1 --branch gh-pages https://github.com/smilesun33/eyerecipe-consult.git "$PREV" 2>/dev/null; then
+REMOTE=$(git config --get remote.origin.url)
+WORK=$(mktemp -d)
+# 직전 배포본(gh-pages)을 받아 옵니다.
+if git clone -q --depth 1 --branch gh-pages "$REMOTE" "$WORK/gp" 2>/dev/null; then
   mkdir -p dist/assets
-  for f in "$PREV"/assets/*; do
+  for f in "$WORK/gp"/assets/*; do
     [ -f "$f" ] || continue
     base=$(basename "$f")
     [ -f "dist/assets/$base" ] || cp "$f" "dist/assets/$base"
   done
 fi
-rm -rf "$PREV"
 
-STAGE=$(mktemp -d)
+if [ ! -d "$WORK/gp/.git" ]; then
+  echo "gh-pages 브랜치를 받지 못했습니다 (origin 인증 확인 필요)" >&2
+  rm -rf "$WORK"
+  exit 1
+fi
+
+STAGE="$WORK/gp"
+rm -rf "$STAGE"/assets "$STAGE"/icons "$STAGE"/images "$STAGE"/replacements
 cp -a dist/. "$STAGE"/
-rm -rf "$STAGE/.git" 2>/dev/null || true
-touch "$STAGE/.nojekyll"
 
 cd "$STAGE"
-git init -q
-git checkout -q -b gh-pages
+rm -rf .git/index.lock 2>/dev/null || true
+touch .nojekyll
 git add -A
-git -c user.email=smilesun33@users.noreply.github.com -c user.name=smilesun33 commit -q -m "deploy $(date '+%Y-%m-%d %H:%M')"
-git push -f -q https://github.com/smilesun33/eyerecipe-consult.git gh-pages
+git -c user.email=smilesun33@users.noreply.github.com -c user.name=smilesun33 commit -q -m "deploy $(date '+%Y-%m-%d %H:%M')" || echo "변경 없음"
+git push -f origin gh-pages
 cd /
-rm -rf "$STAGE"
+rm -rf "$WORK"
 
 echo "deployed: https://smilesun33.github.io/eyerecipe-consult/"
