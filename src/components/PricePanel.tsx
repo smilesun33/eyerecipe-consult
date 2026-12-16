@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   OPT_KEYS,
   OPT_LABEL,
+  expertRoute,
   gradeBy,
   manwon,
   optionValue,
@@ -35,6 +36,7 @@ export function PricePanel({
   onClose,
   onPick,
   go,
+  catKey,
 }: {
   line: MatrixLine | null
   index: number
@@ -42,6 +44,8 @@ export function PricePanel({
   onClose: () => void
   onPick: (label: string, total: number) => void
   go: (p: string) => void
+  /** 지금 보고 있는 카테고리 — '전문가 모드'로 어느 시뮬레이션을 열지 정합니다 */
+  catKey?: string
 }) {
   const { settings, overrides, setPrice } = useStore()
   const [idx, setIdx] = useState(index)
@@ -85,6 +89,7 @@ export function PricePanel({
 
   if (!open || !line) return null
   const grade = gradeBy(line.grade)
+  const expertHref = expertRoute(catKey, line)
 
   const toggle = (key: OptKey) => setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]))
 
@@ -121,7 +126,7 @@ export function PricePanel({
               <Icon name="layers" size={16} className="text-[var(--brand)]" /> 3D 두께 가이드
             </button>
             <button
-              onClick={() => go('#/expert')}
+              onClick={() => go(expertHref)}
               className="focus-ring flex items-center gap-2 rounded-[12px] border border-[var(--line-2)] bg-white px-3 py-2.5 text-left text-[12px] font-bold text-[#33415c] hover:border-[#b9d4f6]"
             >
               <Icon name="eye" size={16} className="text-[var(--brand)]" /> 전문가 모드
@@ -300,7 +305,7 @@ export function PricePanel({
               이 렌즈로 선택하기
             </Btn>
             <div className="mt-1.5 flex justify-between text-[11px] font-semibold text-[var(--sub)]">
-              <button className="hover:text-[var(--brand)]" onClick={() => go('#/expert')}>
+              <button className="hover:text-[var(--brand)]" onClick={() => go(expertHref)}>
                 전문가 모드
               </button>
               <button className="hover:text-[var(--brand)]" onClick={onClose}>

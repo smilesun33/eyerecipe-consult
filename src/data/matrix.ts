@@ -264,8 +264,8 @@ export type RailCat = {
   /** 카테고리 진입 카드에서 한 줄 설명 */
   lead: string
   filter: (line: MatrixLine) => boolean
-  /** 그룹 묶는 방식 */
-  groupBy: 'grade' | 'brand'
+  /** 그룹 묶는 방식 — line: 품목 하나가 한 열(예: 근시억제 스텔리스트·프리벤시아) */
+  groupBy: 'grade' | 'brand' | 'line'
   /** 레일에서 새 항목 표시 */
   badge?: boolean
 }
@@ -351,7 +351,8 @@ export const RAIL_CATS: RailCat[] = [
     parent: 'function',
     lead: '성장기 근시 진행을 늦추는 렌즈 — 스텔리스트·프리벤시아.',
     filter: (l) => l.kind === 'myopia',
-    groupBy: 'brand',
+    // 품목이 스텔리스트·스텔리스트 프리벤시아 2개뿐이라 브랜드로 묶으면 한 열에 숨습니다.
+    groupBy: 'line',
     badge: true,
   },
   {
@@ -421,9 +422,22 @@ export type MatrixGroup = {
 export const MATRIX_INDICES = [1.5, 1.56, 1.6, 1.67, 1.74]
 
 /** 카테고리에 해당하는 줄을 그룹으로 묶습니다. 줄 안의 굴절률이 곧 열이 됩니다. */
-export function buildMatrix(cat: RailCat, groupBy?: 'grade' | 'brand'): MatrixGroup[] {
+export function buildMatrix(cat: RailCat, groupBy?: 'grade' | 'brand' | 'line'): MatrixGroup[] {
   const lines = allLines().filter(cat.filter)
   const by = groupBy ?? cat.groupBy
+  if (by === 'line') {
+    // 품목 하나가 한 열입니다 — 같은 브랜드라도 품목이 여럿이면 나란히 비교합니다.
+    return lines
+      .slice()
+      .sort((a, b) => (a.indices[0]?.price ?? 0) - (b.indices[0]?.price ?? 0))
+      .map((l) => ({
+        key: l.id,
+        label: l.name,
+        sub: l.brandName,
+        brand: l.brand,
+        lines: [l],
+      }))
+  }
   if (by === 'grade') {
     return GRADES.map((g) => {
       const own = lines.filter((l) => l.grade === g.key)
@@ -477,6 +491,49 @@ export function tierOfLine(line: MatrixLine): Tier {
   if (price < 700_000) return { label: '중급', grade: 'double' }
   if (price < 1_200_000) return { label: '프리미엄', grade: 'custom' }
   return { label: '최상위', grade: 'custom' }
+}
+
+/* ------------------------------ 전문가 모드 이동 ------------------------------ */
+
+/** 카테고리별 '전문가 모드' 목적지 — 그 렌즈를 설명하기 가장 알맞은 시뮬레이션입니다. */
+const EXPERT_CAT_ROUTE: Record<string, string> = {
+  'single-general': '#/guide/surface',
+  'single-varifocal': '#/guide/surface',
+  'single-photo': '#/guide/photochromic',
+  'single-sun': '#/guide/polar',
+  'func-myopia': '#/guide/myopia',
+  'func-fatigue': '#/guide/office',
+  'func-office': '#/guide/office',
+  'func-drive': '#/guide/drive',
+  'prog-general': '#/guide/progressive',
+  'prog-sun': '#/guide/progressive',
+}
+
+/**
+ * '전문가 모드' 버튼이 갈 시뮬레이션 주소.
+ * 카테고리를 알면 그 카테고리 기준, 모르면 품목의 종류·옵션·설계를 보고 고릅니다.
+ */
+export function expertRoute(catKey?: string | null, line?: MatrixLine | null): string {
+  if (catKey && EXPERT_CAT_ROUTE[catKey]) return EXPERT_CAT_ROUTE[catKey]
+  if (!line) return '#/expert'
+  if (line.kind === 'myopia') return '#/guide/myopia'
+  if (line.kind === 'progressive') return '#/guide/progressive'
+  if (line.kind === 'office') return '#/guide/office'
+  const has = (k: OptKey) => {
+    const v = line.options[k]
+    return (v.all != null && v.all !== 'no') || Object.keys(v.by).length > 0
+  }
+  if (line.kind === 'function') {
+    if (line.tags.includes('야간운전') || `${line.name} ${line.memo}`.includes('드라이브')) return '#/guide/drive'
+    if (has('photo')) return '#/guide/photochromic'
+    if (has('polar') || has('mirror')) return '#/guide/polar'
+    return '#/guide/office'
+  }
+  // 단초점 — 설계(양면비구면 등)와 두께를 보는 화면으로
+  if (line.design === 'double' || line.design === 'spherical' || line.design === 'aspheric') return '#/guide/surface'
+  if (has('photo')) return '#/guide/photochromic'
+  if (has('polar') || has('mirror')) return '#/guide/polar'
+  return '#/guide/surface'
 }
 
 /* ------------------------------ 금액 표기 -------------------------------- */

@@ -4,11 +4,12 @@ import {
   RAIL_CATS,
   RAIL_PARENT_LABEL,
   buildMatrix,
+  expertRoute,
   railCat,
   type MatrixLine,
   type RailParent,
 } from '../data/matrix'
-import { MatrixTable, type MatrixSelection } from '../components/MatrixTable'
+import { MatrixTable, resolveLines, type MatrixSelection } from '../components/MatrixTable'
 import { PricePanel } from '../components/PricePanel'
 import { ConsultationChrome, DiscountModal, HomeLink, ToolRail, type RailAction } from '../components/shell'
 import { Icon } from '../ui'
@@ -65,6 +66,12 @@ export default function Matrix({ go }: { go: (p: string) => void }) {
 
   const sph = rx.cur.r.sph ?? -1.25
 
+  // 지금 화면에 보이는 줄 중 첫 번째를 기준으로 '전문가 모드' 목적지를 정합니다.
+  const expertHref = (() => {
+    const shown = Object.values(resolveLines(groups, selection)).find((l): l is MatrixLine => !!l)
+    return expertRoute(catKey, shown ?? null)
+  })()
+
   const goCat = (key: string) => {
     setCatKey(key)
     setGroupBy(undefined)
@@ -78,7 +85,7 @@ export default function Matrix({ go }: { go: (p: string) => void }) {
     { key: 'mark', label: '마킹 검색', icon: 'search', onClick: () => go('#/library?tab=marking') },
     { key: 'catalog', label: '브랜드 카탈로그', icon: 'book', onClick: () => go('#/catalog') },
     { key: 'price', label: '가격표 수정', icon: 'edit', onClick: () => setDiscountOpen(true) },
-    { key: 'expert', label: '전문가 모드', icon: 'eye', onClick: () => go('#/expert') },
+    { key: 'expert', label: '전문가 모드', icon: 'eye', onClick: () => go(expertHref) },
   ]
 
   return (
@@ -233,7 +240,7 @@ export default function Matrix({ go }: { go: (p: string) => void }) {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#0f2a52] px-4 py-3 text-white">
             <div className="text-[12px] font-bold">더 신경 쓰고 편안한 렌즈를 찾으시나요? 카탈로그에서 4사 전체 라인업을 볼 수 있습니다.</div>
             <div className="flex gap-1.5">
-              <button onClick={() => go('#/expert')} className="focus-ring rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-extrabold text-[#0f2a52]">
+              <button onClick={() => go(expertHref)} className="focus-ring rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-extrabold text-[#0f2a52]">
                 전문가 모드
               </button>
               <button onClick={() => go('#/catalog')} className="focus-ring rounded-full border border-white/40 px-3.5 py-1.5 text-[11.5px] font-bold text-white">
@@ -252,6 +259,7 @@ export default function Matrix({ go }: { go: (p: string) => void }) {
         open={!!panel}
         onClose={() => setPanel(null)}
         go={go}
+        catKey={catKey}
         onPick={(label, total) => {
           if (!panel) return
           const cell = panel.line.indices.find((i) => i.index === panel.index) ?? panel.line.indices[0]
