@@ -33,7 +33,12 @@ export function resolveLines(groups: MatrixGroup[], selection: MatrixSelection):
   const out: Record<string, MatrixLine | null> = {}
   for (const g of groups) {
     const want = selection[g.key]
-    out[g.key] = g.lines.find((l) => l.id === want) ?? g.lines[Math.floor(g.lines.length / 2)] ?? null
+    out[g.key] =
+      g.lines.find((l) => l.id === want) ??
+      // 기본 단가표(국산·아사히) 품목이 있는 등급 그룹은 그 품목을 먼저 보여 줍니다.
+      g.lines.find((l) => l.basic) ??
+      g.lines[Math.floor(g.lines.length / 2)] ??
+      null
   }
   return out
 }

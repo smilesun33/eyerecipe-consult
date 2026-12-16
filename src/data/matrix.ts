@@ -6,7 +6,7 @@
  * 금액(+3만 처럼 '+'가 붙은 값)만 읽어 옵니다. 메모에 금액이 없으면 '상담'으로 둡니다.
  */
 
-import { BRAND_LIST_PRODUCTS, brandBy, type BrandKey, type Kind, type Product } from './lenses'
+import { BASIC_PRODUCTS, BRAND_LIST_PRODUCTS, brandBy, type BrandKey, type Kind, type Product } from './lenses'
 
 /* --------------------------------- 등급 ---------------------------------- */
 
@@ -200,7 +200,14 @@ export type MatrixLine = {
   memo: string
   indices: { index: number; price: number; product: Product }[]
   tags: string[]
+  /** 기본 단가표(국산·아사히 단초점·양면비구면) 품목 — 등급 그룹 맨 위에 먼저 보여 줍니다. */
+  basic?: boolean
 }
+
+/** 기본 단가표 중 가로 비교 매트릭스(단초점 일반렌즈)에 함께 보여 줄 4종. */
+export const BASIC_SINGLE_GROUPS = ['kr', 'asahi', 'kr-dbl', 'asahi-dbl']
+
+const BASIC_SINGLE_PRODUCTS = BASIC_PRODUCTS.filter((p) => p.group != null && BASIC_SINGLE_GROUPS.includes(p.group))
 
 const lineKey = (p: Product) => `${p.brand}::${p.kind}::${p.design}::${p.name}`
 
@@ -209,7 +216,7 @@ let LINE_LIST: MatrixLine[] | null = null
 export function allLines(): MatrixLine[] {
   if (LINE_LIST) return LINE_LIST
   const map = new Map<string, MatrixLine>()
-  for (const p of BRAND_LIST_PRODUCTS) {
+  for (const p of [...BRAND_LIST_PRODUCTS, ...BASIC_SINGLE_PRODUCTS]) {
     if (p.price == null) continue
     const key = lineKey(p)
     let line = map.get(key)
@@ -227,6 +234,7 @@ export function allLines(): MatrixLine[] {
         memo: p.memo,
         indices: [],
         tags: p.tags,
+        basic: p.group != null && BASIC_SINGLE_GROUPS.includes(p.group),
       }
       map.set(key, line)
     }
@@ -424,7 +432,13 @@ export function buildMatrix(cat: RailCat, groupBy?: 'grade' | 'brand'): MatrixGr
         label: g.label,
         sub: g.desc,
         grade: g.key,
-        lines: own.sort((a, b) => (b.indices[0]?.price ?? 0) - (a.indices[0]?.price ?? 0)),
+        // 기본 단가표(국산·아사히) 품목을 등급 그룹 맨 위에 먼저 두고(싼 순), 나머지는 높은 가격 순입니다.
+        lines: own.sort((a, b) => {
+          if (!!a.basic !== !!b.basic) return a.basic ? -1 : 1
+          const pa = a.indices[0]?.price ?? 0
+          const pb = b.indices[0]?.price ?? 0
+          return a.basic ? pa - pb : pb - pa
+        }),
       }
     }).filter((g) => g.lines.length > 0)
   }
@@ -448,7 +462,7 @@ export function buildMatrix(cat: RailCat, groupBy?: 'grade' | 'brand'): MatrixGr
 export function defaultLine(group: MatrixGroup): MatrixLine | null {
   if (group.lines.length === 0) return null
   const mid = Math.floor(group.lines.length / 2)
-  return group.lines[mid]
+  return group.lines.find((l) => l.basic) ?? group.lines[mid]
 }
 
 /**
