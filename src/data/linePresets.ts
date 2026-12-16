@@ -89,8 +89,8 @@ export const LINE_PRESETS: LinePreset[] = [
   }),
   P({
     name: '모노비전 프로', cat: 'single-general', grade: 'custom', index: 1.67,
-    preset: '개인 파라미터 패널 열림', note: '내면 개인맞춤 단초점 — 도수와 렌즈 위치를 한 사람 기준으로 맞춥니다.',
-    focus: 'personal',
+    preset: '모눈으로 왜곡 확인 + 개인 파라미터', note: '내면 개인맞춤 단초점 — 도수와 렌즈 위치를 한 사람 기준으로 맞춥니다.',
+    focus: 'personal', scene: 'grid',
   }),
   P({
     name: '다스 모노비전 프로', cat: 'single-general', grade: 'double', index: 1.67,
