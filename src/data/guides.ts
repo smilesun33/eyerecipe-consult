@@ -111,6 +111,17 @@ export const GUIDES: Guide[] = [
     priceQuery: { kind: 'myopia' },
   },
   {
+    id: 'prism',
+    no: '11',
+    brand: '프리즘 · Prism',
+    title: '프리즘 상 이동',
+    lead: '겹쳐 보이는 상을 프리즘 양·방향대로 옮겨 한곳으로 모읍니다. 렌즈 창을 끌어 두 상이 합쳐지는 것을 확인합니다.',
+    scene: '시표 · 두 상',
+    image: 'images/eye-model.jpg',
+    chips: ['Base In·Out·Up·Down', '0~6Δ', '사시·복시'],
+    priceQuery: { kind: 'single' },
+  },
+  {
     id: 'guardian',
     no: '10',
     brand: '가디언 · 야간운전 전용',

@@ -503,7 +503,7 @@ const GUIDE_OF: Record<string, string> = {
   'single-tint': '#/guide/photochromic',
   'single-sun': '#/guide/polar',
   'single-order': '#/guide/surface',
-  'single-prism': '#/guide/surface',
+  'single-prism': '#/guide/prism',
   'func-myopia': '#/guide/myopia',
   'func-fatigue': '#/guide/blue',
   'func-office': '#/guide/office',
@@ -513,6 +513,7 @@ const GUIDE_OF: Record<string, string> = {
   blue: '#/guide/blue',
   nir: '#/guide/nir',
   guardian: '#/guide/guardian',
+  prism: '#/guide/prism',
 }
 
 /** 이름으로 품목 줄을 찾습니다 — 전문가 모드 화면이 브랜드·가격을 함께 보여 줄 때 씁니다. */

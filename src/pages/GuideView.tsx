@@ -8,6 +8,7 @@ import BlueGuide from '../guides/BlueGuide'
 import NirGuide from '../guides/NirGuide'
 import MyopiaGuide from '../guides/MyopiaGuide'
 import GuardianGuide from '../guides/GuardianGuide'
+import PrismGuide from '../guides/PrismGuide'
 
 const MAP: Record<string, (p: { go: (p: string) => void }) => JSX.Element> = {
   drive: DriveGuide,
@@ -20,6 +21,7 @@ const MAP: Record<string, (p: { go: (p: string) => void }) => JSX.Element> = {
   myopia: MyopiaGuide,
   polar: PolarGuide,
   guardian: GuardianGuide,
+  prism: PrismGuide,
 }
 
 export default function GuideView({ id, go }: { id: string; go: (p: string) => void }) {
