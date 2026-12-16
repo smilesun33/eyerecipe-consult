@@ -123,7 +123,7 @@ export default function Expert({ go }: { go: (p: string) => void }) {
           <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
           {distort && (
             <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <div className="opacity-80 mix-blend-screen">
+              <div className={scene === 'grid' ? 'opacity-75 mix-blend-multiply' : 'opacity-80 mix-blend-screen'}>
                 <Heatmap grade={grade} sph={sph} index={index} cyl={cyl} size={Math.min(320, 260)} />
               </div>
             </div>
