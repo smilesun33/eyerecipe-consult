@@ -126,11 +126,11 @@ export const GUIDES: Guide[] = [
     no: '10',
     brand: '가디언 · 야간운전 전용',
     title: '가디언렌즈',
-    lead: '마주 오는 LED 전조등의 번짐을 잠재우고, 젖은 노면의 차선을 더 멀리 읽습니다. 야간운전에 맞춘 전용 설계입니다.',
-    scene: '비 오는 밤, 왕복 4차로',
+    lead: '마주 오는 LED 전조등의 짧은 파장을 염료로 흡수해 눈부심과 빛번짐을 줄이고, 젖은 노면의 차선을 더 멀리 읽습니다. 낮·밤 겸용 드라이브렌즈와 다른 야간 전용 설계입니다.',
+    scene: '야간 왕복도로 · 빗길 · 계기판',
     image: 'images/drive-night.jpg',
-    chips: ['야간 전용', '글레어 억제', '차선 인지'],
-    priceQuery: { kind: 'single' },
+    chips: ['야간 전용', 'Y1·Y2·Y3', '1.56·1.60·1.67'],
+    priceQuery: { kind: 'function' },
   },
 ]
 

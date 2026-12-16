@@ -5,7 +5,7 @@
  * 매장 판매가는 앱 안에서 직접 입력·저장하므로 이 표는 기준값일 뿐이다.
  */
 
-export type BrandKey = 'nikon' | 'essilor' | 'asahi' | 'toniform' | 'basic'
+export type BrandKey = 'nikon' | 'essilor' | 'asahi' | 'toniform' | 'guardian' | 'basic'
 export type Kind = 'single' | 'progressive' | 'office' | 'function' | 'myopia'
 export type Design = 'spherical' | 'aspheric' | 'double' | 'freeform' | ''
 
@@ -135,6 +135,16 @@ export const BRANDS: Brand[] = [
     line: '슈퍼토니 누진 6종(S1~S9·듀오슬림) · 싱글핏(아토릭·DAS) · 릴렉스핏 · 오피스핏',
     points: ['초보 누진·근거리 피로 완화 설계', '가입도별 명시거리 선택(1.3m/2m/4m)', '마킹 SR · SO'],
     source: '슈퍼토니 카탈로그 · 매장 가격표',
+  },
+  {
+    key: 'guardian',
+    name: '가디언',
+    en: 'GUARDIAN',
+    country: '한국',
+    tier: '표준',
+    line: '야간운전 전용 — 1.56 · 1.60 · 1.67 (Y1·Y2·Y3 농도, 하이커브 별도)',
+    points: ['마주 오는 LED 전조등 눈부심·빛번짐 완화', '495nm 짧은 파장 흡수 염료로 대비감도 상승', '차선·간판 인지가 또렷해짐'],
+    source: '가디안상사(㈜안경매니져·태성광학 협력) — 한국안경신문 2018-10-25 · 옵틱위클리 2018-07-17/2026-11-29',
   },
 ]
 
@@ -980,6 +990,32 @@ const BASIC_GROUPS_RAW: BasicGroup[] = [
     visual: 'nir',
     prices: { 1.56: 130_000, 1.6: 160_000, 1.67: 220_000, 1.74: 320_000 },
   },
+  {
+    /* 가디안상사(㈜안경매니져·태성광학 협력) 국산 야간운전 전용렌즈.
+       취급 굴절률은 1.56·1.60·1.67 셋뿐이고, 1.50·1.74는 없습니다. */
+    key: 'guardian',
+    name: '가디언 야간운전 전용',
+    short: '가디언',
+    kind: 'function',
+    design: 'spherical',
+    family: 'multi',
+    brandLabel: '가디언',
+    desc: '마주 오는 LED 전조등의 짧은 파장을 염료로 흡수해 눈부심과 빛번짐을 줄이는 야간운전 전용렌즈입니다.',
+    tags: ['야간운전'],
+    fit: ['night'],
+    memo: '가디언은 낮·밤 겸용 드라이브렌즈가 아니라 야간운전 전용입니다. Y1(밝은 노랑)·Y2(중간)·Y3(어두운 노랑) 세 농도, 1.56·1.60·1.67 3종(하이커브 별도). 짧은 파장(495nm) 흡수 염료 방식이라 색이 노랗게 보입니다 — 색을 보는 일·일상 착용에는 권하지 않고, 차 안에서만 쓰도록 안내합니다. 구면 설계 중심이라 난시가 크면 어지러울 수 있어 비구면·양면비구면을 함께 비교합니다. 어두운 시골길·지하주차장처럼 불빛이 거의 없는 곳에서는 오히려 어두워집니다. 라식·라섹 후 빛번짐은 염료 흡수만으로 해결되지 않는 경우가 많아 타렉스 계열과 함께 비교합니다.',
+    visual: 'night',
+    indices: [1.56, 1.6, 1.67],
+    prices: { 1.56: 150_000, 1.6: 200_000, 1.67: 300_000 },
+    extras: [
+      { label: '1.56', value: '15만원' },
+      { label: '1.60', value: '20만원' },
+      { label: '1.67', value: '30만원' },
+      { label: '1.50·1.74', value: '취급 없음 (하이커브 별도 생산)' },
+      { label: '농도', value: 'Y1 밝은 노랑 · Y2 중간 · Y3 어두운 노랑' },
+      { label: '정품 표시', value: '입김을 불면 G1 마크 — 가디언 특약 안경원 정품' },
+    ],
+  },
 ]
 
 /* ------------------- 카탈로그형 상세 비교표 (굴절률 가로 비교) ------------------- */
@@ -1263,6 +1299,11 @@ const CATALOG: Record<string, BasicCatalog> = {
   prog3: { features: ['개인맞춤 프리폼 설계', '가장 넓은 시야폭', '적응 실패 경험·운전·골프'] },
   office: { features: ['실내 전용 (운전·원거리 불가)', '모니터 60cm~1m 최적', '누진대 20mm'] },
   nir: { features: ['780nm 이상 근적외선·열 차단', '가시광은 그대로 통과', '황반·백내장 예방 관점'] },
+  guardian: {
+    features: ['야간운전 전용 (낮·밤 겸용 아님)', '짧은 파장 495nm 흡수 염료', 'LED 전조등 눈부심·차선 인지'],
+    marking: '가디언 G1 정품 마크',
+    note: '1.50·1.74는 취급하지 않습니다. Y1·Y2·Y3 농도는 매장에서 얼굴을 보고 고릅니다.',
+  },
 }
 
 export const BASIC_GROUPS: BasicGroup[] = BASIC_GROUPS_RAW.map((g) =>
@@ -1304,7 +1345,7 @@ export const BASIC_PRODUCTS: Product[] = BASIC_GROUPS.flatMap((g) =>
     .filter((c) => c.price != null)
     .map((c) => ({
       id: `basic-${g.key}-${c.key}`,
-      brand: (ASAHI_GROUP_KEYS.includes(g.key) ? 'asahi' : NIKON_GROUP_KEYS.includes(g.key) ? 'nikon' : 'basic') as BrandKey,
+      brand: (g.key === 'guardian' ? 'guardian' : ASAHI_GROUP_KEYS.includes(g.key) ? 'asahi' : NIKON_GROUP_KEYS.includes(g.key) ? 'nikon' : 'basic') as BrandKey,
       // 같은 굴절률에 설계가 둘 이상이면(1.60 SP·ASP) 견적에서도 구분되게 이름에 붙입니다.
       name: c.key === c.index.toFixed(2) ? g.name : `${g.name} ${c.label}`,
       kind: g.kind,
@@ -1348,6 +1389,9 @@ export const BRAND_LIST_PRODUCTS: Product[] = [
   ...BASIC_PRODUCTS.filter((p) => p.group != null && BRAND_NIKON_GROUPS.includes(p.group)),
   ...BASIC_PRODUCTS.filter((p) => p.group === 'asahi' && p.col != null && BRAND_ASAHI_COLS.includes(p.col)),
 ]
+
+/** 가디언(야간운전 전용) — 브랜드 가격표가 아니라 매장 단가표·드라이브 비교에 씁니다. */
+export const GUARDIAN_PRODUCTS: Product[] = BASIC_PRODUCTS.filter((p) => p.group === 'guardian')
 
 export function basicProduct(groupKey: string, index: number): Product | undefined {
   return BASIC_PRODUCTS.find((p) => p.group === groupKey && p.index === index)

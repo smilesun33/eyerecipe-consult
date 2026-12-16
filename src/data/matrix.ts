@@ -6,7 +6,7 @@
  * 금액(+3만 처럼 '+'가 붙은 값)만 읽어 옵니다. 메모에 금액이 없으면 '상담'으로 둡니다.
  */
 
-import { BASIC_PRODUCTS, BRAND_LIST_PRODUCTS, brandBy, type BrandKey, type Kind, type Product } from './lenses'
+import { BASIC_PRODUCTS, BRAND_LIST_PRODUCTS, GUARDIAN_PRODUCTS, brandBy, type BrandKey, type Kind, type Product } from './lenses'
 import { fallbackPreset, presetFor, type LinePreset } from './linePresets'
 
 /* --------------------------------- 등급 ---------------------------------- */
@@ -217,7 +217,7 @@ let LINE_LIST: MatrixLine[] | null = null
 export function allLines(): MatrixLine[] {
   if (LINE_LIST) return LINE_LIST
   const map = new Map<string, MatrixLine>()
-  for (const p of [...BRAND_LIST_PRODUCTS, ...BASIC_SINGLE_PRODUCTS]) {
+  for (const p of [...BRAND_LIST_PRODUCTS, ...BASIC_SINGLE_PRODUCTS, ...GUARDIAN_PRODUCTS]) {
     if (p.price == null) continue
     const key = lineKey(p)
     let line = map.get(key)
@@ -457,7 +457,7 @@ export function buildMatrix(cat: RailCat, groupBy?: 'grade' | 'brand' | 'line'):
       }
     }).filter((g) => g.lines.length > 0)
   }
-  const brands: BrandKey[] = ['nikon', 'essilor', 'asahi', 'toniform']
+  const brands: BrandKey[] = ['nikon', 'essilor', 'asahi', 'toniform', 'guardian']
   return brands
     .map((b) => {
       const own = lines.filter((l) => l.brand === b)
@@ -575,6 +575,9 @@ export function expertRoute(catKey?: string | null, line?: MatrixLine | null, in
   if (cat === 'single-sun') q.set('scene', 'water')
   if (cat === 'func-fatigue') q.set('mode', 'relief')
   if (cat === 'single-tint') q.set('tab', 'palette')
+
+  // 가디언은 드라이브 카테고리에 있어도 야간운전 전용 화면으로 갈립니다.
+  if (line?.brand === 'guardian' || /가디언/.test(line?.name ?? '')) return `#/guide/guardian?${q.toString()}`
 
   const base = cat === 'single-general' ? '#/expert' : GUIDE_OF[cat]
   if (base) return `${base}?${q.toString()}`
