@@ -84,3 +84,93 @@ export function minifyStrength(design: Design, power: number, n: number): number
 export function eyeShrink(design: Design, power: number, n: number): number {
   return Math.round(minifyStrength(design, power, n) * 100 * 0.82)
 }
+
+/* ------------------------------------------------------------------------
+ * 전문가 모드 시뮬레이션용 요약 — 설계 등급 × 굴절률 × 도수.
+ * 같은 계산을 렌즈 원 그림과 하단 상태 배지가 함께 씀으로써, 상담사가 화면에서
+ * 보는 것과 숫자가 어곶나지 않게 합니다. 모두 상담용 근사치입니다.
+ * ---------------------------------------------------------------------- */
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+
+/** 설계 등급별 선명 시야 반경 (렌즈 반지름 = 100%) */
+const GRADE_SHARP: Record<string, number> = {
+  spherical: 0.45,
+  aspheric: 0.65,
+  double: 0.82,
+  custom: 0.93,
+}
+
+/** 설계 등급별 가장자리 왜곡 강도 */
+const GRADE_DISTORT: Record<string, number> = {
+  spherical: 0.9,
+  aspheric: 0.62,
+  double: 0.42,
+  custom: 0.16,
+}
+
+/** 도수 세기 — −6.00D 를 1.0 으로 보는 대략값 */
+export function powerFactor(sph: number, cyl: number): number {
+  return Math.min(1.45, Math.abs(sph) / 6 + Math.abs(cyl) / 10)
+}
+
+/** 굴절률 품질 — 1.50 = 1.18(나쁨), 1.74 = 0.73(깨끗함) */
+export function indexQuality(index: number): number {
+  const t = clamp((index - 1.5) / 0.24, 0, 1)
+  return 1.18 - 0.45 * t
+}
+
+export type ViewOptics = {
+  /** 선명하게 보이는 시야의 반경 비율 (0.34 ~ 0.96) */
+  sharp: number
+  /** 주변부 왜곡·색수차 강도 (0 ~ 1.7) */
+  distort: number
+  /** 예상 가장자리 두께(mm) */
+  edgeMm: number
+  /** 테두리 베벨/반사광 두께감 (0 ~ 1) */
+  bevel: number
+  /** 주변부 블러 (px, 반지름 150px 기준) */
+  blur: number
+  /** 이중상·색수차 어긋남 (px, 반지름 150px 기준) */
+  ghost: number
+  /** 주변부 확대(핀쿠션) 정도 */
+  warp: number
+}
+
+const asDesign = (grade: string): Design =>
+  grade === 'spherical' ? 'spherical' : grade === 'aspheric' ? 'aspheric' : 'double'
+
+export function opticsOf(index: number, grade: string, sph: number, cyl: number): ViewOptics {
+  const p = powerFactor(sph, cyl)
+  const thin = clamp((index - 1.5) / 0.24, 0, 1)
+  const q = indexQuality(index)
+  const gradeDistort = GRADE_DISTORT[grade] ?? 0.9
+
+  const sharp = clamp(GRADE_SHARP[grade] ?? 0.45, 0.34, 0.96)
+  const distort = clamp(gradeDistort * (1 + p * 0.9) * q, 0, 1.7)
+  const power = Math.abs(sph) + Math.abs(cyl) * 0.4
+  const edgeMm = edgeThickness(asDesign(grade), power, index)
+  const bevel = clamp((edgeMm - 1.4) / 5.2, 0, 1)
+
+  return {
+    sharp,
+    distort,
+    edgeMm,
+    bevel,
+    blur: 1.2 + distort * 3.4,
+    ghost: 0.25 + p * 1.4 * (1 - thin * 0.5) * (gradeDistort / 0.9),
+    warp: 0.008 + distort * 0.018,
+  }
+}
+
+export function distortLabel(distort: number): string {
+  if (distort < 0.32) return '거의 없음'
+  if (distort < 0.62) return '적음'
+  if (distort < 1.0) return '보통'
+  if (distort < 1.35) return '많음'
+  return '매우 많음'
+}
+
+export function sharpPercent(sharp: number): number {
+  return Math.round(sharp * 100)
+}

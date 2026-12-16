@@ -369,7 +369,18 @@ export function useClock() {
   return now
 }
 
-export function ConsultationChrome({ rx, go, children }: { rx: RxState; go: (p: string) => void; children?: React.ReactNode }) {
+export function ConsultationChrome({
+  rx,
+  go,
+  children,
+  sub,
+}: {
+  rx: RxState
+  go: (p: string) => void
+  children?: React.ReactNode
+  /** 헤더 아래 한 줄 — 좁은 화면에서도 숨기지 않고 보여 줍니다. */
+  sub?: React.ReactNode
+}) {
   const head = useMemo(() => <RxHeader rx={rx} go={go} />, [rx, go])
   return (
     <div className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/92 backdrop-blur">
@@ -377,6 +388,7 @@ export function ConsultationChrome({ rx, go, children }: { rx: RxState; go: (p: 
         {head}
         {children}
       </div>
+      {sub && <div className="mx-auto max-w-[1560px] px-3 pb-2 sm:px-5">{sub}</div>}
     </div>
   )
 }

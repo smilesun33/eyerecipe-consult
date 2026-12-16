@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useImage } from '../lib/hooks'
 import { gradeBy, type GradeKey } from '../data/matrix'
+import { indexQuality, powerFactor } from '../lib/optics'
 
 /* ------------------------------ 왜곡 히트맵 ------------------------------ */
 
@@ -33,12 +34,18 @@ function heat(v: number): [number, number, number] {
 export function Heatmap({
   grade,
   sph = -1.25,
+  index = 1.6,
+  cyl = 0,
   size = 176,
   label,
   className = '',
 }: {
   grade: GradeKey
   sph?: number
+  /** 굴절률 — 낮을수록 가장자리 왜곡이 커집니다. */
+  index?: number
+  /** 난시 — 가장자리 뭉개짐을 키웁니다. */
+  cyl?: number
   size?: number
   label?: string
   className?: string
@@ -56,7 +63,8 @@ export function Heatmap({
     const img = ctx.createImageData(N, N)
     const d = img.data
     const g = gradeBy(grade)
-    const power = 1 + Math.min(1.1, Math.abs(sph) / 7)
+    const power = 1 + Math.min(1.1, powerFactor(sph, cyl))
+    const contrast = Math.min(1.9, g.distort * indexQuality(index) * power)
     const half = N / 2
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
@@ -68,7 +76,7 @@ export function Heatmap({
           d[i + 3] = 0
           continue
         }
-        const v = g.distort * Math.pow(r, 2.1) * power
+        const v = contrast * Math.pow(r, 2.1) * 0.7
         const [rr, gg, bb] = heat(v)
         d[i] = rr
         d[i + 1] = gg
@@ -78,7 +86,7 @@ export function Heatmap({
       }
     }
     ctx.putImageData(img, 0, 0)
-  }, [grade, sph, size])
+  }, [grade, sph, size, index, cyl])
 
   return (
     <div className={`flex flex-col items-center ${className}`}>
