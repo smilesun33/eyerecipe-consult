@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConsultationChrome } from '../components/shell'
 import { Heatmap, HeatLegend } from '../components/vision'
-import { GRADES, gradeBy, type GradeKey } from '../data/matrix'
+import { GRADES, gradeBy, lineByName, priceAt, wonFull, type GradeKey } from '../data/matrix'
+import { FOCUS_LABEL, hashParams, presetFor, type LinePreset } from '../data/linePresets'
 import { distortLabel, opticsOf, sharpPercent, type ViewOptics } from '../lib/optics'
 import { useConsult, fmtPower } from '../lib/consult'
 import { useImage } from '../lib/hooks'
@@ -18,17 +19,85 @@ const SCENES: { key: SceneKey; label: string; icon: string; src?: string }[] = [
 
 const INDEX_CHIPS = [1.5, 1.56, 1.6, 1.67, 1.74]
 
+/** 품목을 눌러 들어왔을 때의 초기 상태 — 주소(`#/expert?index=&grade=&line=`)에서 읽습니다. */
+type Init = {
+  scene: SceneKey
+  index: number
+  grade: GradeKey
+  sph: number
+  cyl: number
+  axis: number
+  add: number
+  lineName: string | null
+  preset: LinePreset | null
+}
+
+function readInit(hash: string, rxR: { sph?: number | null; cyl?: number | null; axis?: number | null; add?: number | null }): Init {
+  const p = hashParams(hash)
+  const lineName = p.get('line')
+  const preset = presetFor(lineName)
+
+  const wantIndex = Number(p.get('index') ?? preset?.index ?? NaN)
+  const index = INDEX_CHIPS.reduce(
+    (a, b) => (Number.isFinite(wantIndex) && Math.abs(b - wantIndex) < Math.abs(a - wantIndex) ? b : a),
+    1.6,
+  )
+  const gradeParam = p.get('grade') as GradeKey | null
+  const grade: GradeKey = GRADES.some((g) => g.key === gradeParam) ? (gradeParam as GradeKey) : preset?.grade ?? 'custom'
+
+  const sphParam = Number(p.get('sph') ?? preset?.sph ?? rxR.sph ?? -1.25)
+  const addParam = Number(p.get('add') ?? preset?.add ?? rxR.add ?? 0)
+
+  return {
+    scene: (p.get('scene') as SceneKey) === 'grid' ? 'grid' : 'city',
+    index,
+    grade,
+    sph: Math.max(-10, Math.min(4, Number.isFinite(sphParam) ? sphParam : -1.25)),
+    cyl: Math.max(-6, Math.min(0, Number(rxR.cyl ?? 0))),
+    axis: Number(rxR.axis ?? 180),
+    add: Math.max(0, Math.min(4, Number.isFinite(addParam) ? addParam : 0)),
+    lineName,
+    preset,
+  }
+}
+
 export default function Expert({ go }: { go: (p: string) => void }) {
   const { rx } = useConsult()
-  const [scene, setScene] = useState<SceneKey>('city')
-  const [index, setIndex] = useState(1.6)
-  const [grade, setGrade] = useState<GradeKey>('custom')
-  const [sph, setSph] = useState(rx.cur.r.sph ?? -1.25)
-  const [cyl, setCyl] = useState(rx.cur.r.cyl ?? 0)
-  const [axis, setAxis] = useState(rx.cur.r.axis ?? 180)
-  const [add, setAdd] = useState(rx.cur.r.add ?? 0)
+  // 최초 한 번만 주소에서 초기값을 읽습니다(이후에는 hashchange 처리).
+  const init = useMemo(() => readInit(window.location.hash, rx.cur.r), [])
+
+  const [scene, setScene] = useState<SceneKey>(init.scene)
+  const [index, setIndex] = useState(init.index)
+  const [grade, setGrade] = useState<GradeKey>(init.grade)
+  const [sph, setSph] = useState(init.sph)
+  const [cyl, setCyl] = useState(init.cyl)
+  const [axis, setAxis] = useState(init.axis)
+  const [add, setAdd] = useState(init.add)
+  const [lineName, setLineName] = useState<string | null>(init.lineName)
   const [lensOn, setLensOn] = useState(true)
   const [distort, setDistort] = useState(false)
+
+  /** 품목이 바뀐 채로 같은 화면에 머무를 때(주소만 바뀔 때) 초기값을 다시 적용합니다. */
+  useEffect(() => {
+    const apply = () => {
+      const next = readInit(window.location.hash, rx.cur.r)
+      setScene(next.scene)
+      setIndex(next.index)
+      setGrade(next.grade)
+      setSph(next.sph)
+      setCyl(next.cyl)
+      setAxis(next.axis)
+      setAdd(next.add)
+      setLineName(next.lineName)
+    }
+    window.addEventListener('hashchange', apply)
+    return () => window.removeEventListener('hashchange', apply)
+  }, [rx.cur.r])
+
+  const preset = presetFor(lineName)
+  /** 이 품목·이 굴절률의 매장가 — 같은 카테고리에서 다른 품목을 눌렀을 때도 화면이 구분됩니다. */
+  const lineInfo = useMemo(() => lineByName(lineName), [lineName])
+  const price = priceAt(lineInfo, index)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -118,6 +187,32 @@ export default function Expert({ go }: { go: (p: string) => void }) {
         </div>
       </ConsultationChrome>
 
+      {/* 이 화면이 어느 품목으로 열렸는지 + 그 품목의 강조 한 줄 */}
+      {preset && (
+        <div className="border-b border-white/10 bg-[#0d1726]">
+          <div className="mx-auto flex max-w-[1100px] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 sm:px-6">
+            <span className="shrink-0 rounded-full bg-[#0072ef] px-2.5 py-0.5 text-[10.5px] font-extrabold text-white">
+              {lineName ?? preset.cat}
+            </span>
+            {lineInfo && (
+              <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/80">{lineInfo.brandName}</span>
+            )}
+            <span className="mono shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/80">
+              {gradeBy(grade).label} · {index.toFixed(2)}{add > 0 ? ` · ADD +${add.toFixed(2)}` : ''}
+            </span>
+            {price != null && (
+              <span className="mono shrink-0 rounded-full bg-[#f0a12a]/25 px-2 py-0.5 text-[10px] font-extrabold text-[#ffd596]">{wonFull(price)}</span>
+            )}
+            {preset.focus && (
+              <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white/70">{FOCUS_LABEL[preset.focus]}</span>
+            )}
+            <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-white/65" title={preset.note}>
+              {preset.note}
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="relative">
         <div ref={wrapRef} className="relative h-[52svh] min-h-[280px] w-full overflow-hidden bg-[#101a2b] sm:h-[58svh]">
           <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
@@ -159,7 +254,10 @@ export default function Expert({ go }: { go: (p: string) => void }) {
           </div>
 
           {/* 상태 배지 — 상담사가 그대로 짚어 설명하는 요약 */}
-          <div className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-[14px] bg-[#0b1220]/78 px-3 py-2 text-white shadow-[0_10px_26px_-14px_rgba(0,0,0,.9)] backdrop-blur">
+          <div
+            className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-[14px] px-3 py-2 text-white shadow-[0_10px_26px_-14px_rgba(0,0,0,.9)]"
+            style={{ background: 'rgba(11,18,32,.86)' }}
+          >
             <div className="flex items-center gap-2">
               <span className="text-[12px] font-extrabold">{lensOn ? `${index.toFixed(2)} / ${gradeBy(grade).label}` : '렌즈 없음'}</span>
               {lensOn && (
@@ -220,6 +318,22 @@ export default function Expert({ go }: { go: (p: string) => void }) {
               >
                 왜곡 분석
               </button>
+              {preset && (
+                <button
+                  onClick={() => {
+                    const next = readInit(window.location.hash, rx.cur.r)
+                    setIndex(next.index)
+                    setGrade(next.grade)
+                    setSph(next.sph)
+                    setAdd(next.add)
+                    setScene(next.scene)
+                  }}
+                  className="focus-ring rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-bold text-white/80"
+                  title="이 품목의 초기 상태로 되돌립니다"
+                >
+                  <Icon name="refresh" size={12} /> 초기값
+                </button>
+              )}
               <div className="ml-auto hidden sm:block">
                 <HeatLegend />
               </div>

@@ -6,6 +6,7 @@ import { edgeThickness, eyeShrink, fieldOfView } from '../lib/optics'
 import { EYE_LENS, type Poly } from '../data/lensShapes'
 import { Slider, Seg, Icon } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute, numParam } from '../lib/useLineRoute'
 import { ThicknessSim } from '../components/ThicknessSim'
 import { INFOGRAPHICS, Infographic } from '../components/Infographic'
 
@@ -61,10 +62,15 @@ const rimFrom = (base: HTMLCanvasElement, ptsList: Pt[][], width: number) => {
 }
 
 export default function SurfaceGuide({ go }: { go: (p: string) => void }) {
+  const { params } = useLineRoute()
   const [tab, setTab] = useState<Tab>('edge')
-  const [design, setDesign] = useState<Design>('double')
-  const [power, setPower] = useState(-6)
-  const [index, setIndex] = useState(1.6)
+  const [design, setDesign] = useState<Design>(() => {
+    const d = params.get('grade')
+    if (d === 'spherical' || d === 'aspheric' || d === 'double') return d
+    return 'double'
+  })
+  const [power, setPower] = useState(() => numParam(params, 'sph', -6))
+  const [index, setIndex] = useState(() => Math.max(1.5, Math.min(1.74, numParam(params, 'index', 1.6))))
 
   const version = `${tab}-${design}-${power}-${index}`
 

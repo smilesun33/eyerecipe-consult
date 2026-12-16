@@ -6,6 +6,7 @@ import { asset } from '../lib/asset'
 import { INFOGRAPHICS } from '../components/Infographic'
 import { won } from '../data/lenses'
 import { PriceText } from '../lib/priceEdit'
+import { useLineRoute } from '../lib/useLineRoute'
 
 type Mode = 'single' | 'control'
 type Pattern = 'dims' | 'halt' | 'care'
@@ -52,7 +53,7 @@ const PRICE_LIST: MyopiaProduct[] = [
     price: 570_000,
     specs: [
       ['소재', '폴리카보네이트(PC)'],
-      ['코팅', 'Crizal® Prevencia® · Light Scan™'],
+      ['코팅', 'Crizal® Prevencia® · Light Scan™ — 코팅이며 근시억제 렌즈가 아닙니다'],
       ['Rx', '57만원'],
       ['도수범위', '구면 0.00~-12.00D · 난시 0.00~-4.00D'],
       ['합도수', '-12.00까지 주문 가능'],
@@ -268,7 +269,10 @@ function LensPattern({ pattern }: { pattern: Pattern }) {
 }
 
 export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
-  const [tab, setTab] = useState<Tab>('eye')
+  const { preset } = useLineRoute()
+  /** 이 상담에서 강조할 제품 — 프리벤시아는 코팅 구성이라 제품·가격 탭으로 먼저 엽니다. */
+  const focusId = preset?.myopia === 'prevencia' ? 'stellest-prevencia' : preset?.myopia === 'stellest' ? 'stellest' : null
+  const [tab, setTab] = useState<Tab>(() => (preset?.myopia === 'prevencia' ? 'product' : 'eye'))
   const [mode, setMode] = useState<Mode>('single')
   const [pattern, setPattern] = useState<Pattern>('halt')
 
@@ -340,12 +344,23 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           {tab === 'product' ? (
             <div className="grid gap-3">
               {myopia.map((p) => (
-                <div key={p.id} className="rounded-[14px] border border-[var(--line)] bg-[#fafbfc] p-3.5">
+                <div
+                  key={p.id}
+                  className="rounded-[14px] border p-3.5"
+                  style={
+                    focusId === p.id
+                      ? { borderColor: 'var(--brand)', background: '#f2f7ff', boxShadow: '0 0 0 3px rgba(0,114,239,.10)' }
+                      : { borderColor: 'var(--line)', background: '#fafbfc' }
+                  }
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="tag tag-blue">바리락스</span>
                       <span className="text-[13px] font-extrabold">{p.name}</span>
                       <span className="mono text-[10.5px] font-bold text-[var(--sub-2)]">{p.index}</span>
+                      {focusId === p.id && (
+                        <span className="rounded-full bg-[var(--brand)] px-2 py-0.5 text-[9.5px] font-extrabold text-white">이 상담 제품</span>
+                      )}
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="text-[15px] font-extrabold text-[var(--brand)]">
@@ -401,7 +416,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
                 </div>
               ))}
               <div className="rounded-[12px] bg-[var(--brand-soft)] px-3.5 py-2.5 text-[10.5px] leading-relaxed text-[var(--brand-ink)]">
-                식약처 임상자료 심사 완료 · 미국 FDA 승인 · 근시 진행 2년 평균 71% 억제.<br />
+                식약처 임상자료 심사 완료 · 미국 FDA 승인 · 매일 12시간 이상 착용 시 2년 임상 평균 67% 억제(미국 6~12세 2년 임상은 71%).<br />
                 Light Scan™(E-SPF 35)이 블루 바이올렛(400~455nm)을 여과하고 필요한 가시광선은 통과시킵니다. 반사·스크래치·얼룩·먼지·물·자외선 차단.
               </div>
             </div>
@@ -428,7 +443,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
               { label: '근시억제존', value: '57.1mm' },
             ]
           : [
-              { label: '근시 억제', value: '약 60~71%' },
+              { label: '근시 억제', value: '67%*' },
               { label: '중심 선명', value: '직경 9mm' },
               { label: '착용 시간', value: '하루 12h' },
             ]
@@ -455,7 +470,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
-      footnote="억제율은 에실로 스텔리스트 임상시험(2년) 결과로 근시 진행 2년 평균 71% 억제입니다. 스텔리스트는 2024.8.7 의료기기 사용규칙 개정 전 식약처 임상자료 심사로 ‘근시 시력 교정·근시관리 및 억제’ 사용목적을 승인받았습니다. 착용 시간·유전·환경에 따라 결과가 달라지고, 처방은 검안 결과와 제조사 자료를 따릅니다."
+      footnote="억제율은 에실로 스텔리스트 공식 표기 기준입니다 — 매일 12시간 이상 착용·2년 임상에서 근시 진행 평균 67% 억제, 미국 6~12세 2년 임상에서는 71% 억제입니다. 두 수치는 조건이 달라 섞어 쓰지 않습니다. 스텔리스트는 2024.8.7 의료기기 사용규칙 개정 전 식약처 임상자료 심사로 ‘근시 시력 교정·근시관리 및 억제’ 사용목적을 승인받았습니다. 착용 시간·유전·환경에 따라 결과가 달라지고, 처방은 검안 결과와 제조사 자료를 따릅니다."
       extra={
         <div className="grid gap-2">
         {tab === 'eye' && (
@@ -471,7 +486,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
               <div className="text-[11px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">LIGHT SCAN</div>
               <div className="mt-1 text-[13.5px] font-extrabold">스텔리스트 프리벤시아 · Light Scan™</div>
               <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--sub)]">
-                렌즈 앞·뒤면에서 자외선과 블루라이트를 함께 막습니다. E-SPF 35 · 블루 바이올렛 필터링.
+                근시억제 렌즈는 스텔리스트이고, 프리벤시아는 그 위에 올리는 <b className="text-[var(--ink)]">Crizal 코팅</b>입니다. 렌즈 앞·뒤면에서 자외선과 블루바이올렛(400~455nm)을 함께 막습니다. E-SPF 35.
               </p>
             </div>
             <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
@@ -546,7 +561,7 @@ export default function MyopiaGuide({ go }: { go: (p: string) => void }) {
           <div className="mt-3 rounded-[12px] border border-[var(--line)] bg-[var(--card-2)] p-2.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="tag tag-blue">바리락스 스텔리스트</span>
-              <span className="text-[11.5px] font-extrabold">H.A.L.T. — 근시 진행 2년 평균 71% 억제</span>
+              <span className="text-[11.5px] font-extrabold">H.A.L.T. — 매일 12h 착용·2년 임상 평균 67% 억제</span>
             </div>
             <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
               {[

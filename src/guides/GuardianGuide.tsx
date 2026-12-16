@@ -88,14 +88,14 @@ export default function GuardianGuide({ go }: { go: (p: string) => void }) {
         </div>
       }
       facts={[
-        { label: '전조등 번짐', value: '-62%' },
-        { label: '노면 경계', value: '+38%' },
+        { label: 'LED 글레어', value: '420~430nm' },
+        { label: '대비 필터', value: '10~12%' },
         { label: '권장', value: '야간·비' },
       ]}
       notes={[
         {
           title: '무엇이 달라지나요',
-          body: '렌즈 표면 반사와 눈 안에서 흩어지는 빛을 줄여, 전조등 주변의 커다란 번짐을 작게 만듭니다. 젖은 노면의 차선과 표지판 경계가 살아납니다.',
+          body: '렌즈 표면 반사와 눈 안에서 흩어지는 빛을 줄여, 전조등 주변의 커다란 번짐을 작게 만듭니다. 젖은 노면의 차선과 표지판 경계가 살아납니다. 감소율(%)은 공식 수치가 없어, 화면은 상대 비교로만 보여 드립니다.',
           tone: 'brand',
         },
         {
@@ -108,6 +108,7 @@ export default function GuardianGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
+      footnote="LED 글레어 420~430nm 흡수와 대비 필터 흡수율 10~12%는 HOYA EnRoute(가디언 계열) 공식 표기입니다. 글레어 감소율(%)은 공식 수치가 없어 화면에서 숫자로 쓰지 않습니다."
       priceHref="#/prices?tab=basic"
       priceLabel="단초점 단가표 보기"
     />

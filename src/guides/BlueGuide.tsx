@@ -4,11 +4,13 @@ import { GuideShell } from '../components/GuideShell'
 import { applyLens, lensBase, makeCanvas, tint } from '../lib/imaging'
 import { Icon, Seg, Slider } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute } from '../lib/useLineRoute'
 
 type Mode = 'blue' | 'relief'
 
 export default function BlueGuide({ go }: { go: (p: string) => void }) {
-  const [mode, setMode] = useState<Mode>('blue')
+  const { params } = useLineRoute()
+  const [mode, setMode] = useState<Mode>(() => (params.get('mode') === 'relief' ? 'relief' : 'blue'))
   const [block, setBlock] = useState(80)
   const k = block / 100
 
@@ -76,7 +78,7 @@ export default function BlueGuide({ go }: { go: (p: string) => void }) {
             ]}
           />
           <Slider
-            label="차단율"
+            label="차단 연출"
             display={`${block}%`}
             min={0}
             max={100}
@@ -97,7 +99,8 @@ export default function BlueGuide({ go }: { go: (p: string) => void }) {
               { label: '근용 시야', value: '최대 8%↑' },
             ]
           : [
-              { label: '청광', value: `${Math.max(0, Math.round(block * 0.35))}%` },
+              { label: '청광 대역', value: '400~455nm*' },
+              { label: '필터', value: '최소 20%*' },
               { label: '색감', value: '살짝 따뜻' },
             ]
       }
@@ -112,7 +115,7 @@ export default function BlueGuide({ go }: { go: (p: string) => void }) {
           : [
         {
           title: '청광 차단',
-          body: '모니터·스마트폰의 415~455nm 청광을 줄입니다. 눈부심과 취침 전 피로감을 덜어주는 목적이며, 색을 보는 업무에는 부담이 됩니다.',
+          body: '모니터·스마트폰의 청보라광을 줄입니다. 대역은 브랜드마다 다릅니다 — 에실로 400~455nm(최소 20% 필터), 케미 380~500nm(34.5%), 호야 420~430nm. 눈부심과 취침 전 피로감을 덜어주는 목적이며, 색을 보는 업무에는 부담이 됩니다.',
           tone: 'brand',
         },
         {
@@ -126,6 +129,7 @@ export default function BlueGuide({ go }: { go: (p: string) => void }) {
         },
       ]
       }
+      footnote="*에실로(Eyezen·Crizal Prevencia) 공식 표기 기준입니다. 청광 대역·차단율은 브랜드마다 다르고, 화면의 슬라이더는 차이를 보여 주기 위한 연출값입니다."
       priceHref="#/prices?kind=function"
       priceLabel="청광·NIR 렌즈 가격"
     />
@@ -213,7 +217,7 @@ function Spectrum({ block }: { block: number }) {
         <span>780+</span>
       </div>
       <div className="mt-2 text-[11.5px] leading-relaxed text-[var(--sub)]">
-        어두운 띠가 차단 구간입니다. 415~455nm 청광을 줄이고, 나머지 색은 남겨 색 구분을 유지합니다.
+        어두운 띠가 차단 구간입니다. 브랜드마다 대역이 달라 에실로 400~455nm · 케미 380~500nm · 호야 420~430nm로 표기합니다(415~455nm로 통일하지 않습니다). 나머지 색은 남겨 색 구분을 유지합니다.
       </div>
     </div>
   )

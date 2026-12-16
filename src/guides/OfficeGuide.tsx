@@ -3,8 +3,17 @@ import { Stage } from '../components/Scene'
 import { GuideShell } from '../components/GuideShell'
 import { Icon } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute, numParam } from '../lib/useLineRoute'
 
 type Meter = 2 | 3 | 4
+type Scene = 'room' | 'desk'
+
+/** 새 상담 장면(서류·모니터·회의실 거리)의 거리 지점 */
+const DESK_MARKS: { m: Meter; label: string; x: number; y: number }[] = [
+  { m: 2, label: '모니터 · 서류', x: 26, y: 57 },
+  { m: 3, label: '회의 테이블', x: 55, y: 68 },
+  { m: 4, label: '회의실 안쪽', x: 84, y: 36 },
+]
 
 /** 사진(1448×1086)에서 잰 안경(눈) 위치 — 부채꼴의 꼭짓점 */
 const EYE = { x: 25.3, y: 41.5 }
@@ -42,14 +51,104 @@ const OFFICE_PICKS = [
 ]
 
 export default function OfficeGuide({ go }: { go: (p: string) => void }) {
-  const [distance, setDistance] = useState<Meter>(4)
+  const { params, preset } = useLineRoute()
+  const [scene, setScene] = useState<Scene>(() => (numParam(params, 'm', 3) >= 4 ? 'room' : 'desk'))
+  const [distance, setDistance] = useState<Meter>(() => {
+    const m = numParam(params, 'm', 4)
+    return m === 2 ? 2 : m === 3 ? 3 : 4
+  })
   const cone = CONE[distance]
+
+  /** 거리 칩 — 두 장면이 같은 거리 버튼을 같이 씁니다. */
+  const distanceChips = (
+    <div className="absolute right-3 top-3 z-[4] flex gap-1.5">
+      {([2, 3, 4] as Meter[]).map((m) => {
+        const on = distance === m
+        return (
+          <button
+            key={m}
+            onClick={() => setDistance(m)}
+            aria-pressed={on}
+            className={`focus-ring rounded-full px-3 py-1.5 text-[11.5px] font-extrabold backdrop-blur transition-colors ${
+              on ? 'bg-[var(--brand)] text-white shadow-[0_3px_12px_rgba(10,13,18,.28)]' : 'bg-white/85 text-[#14161a] hover:bg-white'
+            }`}
+          >
+            {m}미터
+          </button>
+        )
+      })}
+    </div>
+  )
+
   return (
     <GuideShell
       id="office"
       go={go}
       scene={
         <div>
+          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+            <span className="text-[10.5px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">장면</span>
+            {([
+              { key: 'desk' as Scene, label: '서류 · 모니터' },
+              { key: 'room' as Scene, label: '회의실' },
+            ]).map((s) => (
+              <button
+                key={s.key}
+                onClick={() => setScene(s.key)}
+                aria-pressed={scene === s.key}
+                className="focus-ring rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors"
+                style={{
+                  borderColor: scene === s.key ? 'var(--brand)' : 'var(--line-2)',
+                  background: scene === s.key ? 'var(--brand-soft)' : '#fff',
+                  color: scene === s.key ? 'var(--brand-ink)' : 'var(--sub)',
+                }}
+              >
+                {s.label}
+              </button>
+            ))}
+            <span className="ml-auto text-[10px] font-semibold text-[var(--sub-2)]">사진은 상담 이해를 돕기 위한 이미지입니다</span>
+          </div>
+
+          {scene === 'desk' ? (
+            <Stage aspect={16 / 8.8}>
+              <img
+                src={asset('images/sim-office-desk.jpg')}
+                alt="서류·모니터·회의실 거리를 한 화면에 보여 주는 상담 장면"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              {/* 거리 지점 — 선택한 거리만 밝게 */}
+              {DESK_MARKS.map((mk) => {
+                const on = mk.m === distance
+                return (
+                  <div
+                    key={mk.m}
+                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: `${mk.x}%`, top: `${mk.y}%` }}
+                  >
+                    <div
+                      className="grid place-items-center rounded-full transition-all duration-300"
+                      style={{
+                        width: on ? 74 : 40,
+                        height: on ? 74 : 40,
+                        border: `${on ? 3 : 1.5}px solid ${on ? '#0072ef' : 'rgba(255,255,255,.6)'}`,
+                        background: on ? 'rgba(0,114,239,.18)' : 'rgba(15,26,43,.18)',
+                        boxShadow: on ? '0 0 0 6px rgba(0,114,239,.14)' : 'none',
+                      }}
+                    >
+                      <span className={`mono text-[10px] font-extrabold ${on ? 'text-white' : 'text-white/70'}`}>{mk.m}m</span>
+                    </div>
+                    <div
+                      className="mt-1 whitespace-nowrap rounded-full px-2 py-0.5 text-center text-[10px] font-bold transition-colors"
+                      style={{ background: on ? 'rgba(0,114,239,.92)' : 'rgba(15,26,43,.55)', color: '#fff' }}
+                    >
+                      {mk.label}
+                    </div>
+                  </div>
+                )
+              })}
+              {distanceChips}
+            </Stage>
+          ) : (
           <Stage aspect={4 / 3}>
             {/* 부채꼴 밖은 흐리게 — 볼 거리가 멀수록 덜 흐려집니다 */}
             <img
@@ -84,26 +183,9 @@ export default function OfficeGuide({ go }: { go: (p: string) => void }) {
                   'linear-gradient(90deg, rgba(37,99,235,0.16) 0%, rgba(37,99,235,0.24) 45%, rgba(59,130,246,0.46) 88%, rgba(147,197,253,0.38) 100%)',
               }}
             />
-            <div className="absolute right-3 top-3 z-[4] flex gap-1.5">
-              {([2, 3, 4] as Meter[]).map((m) => {
-                const on = distance === m
-                return (
-                  <button
-                    key={m}
-                    onClick={() => setDistance(m)}
-                    aria-pressed={on}
-                    className={`focus-ring rounded-full px-3 py-1.5 text-[11.5px] font-extrabold backdrop-blur transition-colors ${
-                      on
-                        ? 'bg-[var(--brand)] text-white shadow-[0_3px_12px_rgba(10,13,18,.28)]'
-                        : 'bg-white/85 text-[#14161a] hover:bg-white'
-                    }`}
-                  >
-                    {m}미터
-                  </button>
-                )
-              })}
-            </div>
+            {distanceChips}
           </Stage>
+          )}
           <div className="mt-2.5 px-1 text-center text-[11px] leading-relaxed text-[var(--sub-2)]">
             위 사진은 소비자의 이해를 돕기 위한 이미지입니다. 실제 시야 범위는 도수와 제품에 따라 차이가 있을 수 있습니다.
           </div>

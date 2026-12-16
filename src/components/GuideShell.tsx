@@ -1,6 +1,8 @@
 import React from 'react'
 import { Icon } from '../ui'
 import { GUIDES, guideIndex } from '../data/guides'
+import { useLineRoute } from '../lib/useLineRoute'
+import { gradeBy, lineByName, priceAt, wonFull } from '../data/matrix'
 
 export type NoteCard = { title: string; body: string; tone?: 'brand' | 'gold' }
 
@@ -32,6 +34,9 @@ export function GuideShell({
   const g = GUIDES[idx]
   const prev = GUIDES[idx - 1]
   const next = GUIDES[idx + 1]
+  const { lineName, preset } = useLineRoute()
+  const lineInfo = lineByName(lineName)
+  const price = priceAt(lineInfo, preset?.index ?? 0)
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 pb-10 pt-4 md:px-7 md:pt-6">
@@ -61,6 +66,22 @@ export function GuideShell({
           </div>
           <h1 className="h1">{g.title}</h1>
           <p className="lead mt-2 max-w-[640px]">{g.lead}</p>
+
+          {/* 매트릭스에서 누른 품목 — 이 화면이 어느 렌즈로 열렸는지와 강조 한 줄 */}
+          {preset && (
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[12px] border border-[#b9d4f6] bg-[#f2f7ff] px-3 py-2">
+              <span className="tag tag-blue shrink-0">{lineName ?? preset.name}</span>
+              {lineInfo && <span className="shrink-0 text-[10.5px] font-extrabold text-[var(--sub)]">{lineInfo.brandName}</span>}
+              <span className="mono shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[var(--brand-ink)]">
+                {preset.cat === 'func-myopia' ? '근시억제' : gradeBy(preset.grade).label} · {preset.index.toFixed(2)}
+                {preset.add ? ` · ADD +${preset.add.toFixed(2)}` : ''}
+              </span>
+              {price != null && (
+                <span className="mono shrink-0 rounded-full bg-[#fff4e2] px-2 py-0.5 text-[10px] font-extrabold text-[#8a5a12]">{wonFull(price)}</span>
+              )}
+              <span className="min-w-0 flex-1 text-[11.5px] font-semibold leading-snug text-[#1b3d73]">{preset.note}</span>
+            </div>
+          )}
 
           <div className="mt-4">{scene}</div>
           {controls && <div className="mt-3 rounded-[16px] border border-[var(--line)] bg-white p-4 md:p-5">{controls}</div>}

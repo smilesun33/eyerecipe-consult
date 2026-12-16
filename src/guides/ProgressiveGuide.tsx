@@ -3,6 +3,7 @@ import { GuideShell } from '../components/GuideShell'
 import { EyewearStage, PROG_GRADES, SINGLE_DESIGNS, type Grade, type SimMode, type ViewMode } from '../components/EyewearScene'
 import { Icon } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute, numParam } from '../lib/useLineRoute'
 
 const IMG = 'images/skyline.jpg'
 
@@ -47,14 +48,22 @@ function SimSlider({
 }
 
 export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
+  const { params, preset } = useLineRoute()
+  const progKeys = PROG_GRADES.map((g) => g.key)
+  const lr = (params.get('lr') ?? '').split(',')
+  const startLeft = preset && lr[0] && progKeys.includes(lr[0]) ? lr[0] : 'advanced'
+  const startRight = preset && lr[1] && progKeys.includes(lr[1]) ? lr[1] : 'entry'
+  const startAdd = numParam(params, 'add', preset ? 2 : 1.5)
+  const startSph = numParam(params, 'sph', -5.5)
+
   const [mode, setMode] = useState<SimMode>('prog')
   const [twoUp, setTwoUp] = useState(true)
-  const [view, setView] = useState<ViewMode>('blur')
-  const [sph, setSph] = useState(-5.5)
-  const [add, setAdd] = useState(1.5)
+  const [view, setView] = useState<ViewMode>(params.get('view') === 'contour' ? 'contour' : 'blur')
+  const [sph, setSph] = useState(startSph)
+  const [add, setAdd] = useState(startAdd)
   const [cyl, setCyl] = useState(0)
-  const [leftKey, setLeftKey] = useState('advanced')
-  const [rightKey, setRightKey] = useState('entry')
+  const [leftKey, setLeftKey] = useState(startLeft)
+  const [rightKey, setRightKey] = useState(startRight)
 
   const grades = mode === 'prog' ? PROG_GRADES : SINGLE_DESIGNS
   const left: Grade = grades.find((g) => g.key === leftKey) ?? grades[3] ?? grades[0]
@@ -183,10 +192,12 @@ export default function ProgressiveGuide({ go }: { go: (p: string) => void }) {
               <button
                 className="sim-btn focus-ring !h-[38px] !px-3 !text-[12px]"
                 onClick={() => {
-                  setSph(-5.5)
-                  setAdd(mode === 'prog' ? 1.5 : 0.75)
-                  setView('blur')
+                  setSph(startSph)
+                  setAdd(startAdd)
+                  setView(params.get('view') === 'contour' ? 'contour' : 'blur')
                   setTwoUp(true)
+                  setLeftKey(startLeft)
+                  setRightKey(startRight)
                 }}
               >
                 <Icon name="refresh" size={12} /> 복귀

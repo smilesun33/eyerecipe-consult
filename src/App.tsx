@@ -38,9 +38,12 @@ function parse(hash: string): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash))
+  /** 주소 전체 — 같은 가이드라도 품목이 바뀌면 화면을 새로 열기 위한 key */
+  const [hash, setHash] = useState(() => window.location.hash)
 
   useEffect(() => {
     const onHash = () => {
+      setHash(window.location.hash)
       setRoute(parse(window.location.hash))
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
     }
@@ -68,10 +71,10 @@ export default function App() {
             {route.name === 'home' && <Home go={go} />}
             {route.name === 'consult' && <Consult go={go} />}
             {route.name === 'matrix' && <Matrix go={go} />}
-            {route.name === 'expert' && <Expert go={go} />}
+            {route.name === 'expert' && <Expert key={hash} go={go} />}
             {route.name === 'catalog' && <Catalog go={go} />}
             {route.name === 'library' && <Library go={go} />}
-            {route.name === 'guide' && <GuideView id={route.id} go={go} />}
+            {route.name === 'guide' && <GuideView key={hash} id={route.id} go={go} />}
             {route.name === 'thickness' && (
               <div className="min-h-[100svh] bg-[#0b1220] pb-16">
                 <div className="mx-auto max-w-[1120px] px-3 pt-3 sm:px-5">

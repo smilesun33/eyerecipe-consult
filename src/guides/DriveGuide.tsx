@@ -4,17 +4,19 @@ import { GuideShell } from '../components/GuideShell'
 import { applyLens, lensBase, type ScenePreset } from '../lib/imaging'
 import { Slider, Seg } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute } from '../lib/useLineRoute'
 
 type Scene = 'day' | 'night' | 'rain'
 
 const IMG: Record<Scene, string> = {
   day: 'images/drive-day-kr.jpg',
   night: 'images/drive-night.jpg',
-  rain: 'images/drive-day-kr.jpg',
+  rain: 'images/sim-drive-rain.jpg',
 }
 
 export default function DriveGuide({ go }: { go: (p: string) => void }) {
-  const [scene, setScene] = useState<Scene>('night')
+  const { preset } = useLineRoute()
+  const [scene, setScene] = useState<Scene>(() => (preset ? 'rain' : 'night'))
   const [boost, setBoost] = useState(60)
 
   const k = boost / 100
@@ -84,7 +86,7 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
   const copy: Record<Scene, { label: string; note: string }> = {
     day: { label: '낮 · 흐린 날', note: '역광과 먼 안개 속 표지판 경계' },
     night: { label: '밤 · 젖은 노면', note: '가로등 반사와 차선 대비' },
-    rain: { label: '비 오는 날', note: '유리 너머 뿌연 노면과 신호등' },
+    rain: { label: '비 오는 밤', note: '전조등 번짐과 노면 반사' },
   }
 
   return (
@@ -93,6 +95,7 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
       go={go}
       scene={
         <DragLensStage
+          aspect={scene === 'rain' ? 16 / 8.8 : 4 / 3}
           before={<SceneCanvas src={asset(IMG[scene])} render={render(before)} version={`b-${scene}-${boost}`} />}
           after={<SceneCanvas src={asset(IMG[scene])} render={render(after)} version={`a-${scene}-${boost}`} />}
           beforeLabel="맨눈 · 눈부심"
@@ -127,9 +130,9 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
         </div>
       }
       facts={[
-        { label: '대비감도', value: '+25%' },
-        { label: '번짐 제거', value: '중심부' },
-        { label: '권장', value: '운전·야외' },
+        { label: '중간 존', value: '+43%*' },
+        { label: '원거리 존', value: '+14%*' },
+        { label: '권장', value: '운전·야간' },
       ]}
       notes={[
         {
@@ -149,6 +152,7 @@ export default function DriveGuide({ go }: { go: (p: string) => void }) {
       ]}
       priceHref="#/prices?kind=single"
       priceLabel="단초점 가격 보기"
+      footnote="*중간 존 최대 +43% · 원거리 존 최대 +14%는 자이스 DriveSafe 공식 표기입니다. 운전 시간의 97%는 원거리를 주시한다는 자이스 조사도 같은 자료 기준입니다. 브랜드·제품마다 설계가 달라 그대로 적용되지는 않습니다."
     />
   )
 }

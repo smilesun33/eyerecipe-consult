@@ -99,7 +99,7 @@ export default function MyopiaProjection() {
               <span className="h-2 w-2 rounded-full bg-[#ef4444]" /> 미처방
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#16a34a]" /> 근시억제렌즈 처방 (평균 60~71% 억제)
+              <span className="h-2 w-2 rounded-full bg-[#16a34a]" /> 근시억제렌즈 처방 (2년 임상 평균 67% 억제)
             </span>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function MyopiaProjection() {
         </label>
       </div>
       <p className="mt-1.5 text-[9.5px] leading-relaxed text-[var(--sub-2)]">
-        * 근시억제렌즈 착용 시 평균 60~71% 진행 억제 보고 기준. 실제 진행은 유전·근거리 사용 시간·조도·착용 시간에 따라 달라집니다.
+        * 에실로 스텔리스트 공식: 매일 12시간 이상 착용·2년 임상 평균 67% 억제(미국 6~12세 2년 임상은 71%). 이 그래프는 그 억제율을 참고한 예상 곡선이며, 실제 진행은 유전·근거리 사용 시간·조도·착용 시간에 따라 달라집니다.
       </p>
     </div>
   )

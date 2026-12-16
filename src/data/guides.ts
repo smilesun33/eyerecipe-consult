@@ -71,10 +71,10 @@ export const GUIDES: Guide[] = [
     no: '06',
     brand: '청광 차단',
     title: '빛 차단',
-    lead: '모니터·스마트폰의 청광(415~455nm)과 피로완화 설계를 파장으로 확인합니다.',
+    lead: '모니터·스마트폰의 청광(브랜드별 380~500nm)과 피로완화 설계를 파장으로 확인합니다.',
     scene: '밤의 모니터 작업',
     image: 'images/phone-night.jpg',
-    chips: ['청광 415~455nm', 'BLUV PLUS', '릴랙씨 네오'],
+    chips: ['청광 400~455nm', 'BLUV PLUS', '릴랙씨 네오'],
     priceQuery: { kind: 'function' },
   },
   {
@@ -107,7 +107,7 @@ export const GUIDES: Guide[] = [
     lead: '일반 단초점과 근시억제 렌즈의 주변부 초점 차이를 눈 단면으로 비교합니다.',
     scene: '교실 · 책상',
     image: 'images/myopia-halt-hero.jpg',
-    chips: ['H.A.L.T.', '1,021 마이크로렌즈', '2년 71% 억제'],
+    chips: ['H.A.L.T.', '1,021 마이크로렌즈', '12h 착용 2년 67%'],
     priceQuery: { kind: 'myopia' },
   },
   {

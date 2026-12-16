@@ -89,7 +89,7 @@ export function PricePanel({
 
   if (!open || !line) return null
   const grade = gradeBy(line.grade)
-  const expertHref = expertRoute(catKey, line)
+  const expertHref = expertRoute(catKey, line, idx)
 
   const toggle = (key: OptKey) => setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]))
 

@@ -7,6 +7,7 @@
  */
 
 import { BASIC_PRODUCTS, BRAND_LIST_PRODUCTS, brandBy, type BrandKey, type Kind, type Product } from './lenses'
+import { fallbackPreset, presetFor, type LinePreset } from './linePresets'
 
 /* --------------------------------- 등급 ---------------------------------- */
 
@@ -349,7 +350,7 @@ export const RAIL_CATS: RailCat[] = [
     key: 'func-myopia',
     label: '근시억제',
     parent: 'function',
-    lead: '성장기 근시 진행을 늦추는 렌즈 — 스텔리스트·프리벤시아.',
+    lead: '성장기 근시 진행을 늦추는 렌즈 — 스텔리스트와, 스텔리스트에 프리벤시아 코팅을 더한 구성.',
     filter: (l) => l.kind === 'myopia',
     // 품목이 스텔리스트·스텔리스트 프리벤시아 2개뿐이라 브랜드로 묶으면 한 열에 숨습니다.
     groupBy: 'line',
@@ -496,44 +497,105 @@ export function tierOfLine(line: MatrixLine): Tier {
 /* ------------------------------ 전문가 모드 이동 ------------------------------ */
 
 /** 카테고리별 '전문가 모드' 목적지 — 그 렌즈를 설명하기 가장 알맞은 시뮬레이션입니다. */
-const EXPERT_CAT_ROUTE: Record<string, string> = {
-  'single-general': '#/guide/surface',
+const GUIDE_OF: Record<string, string> = {
   'single-varifocal': '#/guide/surface',
   'single-photo': '#/guide/photochromic',
+  'single-tint': '#/guide/photochromic',
   'single-sun': '#/guide/polar',
+  'single-order': '#/guide/surface',
+  'single-prism': '#/guide/surface',
   'func-myopia': '#/guide/myopia',
-  'func-fatigue': '#/guide/office',
+  'func-fatigue': '#/guide/blue',
   'func-office': '#/guide/office',
   'func-drive': '#/guide/drive',
   'prog-general': '#/guide/progressive',
   'prog-sun': '#/guide/progressive',
+  blue: '#/guide/blue',
+  nir: '#/guide/nir',
+  guardian: '#/guide/guardian',
+}
+
+/** 이름으로 품목 줄을 찾습니다 — 전문가 모드 화면이 브랜드·가격을 함께 보여 줄 때 씁니다. */
+export function lineByName(name: string | null | undefined): MatrixLine | null {
+  if (!name) return null
+  return allLines().find((l) => l.name === name) ?? null
+}
+
+/** 그 줄의 굴절률 가격 (없으면 가장 가까운 굴절률) */
+export function priceAt(line: MatrixLine | null | undefined, index: number): number | null {
+  if (!line) return null
+  const cell = line.indices.find((i) => i.index === index) ?? line.indices[0]
+  return cell?.price ?? null
+}
+
+/** 품목 하나의 전문가 모드 초기값 — 스펙 57줄 표를 따릅니다. */
+export function linePreset(catKey: string | null | undefined, line: MatrixLine | null | undefined): LinePreset {
+  return (
+    presetFor(line?.name) ??
+    fallbackPreset(catKey ?? (line?.kind === 'progressive' ? 'prog-general' : line?.kind ?? 'single-general'), line?.kind ?? 'single', line?.grade ?? 'aspheric')
+  )
+}
+
+/** 품목이 실제로 가진 굴절률 중 원하는 값에 가장 가까운 것 */
+function nearestIndex(line: MatrixLine | null | undefined, want: number): number {
+  if (!line || line.indices.length === 0) return want
+  return line.indices
+    .map((i) => i.index)
+    .reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), line.indices[0].index)
 }
 
 /**
  * '전문가 모드' 버튼이 갈 시뮬레이션 주소.
- * 카테고리를 알면 그 카테고리 기준, 모르면 품목의 종류·옵션·설계를 보고 고릅니다.
+ *
+ * 단초점은 굴절률·설계가 화면에 그대로 반영되는 `#/expert`로 보내고,
+ * 나머지는 그 카테고리의 가이드로 보내되 **품목 이름과 초기값**을 쿼리에 실어
+ * 같은 카테고리의 다른 품목을 눌렀을 때 다른 상태로 열리게 합니다.
  */
-export function expertRoute(catKey?: string | null, line?: MatrixLine | null): string {
-  if (catKey && EXPERT_CAT_ROUTE[catKey]) return EXPERT_CAT_ROUTE[catKey]
-  if (!line) return '#/expert'
-  if (line.kind === 'myopia') return '#/guide/myopia'
-  if (line.kind === 'progressive') return '#/guide/progressive'
-  if (line.kind === 'office') return '#/guide/office'
+export function expertRoute(catKey?: string | null, line?: MatrixLine | null, index?: number): string {
+  const preset = linePreset(catKey, line)
+  const cat = catKey || preset.cat
+
+  const q = new URLSearchParams()
+  q.set('index', nearestIndex(line, index ?? preset.index).toFixed(2))
+  q.set('grade', preset.grade)
+  if (line) q.set('line', line.name)
+  if (preset.add != null) q.set('add', preset.add.toFixed(2))
+  if (preset.sph != null) q.set('sph', preset.sph.toFixed(2))
+  if (preset.prog) q.set('lr', preset.prog.join(','))
+  if (preset.view) q.set('view', preset.view)
+  if (preset.office) q.set('m', String(preset.office))
+  if (preset.photo) {
+    q.set('color', preset.photo.color)
+    q.set('uv', String(preset.photo.uv))
+  }
+  if (preset.myopia) q.set('myopia', preset.myopia)
+  if (preset.focus) q.set('focus', preset.focus)
+  if (preset.scene) q.set('scene', preset.scene)
+  if (cat === 'single-sun') q.set('scene', 'water')
+  if (cat === 'func-fatigue') q.set('mode', 'relief')
+  if (cat === 'single-tint') q.set('tab', 'palette')
+
+  const base = cat === 'single-general' ? '#/expert' : GUIDE_OF[cat]
+  if (base) return `${base}?${q.toString()}`
+
+  // 카테고리를 모르면 품목의 종류·옵션·설계를 보고 고릅니다.
+  if (!line) return `#/expert?${q.toString()}`
+  if (line.kind === 'myopia') return `#/guide/myopia?${q.toString()}`
+  if (line.kind === 'progressive') return `#/guide/progressive?${q.toString()}`
+  if (line.kind === 'office') return `#/guide/office?${q.toString()}`
   const has = (k: OptKey) => {
     const v = line.options[k]
     return (v.all != null && v.all !== 'no') || Object.keys(v.by).length > 0
   }
   if (line.kind === 'function') {
-    if (line.tags.includes('야간운전') || `${line.name} ${line.memo}`.includes('드라이브')) return '#/guide/drive'
-    if (has('photo')) return '#/guide/photochromic'
-    if (has('polar') || has('mirror')) return '#/guide/polar'
-    return '#/guide/office'
+    if (line.tags.includes('야간운전') || `${line.name} ${line.memo}`.includes('드라이브')) return `#/guide/drive?${q.toString()}`
+    if (has('photo')) return `#/guide/photochromic?${q.toString()}`
+    if (has('polar') || has('mirror')) return `#/guide/polar?${q.toString()}`
+    return `#/guide/office?${q.toString()}`
   }
-  // 단초점 — 설계(양면비구면 등)와 두께를 보는 화면으로
-  if (line.design === 'double' || line.design === 'spherical' || line.design === 'aspheric') return '#/guide/surface'
-  if (has('photo')) return '#/guide/photochromic'
-  if (has('polar') || has('mirror')) return '#/guide/polar'
-  return '#/guide/surface'
+  if (has('photo')) return `#/guide/photochromic?${q.toString()}`
+  if (has('polar') || has('mirror')) return `#/guide/polar?${q.toString()}`
+  return `#/expert?${q.toString()}`
 }
 
 /* ------------------------------ 금액 표기 -------------------------------- */

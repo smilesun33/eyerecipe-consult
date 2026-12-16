@@ -3,6 +3,7 @@ import {
   GRADES,
   RAIL_CATS,
   RAIL_PARENT_LABEL,
+  allLines,
   buildMatrix,
   expertRoute,
   railCat,
@@ -69,7 +70,9 @@ export default function Matrix({ go }: { go: (p: string) => void }) {
   // 지금 화면에 보이는 줄 중 첫 번째를 기준으로 '전문가 모드' 목적지를 정합니다.
   const expertHref = (() => {
     const shown = Object.values(resolveLines(groups, selection)).find((l): l is MatrixLine => !!l)
-    return expertRoute(catKey, shown ?? null)
+    // 아무 줄도 고르지 않았으면 가장 기준이 되는 기본 단초점(국산·아사히 aspheric)으로 엽니다.
+    const base = allLines().find((l) => l.basic && l.kind === 'single' && l.grade === 'aspheric') ?? null
+    return expertRoute(catKey, shown ?? base)
   })()
 
   const goCat = (key: string) => {

@@ -96,7 +96,7 @@ export default function NirGuide({ go }: { go: (p: string) => void }) {
       }
       controls={
         <Slider
-          label="근적외선 차단율"
+          label="근적외선 차단 연출"
           display={`${block}%`}
           min={0}
           max={100}
@@ -157,8 +157,8 @@ export default function NirGuide({ go }: { go: (p: string) => void }) {
         </div>
       }
       facts={[
-        { label: '차단 파장', value: '780nm+' },
-        { label: '차단율', value: `${block}%` },
+        { label: '차단 파장', value: '780~1400nm' },
+        { label: '차단율', value: '44.7%*' },
         { label: '색감', value: '그대로' },
       ]}
       notes={[
@@ -177,6 +177,7 @@ export default function NirGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
+      footnote="*케미렌즈 IR 발표 기준(780~1400nm 44.7% 차단·청색광 380~500nm 34.5%·UV400 99.9%). 제품마다 차단 파장과 비율이 다르므로 카탈로그로 확인하세요. 화면의 슬라이더는 열부하 차이를 보여 주기 위한 연출값입니다."
       priceHref="#/prices?kind=function"
       priceLabel="청광·NIR 렌즈 가격"
     />

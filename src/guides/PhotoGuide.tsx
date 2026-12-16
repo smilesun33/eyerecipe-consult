@@ -6,6 +6,7 @@ import { applyLens, fitCover, lensBase, makeCanvas, tint } from '../lib/imaging'
 import { PHOTO_LENSES, type Poly } from '../data/lensShapes'
 import { Icon, Slider } from '../ui'
 import { asset } from '../lib/asset'
+import { useLineRoute, numParam } from '../lib/useLineRoute'
 
 /**
  * 변색렌즈 가이드 — 니콘 트랜지션스® GEN S™
@@ -69,13 +70,13 @@ const STEPS = [
 ]
 
 const PRESETS = [
-  { uv: 0, label: '실내 · 투명', hint: 'UV 0%', icon: '🏠' },
-  { uv: 55, label: '흐린 날', hint: 'UV 55%', icon: '☁️' },
-  { uv: 85, label: '화창한 날', hint: 'UV 85%', icon: '☀️' },
+  { uv: 0, label: '실내 · 투명', hint: '투과율 약 90%', icon: '🏠' },
+  { uv: 55, label: '흐린 날', hint: '연출 · 공식 수치 없음', icon: '☁️' },
+  { uv: 85, label: '한낮', hint: '투과율 14% 미만', icon: '☀️' },
 ]
 
 const CAT_OF = (uv: number) => (uv === 0 ? 0 : uv < 40 ? 1 : uv < 70 ? 2 : 3)
-const TRANS_OF: Record<number, string> = { 0: '약 90%', 1: '약 60%', 2: '약 30%', 3: '약 14%' }
+const TRANS_OF: Record<number, string> = { 0: '약 90%', 1: '약 60%', 2: '약 30%', 3: '14% 미만' }
 
 /** 자외선 → 착색 강도. CAT3(14%)까지 회차가 고르게 오도록 완만한 곡선을 씁니다. */
 const strengthOf = (uv: number) => Math.pow(Math.max(0, Math.min(1, uv / 85)), 0.75)
@@ -255,9 +256,18 @@ const MIRRORS = [
 ]
 
 export default function PhotoGuide({ go }: { go: (p: string) => void }) {
-  const [uv, setUv] = useState(85)
-  const [color, setColor] = useState<Color>('gray')
-  const [tab, setTab] = useState<Tab>('glasses')
+  const { params, preset } = useLineRoute()
+  const [uv, setUv] = useState(() => Math.max(0, Math.min(85, numParam(params, 'uv', 85))))
+  const [color, setColor] = useState<Color>(() => {
+    const c = params.get('color')
+    return c && (COLORS as { key: string }[]).some((x) => x.key === c) ? (c as Color) : 'gray'
+  })
+  const [tab, setTab] = useState<Tab>(() => {
+    const t = params.get('tab')
+    return t === 'palette' || t === 'scene' || t === 'compare' ? (t as Tab) : 'glasses'
+  })
+  /** '보이는 풍경' 탭 — 풍경 / 인물 실사 */
+  const [viewKind, setViewKind] = useState<'street' | 'person'>('street')
   const cat = CAT_OF(uv)
   const strength = strengthOf(uv)
   const c = BY_KEY[color]
@@ -635,7 +645,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           <div className="flex items-center gap-2 text-[11.5px] font-semibold text-[var(--sub)]">
             <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={swatchStyle(c.dot, cat)} />
             <span>
-              <b className="text-[var(--ink)]">{c.label}</b> · {STEPS[cat].label} · UV {uv}% · 투과율 {TRANS_OF[cat]}
+              <b className="text-[var(--ink)]">{c.label}</b> · {STEPS[cat].label} · 투과율 {TRANS_OF[cat]}
             </span>
           </div>
           <button
@@ -775,14 +785,58 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
   )
 
   const sceneView = (
-    <SplitStage
-      aspect={16 / 9}
-      before={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender([1, 1, 1])} version="clear" />}
-      after={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender(c.scene)} version={`${uv}-${color}`} />}
-      beforeLabel="맨눈"
-      afterLabel={afterLabel}
-      footnote="같은 자리에서 같은 장면을 본 비교입니다. 변색 렌즈 쪽은 눈부심이 줄고 색이 한 톤 차분해집니다. 사진은 이해를 돕기 위한 시뮬레이션이고, 실제 농도는 자외선 세기·기온·렌즈 재질에 따라 달라집니다. 차 안에서는 유리 때문에 착색이 약합니다."
-    />
+    <div>
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <span className="text-[10.5px] font-extrabold tracking-[0.08em] text-[var(--sub-2)]">보기</span>
+        {([
+          { key: 'street' as const, label: '풍경' },
+          { key: 'person' as const, label: '인물 실사' },
+        ]).map((s) => (
+          <button
+            key={s.key}
+            onClick={() => setViewKind(s.key)}
+            aria-pressed={viewKind === s.key}
+            className="focus-ring rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors"
+            style={{
+              borderColor: viewKind === s.key ? 'var(--brand)' : 'var(--line-2)',
+              background: viewKind === s.key ? 'var(--brand-soft)' : '#fff',
+              color: viewKind === s.key ? 'var(--brand-ink)' : 'var(--sub)',
+            }}
+          >
+            {s.label}
+          </button>
+        ))}
+        <span className="ml-auto text-[10px] font-semibold text-[var(--sub-2)]">실외에서 짙어졌을 때의 모습</span>
+      </div>
+
+      {viewKind === 'person' ? (
+        <div
+          className="media-stage relative select-none"
+          style={{ aspectRatio: '16 / 8.8', boxShadow: '0 18px 50px -30px rgba(10,13,18,.55)' }}
+        >
+          <img
+            src={asset('images/sim-photo-outdoor.jpg')}
+            alt="실외에서 진하게 변색된 안경을 쓴 사람"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <span className="media-tag" style={{ left: 12 }}>
+            실외 · 진하게 변색된 상태
+          </span>
+          <span className="media-tag" style={{ right: 12, opacity: 0.88 }}>
+            {c.label} · CAT {cat} · 투과율 {TRANS_OF[cat]}
+          </span>
+        </div>
+      ) : (
+        <SplitStage
+          aspect={16 / 9}
+          before={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender([1, 1, 1])} version="clear" />}
+          after={<SceneCanvas src={asset('images/sunny-street.jpg')} render={sceneRender(c.scene)} version={`${uv}-${color}`} />}
+          beforeLabel="맨눈"
+          afterLabel={afterLabel}
+          footnote="같은 자리에서 같은 장면을 본 비교입니다. 변색 렌즈 쪽은 눈부심이 줄고 색이 한 톤 차분해집니다. 사진은 이해를 돕기 위한 시뮬레이션이고, 실제 농도는 자외선 세기·기온·렌즈 재질에 따라 달라집니다. 차 안에서는 유리 때문에 착색이 약합니다."
+        />
+      )}
+    </div>
   )
 
   /* ------------------------ 트랜지션스 3종 선택 가이드 ------------------------ */
@@ -1015,7 +1069,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
         </div>
         <div className="mt-3">
           <Slider
-            label="자외선 강도 (직접 조절)"
+            label="햇빛 세기 (연출)"
             display={`UV ${uv}%`}
             min={0}
             max={85}
@@ -1025,6 +1079,9 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
             maxLabel="맑은 한낮 85%"
             brandTrack
           />
+          <p className="mt-1 text-[10px] leading-relaxed text-[var(--sub-2)]">
+            슬라이더는 장면 햇빛의 세기를 바꿉니다. 렌즈 투과율은 오른쪽 공식 값(실내 약 90% → 한낮 14% 미만)으로 읽으세요.
+          </p>
         </div>
       </div>
 
@@ -1074,7 +1131,7 @@ export default function PhotoGuide({ go }: { go: (p: string) => void }) {
           tone: 'gold',
         },
       ]}
-      footnote="사양: 니콘 렌즈웨어·Transitions Optical 공식 자료(2025~2026). GEN S는 UVA·UVB를 100% 막고 바이올렛 블루라이트를 실내 최대 32%, 야외 최대 85% 걸러냅니다. 25초 착색·2분 이내 탈색·투과율은 그레이 폴리카보네이트/CR39, 23℃ 기준이며 온도·도수·재질·컬러에 따라 달라집니다. 니콘 NL·내추럴·프레지오·시맥스 등에 적용됩니다."
+      footnote="사양: 니콘 렌즈웨어·Transitions Optical 공식 자료(2025~2026). GEN S는 UVA·UVB를 100% 막고 바이올렛 블루라이트를 실내 최대 32%, 야외 최대 85% 걸러냅니다. 23℃에서 25초 안에 카테고리3(투과율 18%)에 도달하고, 활성화 투과율은 14% 미만까지 내려가며, 실내 복귀는 투과율 70%까지 2분 미만입니다. 투과율은 그레이 폴리카보네이트/CR39 기준이며 온도·도수·재질·컬러에 따라 달라집니다. 흐린 날의 변색 농도는 공식 수치가 없어 화면에서 상대 연출로만 보여 드립니다."
       extra={
         <>
           {techStrip}
