@@ -34,9 +34,12 @@ export function GuideShell({
   const g = GUIDES[idx]
   const prev = GUIDES[idx - 1]
   const next = GUIDES[idx + 1]
-  const { lineName, preset } = useLineRoute()
+  const { lineName, preset, params } = useLineRoute()
   const lineInfo = lineByName(lineName)
-  const price = priceAt(lineInfo, preset?.index ?? 0)
+  // 가격표에서 누른 굴절률이 주소에 실려 오면 그 값을 우선합니다(preset은 기본값).
+  const queryIndex = Number(params.get('index'))
+  const shownIndex = Number.isFinite(queryIndex) && queryIndex > 0 ? queryIndex : preset?.index ?? 0
+  const price = priceAt(lineInfo, shownIndex)
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-4 pb-10 pt-4 md:px-7 md:pt-6">
@@ -73,7 +76,7 @@ export function GuideShell({
               <span className="tag tag-blue shrink-0">{lineName ?? preset.name}</span>
               {lineInfo && <span className="shrink-0 text-[10.5px] font-extrabold text-[var(--sub)]">{lineInfo.brandName}</span>}
               <span className="mono shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[var(--brand-ink)]">
-                {preset.cat === 'func-myopia' ? '근시억제' : gradeBy(preset.grade).label} · {preset.index.toFixed(2)}
+                {preset.cat === 'func-myopia' ? '근시억제' : gradeBy(preset.grade).label} · {shownIndex.toFixed(2)}
                 {preset.add ? ` · ADD +${preset.add.toFixed(2)}` : ''}
               </span>
               {price != null && (

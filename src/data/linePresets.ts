@@ -399,7 +399,7 @@ export const LINE_PRESETS: LinePreset[] = [
     focus: 'color',
   }),
   P({
-    name: '가디언 야간운전 전용', aliases: ['가디언', '가디안 렌즈', '가디안'], cat: 'func-drive', grade: 'spherical', index: 1.67,
+    name: '가디언 야간운전 전용', aliases: ['가디언', '가디안 렌즈', '가디안'], cat: 'func-drive', grade: 'spherical', index: 1.6,
     preset: '야간 왕복도로 · 전조등 80% · Y2 중간 농도',
     note: '야간운전 전용 — 전조등 눈부심과 차선 인지에 맞춘 렌즈입니다. 낮·밤 겸용 드라이브렌즈와 다릅니다.',
     focus: 'color',
